@@ -29,8 +29,9 @@ run(async browser => {
   ok(/Pipeline Flow/.test(await txt('#mapTitle')) && await p.locator('.kmm-step').count() === 9 && /map-co-o2d-pipeline/.test(p.url()), 'choosing another map switches the drawing and the address (#l2-1.1.4/map-co-o2d-pipeline)');
   await go('index.html#l2-1.1.4/map-co-o2d-local-cpt'); ok(/Local \(CPT Term\)/.test(await txt('#mapTitle')) && await p.locator('.kmm-step').count() === 9, 'a link #l2-<code>/map-<id> opens that map');
   await go('index.html#l2-3.1.1'); ok(await p.locator('#mapsec').count() === 0 && await p.locator('.flow .node').count() === 7 && /Business process map/.test(await txt('#main')), '3.1.1 still shows its old process steps and no new map section');
-  ok(await p.evaluate(() => Object.keys(KM.l2Pages).sort().join()) === '1.1.4,1.1.5,3.1.1', 'coverage values are unchanged (the same three service pages have records)');
-  for (const c of ['1.1.2', '1.1.3', '1.1.6', '1.1.7', '1.1.9']) { await go('index.html#l2-' + c); ok(await p.locator('#mapsec .kmm-step, #mapsec .kmm-card').count() > 0 && await p.locator('.empty-state').count() === 1 && /Request this content/.test(await txt('.empty-state')) && /Not started/.test(await txt('.pill.p-none')), c + ': maps are shown, and the “Content not started” box with its request button stays underneath') }
+  ok(await p.evaluate(() => Object.keys(KM.l2Pages).sort().join()) === '1.1.3,1.1.4,1.1.5,3.1.1', 'coverage values: 1.1.3 now has a record (partial, because a process map covers it); the other service pages are unchanged');
+  await go('index.html#l2-1.1.3'); ok(await p.locator('#mapsec .kmm-step, #mapsec .kmm-card').count() > 0 && /Partial/.test(await txt('.pill.p-partial')) && await p.locator('.leaf.on .dot.partial').count() === 1 && /1\.1\.3/.test(await txt('.leaf.on')), '1.1.3: its maps are shown and the service shows as Partial (yellow dot in the Service Taxonomy)');
+  for (const c of ['1.1.2', '1.1.6', '1.1.7', '1.1.9']) { await go('index.html#l2-' + c); ok(await p.locator('#mapsec .kmm-step, #mapsec .kmm-card').count() > 0 && await p.locator('.empty-state').count() === 1 && /Request this content/.test(await txt('.empty-state')) && /Not started/.test(await txt('.pill.p-none')), c + ': maps are shown, and the “Content not started” box with its request button stays underneath') }
 
   console.log('2. Linked services');
   await go('index.html#l2-1.1.5');

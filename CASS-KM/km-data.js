@@ -2250,6 +2250,9 @@ window.KM_DATA = {
     }
   ],
   "l2Pages": {
+    "1.1.3": {
+      "coverage": "partial"
+    },
     "1.1.4": {
       "coverage": "partial",
       "status": "Draft",
