@@ -227,7 +227,7 @@ Until step 2 is done the page is in **demo mode**: each browser only counts its 
 
 ## Process maps
 
-Business process maps are drawn from data. This step only adds the data and the helpers (no reader or admin screens yet). Everything a map will show comes from `km-data.js`, never from the HTML.
+Business process maps are drawn from data. Readers can see them on service pages (see “Reading a map” below); editing them in Admin is not built yet. Everything a map shows comes from `km-data.js`, never from the HTML.
 
 **Where it is stored.** Two new top-level blocks in `km-data.js`: `processMaps` (a list of maps) and `processMapSettings`. Admin publishes both with the rest of the data, and a draft saved before they existed picks them up from the published file.
 
@@ -276,7 +276,33 @@ Business process maps are drawn from data. This step only adds the data and the 
 
 ### Helpers (`km-maps.js`, `window.KMMaps`)
 
-`getMap(id)` · `mapsForL2(code)` (maps whose home is that service first, then maps linked through their steps) · `l2Of(l3)` · `linkedL2(map)` · `edgesOf(map)` (applies the default rule) · `stepById(map, id)` · `runsByL2(map)` (consecutive columns grouped by service, for the colour bands: a column with a tagged and an untagged step takes the tagged one, and a column with no tagged step is “Outside CO”) · `validateMap(map, data)` (a list of problems, empty when fine). They only read data.
+`render(container, map, options)` (draws one map; see below) · `getMap(id)` · `mapsForL2(code)` (maps whose home is that service first, then maps linked through their steps) · `l2Of(l3)` · `linkedL2(map)` · `edgesOf(map)` (applies the default rule) · `stepById(map, id)` · `runsByL2(map)` (consecutive columns grouped by service, for the colour bands: a column with a tagged and an untagged step takes the tagged one, and a column with no tagged step is “Outside CO”) · `validateMap(map, data)` (a list of problems, empty when fine). The helpers other than `render` only read data. Also available: `l2Name`, `l3Name`, `stepNumbers(map, l2)`, `formatSteps(numbers)` (“steps 22-24”, “steps 5, 6, 7, 14”), `glossify`, `raciChips`.
+
+### Reading a map (service pages)
+
+**Where maps appear.** A service page shows a “Business process maps” section for every map returned by `mapsForL2(code)`: the maps that belong to the service first, then the maps that pass through it. When there is more than one, a row of map titles above the map switches between them (the address becomes `#l2-<code>/map-<mapId>`). Services with no service-page record and no knowledge items (1.1.2, 1.1.3, 1.1.6, 1.1.7, 1.1.9) show their maps, with the “Content not started” box and the request button underneath. Coverage values are not changed. 3.1.1 keeps its existing simple process steps.
+
+**Home service and linked services.** On the map's home service the map opens at Start. On a linked service the map opens at that service's first step, with that service's band outlined, its steps highlighted and the other steps at about 55% (still connected, never hidden), and a banner: “Opened from 1.1.5 Billing & Invoicing. This service covers steps 22-24 of the journey, highlighted below. The rest of the flow stays on the same map.” The banner lists exact numbers when the steps are not one run (“steps 5, 6, 7, 14”). **Show whole journey** fits the whole map on screen.
+
+**Map header.** The title exactly as stored (a “Title to be corrected” pill when `displayTitleNote` is set, with the note as tooltip), the status, “RACI: Draft, to be confirmed” or “RACI: Confirmed”, “Detail level 3 of 4”, owner and approver (person buttons), “Note in playbook: …” (`mapNote`), and a “How this map was made” disclosure with the source sections, the sequence note and the home-service note.
+
+**The drawing.** One continuous swimlane from Start to End:
+- Lanes are rows in `laneOrder`, with the lane names pinned in a column on the left. Columns come from each step's `col`; row 1 sits under row 0 inside the same lane. Boxes and lanes grow to fit the text, which is shown exactly as stored.
+- A header row has one colour band per run of columns in the same service (“1.1.4 Fulfil Orders”, or “Outside CO”), with faint shading of the same colour behind those columns across all lanes. Each service always has the same colour (light and dark mode). `phases` appear as a second, thinner header row.
+- A step box has its number (top left), an amber dot when it has notes, the L3 code pill (top right, in the service colour; “Outside CO” when there is no L3), the text (in bold with the sub-text under it when there is a sub-text), and RACI chips. A dashed border means the step has a condition. A decision is a diamond.
+- Arrows: same row = straight; same column = vertical; otherwise horizontal then vertical; `route: "down-then-across"` = vertical then horizontal. Labels (YES, NO, SURVEY DONE) sit near the start of the line. The drawing tries other routes before letting a line pass through a box; the tests check that none does on the 7 maps. The gap between columns widens when an arrow label is long.
+- RACI chips show one chip per letter that has people (“R CSS”, “I Cust, Elite +3”) using `laneAbbreviations`: R blue, A purple, C amber, I grey, always with the letter. The **RACI on boxes** switch hides them. A key under the map lists only the short names used on that map.
+- Glossary terms found as whole words in step text and notes get a dotted underline with the meaning on hover or tap. The words never change. All-capital terms match only in capitals (so “so” is not SO); a term such as CoA also matches COA; “GST / VAT” counts as two terms. A term needs a meaning in the glossary to be shown (RETA, DI and FD are not in the glossary yet; they will be underlined as soon as they are added).
+
+**Moving around.** Drag to pan sideways, the ◀ ▶ buttons, or the arrow keys (Home and End too) when the map has focus. **Whole journey** fits the map; **Read steps** goes back to 100% (text 11-12px). Clicking a step while zoomed out zooms in on it. An overview strip under the map has one segment per band in its colour and a frame for the visible part; click it to jump. Every step is a button, so Tab reaches it, and focusing a step scrolls it into view.
+
+**Step panel** (below the map): the step number and text, lane, service and function with their full names, “Also relates to” (`alsoL3`), “Applies when” (`condition`), role description and Role / Job / Frequency (`sub`, `meta`), the answers of a decision, “Notes in playbook”, RACI with full role names, the glossary terms in the step, the linked knowledge items (a step's `items`, plus knowledge items whose new optional field `mapStep` is `"<mapId>/<stepId>"`), and **Copy link to this step**.
+
+**Links.** `#map-<mapId>/<stepId>` opens the map's home service with that step selected and on screen; `#map-<mapId>` opens it at Start; `#l2-<code>/map-<mapId>` opens that map in the service view. Choosing a step on a home map updates the address to the `#map-…` form.
+
+**Search.** Every map title (“Process map”) and every step (“Process step”, with the map title and service/function in the line under it) is searchable. A step result opens the map at that step and highlights it. For example “Booking Confirmation” finds packed export step 8.
+
+**Phone width (under 700px).** The map becomes a vertical list: the service bands are section headings and each step is a card (number, lane, text, RACI chips, L3 pill, notes behind a “Notes” toggle). The step panel and the links are the same. Making the window wide again switches back to the swimlane.
 
 ### Checks
 

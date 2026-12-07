@@ -167,6 +167,20 @@ h3.sec{margin:0 0 10px;font-size:15px}
 .btn.small{padding:4px 9px;font-size:12px}
 .linkbtn{border:0;background:none;color:var(--brand);cursor:pointer;padding:0;font-size:12.5px;font-weight:600}
 .recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px;align-items:start}
+.maptabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.maptabs .chipbtn small{opacity:.75;margin-left:4px;font-size:11.5px}
+.maphead h4{margin:0 0 8px;font-size:17px;line-height:1.3;text-wrap:balance;overflow-wrap:anywhere}
+.mappills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill.p-fix{background:var(--warn-bg);color:var(--warn);cursor:help}.pill.p-level{background:var(--brand-soft);color:var(--brand)}
+.mapnote{color:var(--muted);margin:10px 0 0;max-width:80ch}
+.mapsrc{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;padding:0 12px}.mapsrc summary{cursor:pointer;padding:9px 0;font-weight:650}.mapsrc p,.mapsrc ul{margin:0 0 10px;color:var(--muted)}.mapsrc ul{padding-left:20px}
+.mapbanner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--brand-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
+#mapHost{margin-top:12px}
+.stp{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface)}
+.stp-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.stp-n{font-weight:800;color:var(--brand);white-space:nowrap}.stp h4{margin:0;font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}
+.stp dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:12px 0 0}.stp dt{color:var(--muted);font-weight:650}.stp dd{margin:0;overflow-wrap:anywhere}
+.stp h5{margin:14px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.stp ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.stp .acts{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:560px){.stp dl{grid-template-columns:1fr}.stp dt{margin-top:6px}}
 .chipbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer;font-size:13px}
 .chipbtn:hover{border-color:var(--brand);color:var(--brand)}
 .chipbtn[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:700}
@@ -300,8 +314,8 @@ const POPULAR=D.popularSearches||[];
 const CHANGELOG=D.changeLog||[];
 const COMPANIES=SET.companies||[];
 const NEWDAYS=+SET.newBadgeDays||30;
-const GROUPS={Service:'Services (L2)',Function:'Functions (L3)',Document:'Documents & videos',Process:'Processes (L1)',Tower:'Towers (L0)',Glossary:'Glossary',Person:'People'};
-const CAP={Service:4,Function:4,Document:4,Process:2,Tower:1,Glossary:2,Person:2};
+const GROUPS={Service:'Services (L2)',Function:'Functions (L3)',Document:'Documents & videos',Process:'Processes (L1)',Tower:'Towers (L0)',Glossary:'Glossary',Person:'People','Process map':'Process maps','Process step':'Process steps'};
+const CAP={Service:4,Function:4,Document:4,Process:2,Tower:1,Glossary:2,Person:2,'Process map':2,'Process step':3};
 const STOP=new Set(['of','and','the','for','to','in','a','an','on','with','by']);
 const COV={covered:'Covered',partial:'Partial',none:'Not started'};
 const ST={'Approved':'p-approved','Draft':'p-draft','In review':'p-review'};
@@ -365,6 +379,7 @@ const personName=id=>PEOPLE[id]?PEOPLE[id].name:'';
     if(i.l3&&!l3Find(i.l2,i.l3))w(`item ${i.id} points to unknown L3`,i.l3);
     ['owner','updatedBy','escalateTo'].forEach(f=>{if(i[f]&&!PEOPLE[i[f]])w(`item ${i.id}.${f} points to unknown person`,i[f])});
     if(!typeNames.has(i.type))w(`item ${i.id} has unknown type`,i.type);
+    if(i.mapStep){const [mid,sid]=String(i.mapStep).split('/'),mm=(D.processMaps||[]).find(x=>x.id===mid);if(!mm||!(mm.steps||[]).some(x=>x.id===sid))w(`item ${i.id} points to unknown process map step`,i.mapStep)}
   });
   /* process maps: the checks live in km-maps.js (KMMaps.validateMap) so admin.html can use the same ones */
   const mapIds=new Set(),PM=Array.isArray(D.processMaps)?D.processMaps:[];
@@ -401,6 +416,11 @@ TAX.forEach(a=>{
 });
 ITEMS.forEach(i=>addIdx({kind:'Document',label:i.title,code:TYPESHORT[i.type]||String(i.type).split(' ')[0],sub:`${i.type} · ${i.l2} ${nameOf(i.l2)}`,act:{item:i.id},extra:[i.type,i.description,i.step,i.l3,personName(i.owner),i.l2,nameOf(i.l2)].join(' '),item:i,w:7}));
 const glTowerText=g=>g.towers.includes('all')?'All towers':g.towers.map(c=>TOWERNAMES[c]||c).join(', ');
+(D.processMaps||[]).forEach(m=>{
+  const hn=L2INDEX[m.homeL2]?m.homeL2+' '+L2INDEX[m.homeL2].n:'';
+  addIdx({kind:'Process map',label:m.title,code:'Map',sub:`${hn}${hn?' · ':''}${m.steps.length} steps`,act:{map:m.id},extra:m.homeL2+' business process map swimlane '+(m.sourceSections||[]).join(' '),w:5});
+  m.steps.forEach((s,i)=>{const l2=window.KMMaps?KMMaps.l2Of(s.l3):'';
+    addIdx({kind:'Process step',label:s.text,code:'Step '+(s.n!=null?s.n:i+1),sub:`${m.title} · ${l2?l2+' '+nameOf(l2):'Outside CO'}${s.l3?' · '+s.l3:''}`,act:{map:m.id,step:s.id},extra:[s.lane,s.sub||'',(s.notes||[]).join(' '),Object.values(s.meta||{}).join(' '),m.title].join(' '),w:3})})});
 GLOSSARY.forEach(g=>addIdx({kind:'Glossary',label:g.term,code:'Term',sub:(g.meaning||'Meaning to be added')+(g.towers.length?' · '+glTowerText(g):''),act:{view:'glossary',term:g.term},extra:g.meaning+' '+glTowerText(g),w:4}));
 Object.values(PEOPLE).forEach(p=>addIdx({kind:'Person',label:p.name,code:'Person',sub:`${p.role} · ${p.team}`,act:{person:p.id},extra:p.role+' '+p.team,w:4}));
 
@@ -480,6 +500,7 @@ function runAct(a){
   if(a.q!==undefined){qEl.value=a.q;showSearch(a.q)}
   else if(a.l2){go(a.l2,{fn:a.fn||null})}
   else if(a.item){openItem(a.item)}
+  else if(a.map){openMap(a.map,a.step)}
   else if(a.view==='glossary'){location.href='glossary.html'+(a.term?'?term='+encodeURIComponent(a.term):'')}
   else if(a.person){openPerson(a.person,qEl,'From search')}
 }
@@ -496,16 +517,19 @@ document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDef
 /* ---------- State and routing ---------- */
 let state={view:'home',l2:null,step:null,q:'',fn:null,term:null};
 function viewHash(){
-  if(state.view==='l2'){let h='#l2-'+state.l2;if(state.fn)h+='/fn-'+state.fn;else if(state.stepPicked&&state.step)h+='/'+state.step;return h}
+  if(state.view==='l2'){let h='#l2-'+state.l2;
+    const pm=state.mapPicked&&state.mapId&&window.KMMaps?KMMaps.getMap(state.mapId,D):null;
+    if(pm&&!state.fn){if(pm.homeL2===state.l2&&state.mapStep)return '#map-'+pm.id+'/'+state.mapStep;return h+'/map-'+pm.id}if(state.fn)h+='/fn-'+state.fn;else if(state.stepPicked&&state.step)h+='/'+state.step;return h}
   if(state.view==='search')return '#search-'+encodeURIComponent(state.q);
   return '';
 }
 function showHome(){state={view:'home'};setHash('');render()}
 function showSearch(q){state={view:'search',q};setHash(viewHash());render();mainEl.scrollIntoView({block:'start'})}
+function openMap(id,step){const m=window.KMMaps&&KMMaps.getMap(id,D);if(!m||!L2INDEX[m.homeL2])return;go(m.homeL2,{mapId:id,mapStep:step||null,noScroll:true})}
 function defaultStep(c){const s=stepsOf(c);return s?(s.find(x=>x.km)||s[0]).id:null}
 function go(l2,opt){
   opt=opt||{};if(!L2INDEX[l2])return;
-  state={view:'l2',l2,step:opt.step||defaultStep(l2),stepPicked:!!opt.step,fn:opt.fn||null,flashFn:opt.fn||null};
+  state={view:'l2',l2,step:opt.step||defaultStep(l2),stepPicked:!!opt.step,fn:opt.fn||null,flashFn:opt.fn||null,mapId:opt.mapId||null,mapStep:opt.mapStep||null,mapPicked:!!opt.mapId,mapScroll:!!opt.mapId};
   closePop();setHash(viewHash());expandTo(l2);render();
   if(!opt.fn&&!opt.noScroll)document.querySelector('.layout').scrollIntoView({block:'start'});
 }
@@ -516,12 +540,14 @@ function expandTo(l2){
 function route(){
   let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){h=location.hash.slice(1)}
   let m,openId=null;closePop();closeDrawer(true);closeSuggest();
-  if((m=h.match(/^l2-([0-9.]+?)(?:\/(step-\d+|fn-[0-9.]+))?$/))&&L2INDEX[m[1]]){
+  if((m=h.match(/^l2-([0-9.]+?)(?:\/(step-\d+|fn-[0-9.]+|map-[a-z0-9-]+))?$/))&&L2INDEX[m[1]]){
     const c=m[1],sub=m[2]||'';const s=stepsOf(c);
+    const mid=sub.startsWith('map-')&&window.KMMaps&&KMMaps.mapsForL2(c,D).some(x=>x.id===sub.slice(4))?sub.slice(4):null;
     const st=sub.startsWith('step-')&&s&&s.find(x=>x.id===sub)?sub:null;
     const fn=sub.startsWith('fn-')&&l3Find(c,sub.slice(3))?sub.slice(3):null;
-    state={view:'l2',l2:c,step:st||defaultStep(c),stepPicked:!!st,fn,flashFn:fn};
+    state={view:'l2',l2:c,step:st||defaultStep(c),stepPicked:!!st,fn,flashFn:fn,mapId:mid,mapStep:null,mapPicked:!!mid,mapScroll:!!mid};
   }
+  else if(window.KMMaps&&(m=h.match(/^map-([a-z0-9-]+?)(?:\/(step-\d+))?$/))&&KMMaps.getMap(m[1],D)&&L2INDEX[KMMaps.getMap(m[1],D).homeL2]){const mp=KMMaps.getMap(m[1],D);state={view:'l2',l2:mp.homeL2,step:defaultStep(mp.homeL2),stepPicked:false,fn:null,mapId:mp.id,mapStep:m[2]&&KMMaps.stepById(mp,m[2])?m[2]:null,mapPicked:true,mapScroll:true}}
   else if(h.startsWith('item-')){const it=ITEMS.find(i=>i.id===h.slice(5));if(it&&L2INDEX[it.l2]){const st=(stepsOf(it.l2)||[]).find(x=>x.name===it.step);state={view:'l2',l2:it.l2,step:st?st.id:defaultStep(it.l2),stepPicked:!!st,fn:null};openId=it.id}else state={view:'home'}}
   else if(h==='glossary'){location.replace('glossary.html');return}
   else if(h.startsWith('search-')&&h.length>7){state={view:'search',q:h.slice(7)};qEl.value=state.q}
@@ -600,6 +626,72 @@ function requestBox(c){
   const n=L2INDEX[c],l1=c.split('.').slice(0,2).join('.'),pid=((D.settings||{}).requestContacts||{})[l1],p=pid&&PEOPLE[pid];
   const btn=p?`<a class="btn primary req" href="people.html?request=${encodeURIComponent(c)}#person-${encodeURIComponent(pid)}">Request this content</a>`:`<a class="btn primary req" href="people.html">Request this content</a>`;
   return `<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${btn}<button type="button" class="btn" data-view="home">Back to home</button></div>`}
+/* ---------- Process maps on service pages ---------- */
+let mapCtl=null,mapRaci=true;
+const mapStepNo=(s,i)=>s.n!=null?s.n:i+1;
+function mapHeader(m){
+  const pills=[];
+  if(m.displayTitleNote)pills.push(`<span class="pill p-fix" tabindex="0" title="${esc(m.displayTitleNote)}">Title to be corrected</span>`);
+  if(m.status)pills.push(`<span class="pill ${ST[m.status]||''}">${esc(m.status)}</span>`);
+  pills.push(`<span class="pill ${m.raciStatus==='Confirmed'?'p-approved':'p-draft'}">RACI: ${m.raciStatus==='Confirmed'?'Confirmed':'Draft, to be confirmed'}</span>`);
+  if(typeof m.detailLevel==='number')pills.push(`<span class="pill p-level">Detail level ${m.detailLevel} of 4</span>`);
+  const cells=[`<div><b>Owner</b>${personBtn(m.owner,'Process map owner · '+m.title)}</div>`,`<div><b>Approver</b>${personBtn(m.approver,'Process map approver · '+m.title)}</div>`];
+  if(m.lastReviewed)cells.push(`<div><b>Last reviewed</b>${fmt(m.lastReviewed)}</div>`);
+  const how=[];
+  if((m.sourceSections||[]).length)how.push(`<p><b>Taken from the playbook sections:</b></p><ul>${m.sourceSections.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+  if(m.sequenceNote)how.push(`<p><b>How the order of steps was read:</b> ${esc(m.sequenceNote)}</p>`);
+  if(m.homeL2Note)how.push(`<p><b>Home service:</b> ${esc(m.homeL2Note)}</p>`);
+  return `<div class="maphead"><h4 id="mapTitle">${esc(m.title)}</h4><div class="mappills">${pills.join('')}</div>${metaRow(cells)}
+   ${m.mapNote?`<p class="mapnote">Note in playbook: ${esc(m.mapNote)}</p>`:''}
+   ${how.length?`<details class="mapsrc"><summary>How this map was made</summary>${how.join('')}</details>`:''}</div>`;
+}
+function mapsSection(c){
+  if(!window.KMMaps)return '';
+  const maps=KMMaps.mapsForL2(c,D);if(!maps.length)return '';
+  const cur=maps.find(m=>m.id===state.mapId)||maps[0];state.mapId=cur.id;
+  const linked=cur.homeL2!==c,nums=linked?KMMaps.stepNumbers(cur,c):[];
+  const banner=linked?`<div class="mapbanner" role="status"><span>Opened from ${esc(c)} ${esc(nameOf(c))}. This service covers ${esc(KMMaps.formatSteps(nums))} of the journey, highlighted below. The rest of the flow stays on the same map.</span><button type="button" class="btn" data-mapwhole>Show whole journey</button></div>`:'';
+  const tabs=maps.length>1?`<div class="maptabs" role="group" aria-label="Choose a process map">${maps.map(m=>`<button type="button" class="chipbtn" data-mapsel="${esc(m.id)}" aria-pressed="${m.id===cur.id}">${esc(m.title)} <small>${m.steps.length} steps</small></button>`).join('')}</div>`:'';
+  return `<section class="panel pad" id="mapsec" aria-labelledby="mapsH"><h3 class="sec" id="mapsH">Business process maps</h3>${tabs}${mapHeader(cur)}${banner}<div id="mapHost"></div><div id="stepPanel" aria-live="polite"></div></section>`;
+}
+function mountMaps(){
+  const host=document.getElementById('mapHost');if(!host||!window.KMMaps)return;
+  const m=KMMaps.getMap(state.mapId,D);if(!m)return;
+  const linked=m.homeL2!==state.l2;
+  let first=state.mapStep||null;
+  if(!first&&linked){const s=(m.steps||[]).find(x=>KMMaps.l2Of(x.l3)===state.l2);if(s)first=s.id}
+  mapCtl=KMMaps.render(host,m,{data:D,terms:GLOSSARY,focusL2:linked?state.l2:null,raci:mapRaci,
+    onRaci:v=>{mapRaci=v},
+    onSelect:id=>{state.mapStep=id;state.mapPicked=true;setHash(viewHash());renderStepPanel()}});
+  if(first&&KMMaps.stepById(m,first)){state.mapStep=first;mapCtl.select(first,{silent:true,center:true,flash:!!state.mapScroll||linked});renderStepPanel()}
+  else{state.mapStep=null;renderStepPanel()}
+  if(state.mapScroll){state.mapScroll=false;const sel=host.querySelector('.kmm-step.sel,.kmm-card.sel'),sec=document.getElementById('mapsec');if(sel)sel.scrollIntoView({block:'center',inline:'nearest'});else if(sec)sec.scrollIntoView({block:'start'})}
+}
+function renderStepPanel(){
+  const box=document.getElementById('stepPanel');if(!box)return;
+  const m=window.KMMaps&&KMMaps.getMap(state.mapId,D),s=m&&state.mapStep?KMMaps.stepById(m,state.mapStep):null;
+  if(!s){box.innerHTML='<p class="sub" style="margin-top:12px">Select a step on the map to see its details.</p>';return}
+  const idx=m.steps.indexOf(s),l2=KMMaps.l2Of(s.l3),mt=KMMaps.glossaryIn([s.text,s.sub,...(s.notes||[])],KMMaps.termMatcher(GLOSSARY)),gl=t=>KMMaps.glossify(t,KMMaps.termMatcher(GLOSSARY));
+  const l3n=c=>{const f=l3Find(KMMaps.l2Of(c),c);return `${esc(c)}${f?' '+esc(f.name):''}`};
+  const dl=[];const row=(k,v)=>dl.push(`<dt>${k}</dt><dd>${v}</dd>`);
+  row('Lane',esc(s.lane));
+  row('Service (L2)',l2?`<button type="button" class="linkbtn" data-l2="${esc(l2)}">${esc(l2)} ${esc(nameOf(l2))}</button>`:'Outside CO services');
+  row('Function (L3)',s.l3?l3n(s.l3):'Not tagged to a CO function');
+  if(s.alsoL3)row('Also relates to',l3n(s.alsoL3));
+  if(s.condition)row('Applies when',esc(s.condition));
+  if(s.sub)row('Role description',gl(s.sub));
+  Object.entries(s.meta||{}).forEach(([k,v])=>row(esc(k),esc(v)));
+  if(s.branches)row('Answers',Object.entries(s.branches).map(([k,v])=>`<b>${esc(k)}:</b> ${esc(v)}`).join('<br>'));
+  const raci=s.raci&&['R','A','C','I'].some(k=>(s.raci[k]||[]).length)?`<h5>RACI${m.raciStatus==='Confirmed'?'':' (draft, to be confirmed)'}</h5><dl>${['R','A','C','I'].filter(k=>(s.raci[k]||[]).length).map(k=>`<dt>${k} ${({R:'Responsible',A:'Accountable',C:'Consulted',I:'Informed'})[k]}</dt><dd>${s.raci[k].map(esc).join(', ')}</dd>`).join('')}</dl>`:'';
+  const items=ITEMS.filter(i=>vis(i)&&((s.items||[]).includes(i.id)||i.mapStep===m.id+'/'+s.id));
+  box.innerHTML=`<div class="stp"><div class="stp-h"><span class="stp-n">Step ${mapStepNo(s,idx)}${s.type==='decision'?' · Decision':''}</span><h4>${gl(s.text)}</h4></div>
+   <dl>${dl.join('')}</dl>
+   ${(s.notes||[]).length?`<h5>Notes in playbook</h5><ul>${s.notes.map(n=>`<li>${gl(n)}</li>`).join('')}</ul>`:''}
+   ${raci}
+   ${mt.length?`<h5>Glossary terms in this step</h5><ul>${mt.map(t=>`<li><b>${esc(t.term)}</b>: ${esc(t.meaning)}</li>`).join('')}</ul>`:''}
+   <h5>Knowledge items for this step</h5>${items.length?`<div class="recent">${items.map(i=>itemCard(i)).join('')}</div>`:'<p class="sub">No knowledge items are linked to this step yet.</p>'}
+   <div class="acts"><button type="button" class="btn" data-mapcopy>Copy link to this step</button></div></div>`;
+}
 function viewL2(){
   const c=state.l2,m=meta(c),node=L2INDEX[c],cov=covOf(c),nm=nameOf(c);
   const items=ITEMS.filter(i=>i.l2===c&&vis(i));
@@ -622,12 +714,12 @@ function viewL2(){
     const loose=items.filter(i=>(!i.step||!steps.some(s=>s.name===i.step))&&!typeHidden(c,i.type,1));
     if(loose.length)body+=`<section class="panel pad"><h3 class="sec">Not linked to a process step</h3><div class="recent">${loose.map(i=>itemCard(i)).join('')}</div></section>`;
   } else body+=`<section><h3 class="sec">Knowledge for this service</h3>${assetGrid(items,c)}</section>`;
-  return head+body+l3Section(c)+`<section class="panel pad">${feedback()}</section>${faqHtml('service')}`;
+  return head+mapsSection(c)+body+l3Section(c)+`<section class="panel pad">${feedback()}</section>${faqHtml('service')}`;
 }
 function viewSearch(){
   const q=state.q,r=search(q);const by=k=>r.filter(x=>x.o.kind===k).map(x=>x.o);
   const sec=(title,list,row)=>list.length?`<section class="panel pad"><h3 class="sec">${title} · ${list.length}</h3><div class="reslist">${list.map(row).join('')}</div></section>`:'';
-  const docs=by('Document'),svc=[...by('Tower'),...by('Process'),...by('Service')],fn=by('Function'),gls=by('Glossary'),pp=by('Person');
+  const docs=by('Document'),svc=[...by('Tower'),...by('Process'),...by('Service')],pmaps=[...by('Process map'),...by('Process step')],fn=by('Function'),gls=by('Glossary'),pp=by('Person');
   let didYou='';
   if(!r.length){
     const pre=norm(q).split(' ').filter(t=>t.length>=3).map(t=>t.slice(0,3));const seenL=new Set();
@@ -638,6 +730,7 @@ function viewSearch(){
   <section class="panel pad"><p class="eyebrow">Search</p><h2>Results for “${esc(q)}”</h2><p class="sub">${docs.length} document${docs.length===1?'':'s'}, ${svc.length} service${svc.length===1?'':'s'} and processes, ${fn.length} function${fn.length===1?'':'s'}, ${gls.length} glossary term${gls.length===1?'':'s'}, ${pp.length} ${pp.length===1?'person':'people'}${company!=='All'?' · documents are filtered to '+esc(company)+' (change the company filter to see all)':''}</p>${didYou}</section>
   ${sec('Documents & videos',docs,o=>itemCard(o.item,{title:hl(o.item.title,q),extra:`<span>· ${esc(o.item.type)} · ${esc(o.item.l2+' '+nameOf(o.item.l2))}</span>`}))}
   ${sec('Services & processes',svc,o=>`<button type="button" class="resrow" data-act="${esc(JSON.stringify(o.act))}"><span class="ic">${esc(o.code)}</span><span>${o.act.l2?`<i class="dot ${covOf(o.act.l2)}" aria-hidden="true"></i>`:''}<b>${hl(o.label,q)}</b><small>${esc(o.sub)}</small></span></button>`)}
+  ${sec('Process maps & steps',pmaps,o=>`<button type="button" class="resrow" data-act="${esc(JSON.stringify(o.act))}"><span class="ic">${esc(o.code)}</span><span><b>${hl(o.label,q)}</b><small>${esc(o.sub)}</small></span></button>`)}
   ${sec('Functions (L3)',fn,o=>`<button type="button" class="resrow" data-act="${esc(JSON.stringify(o.act))}"><span class="ic">${esc(o.code)}</span><span><b>${hl(o.label,q)}</b><small>${esc(o.sub)}</small></span></button>`)}
   ${sec('Glossary',gls,o=>`<button type="button" class="resrow" data-act="${esc(JSON.stringify(o.act))}"><span class="ic">${hl(o.label,q)}</span><span>${hl(o.sub,q)}</span></button>`)}
   ${sec('People',pp,o=>`<div class="resrow" style="cursor:default"><span class="ic">Person</span><span>${personBtn(o.act.person,'From search')}<small>${hl(o.sub,q)}</small></span></div>`)}
@@ -650,7 +743,9 @@ function guideFor(view){const k={home:'home',l2:'service',search:'search'}[view]
 function render(){
   if(state.view==='l2'&&!L2INDEX[state.l2])state={view:'home'};
   const v={home:viewHome,l2:viewL2,search:viewSearch}[state.view]||viewHome;
+  if(mapCtl){mapCtl.destroy();mapCtl=null}
   mainEl.innerHTML=v();markLeaves();
+  if(state.view==='l2')mountMaps();
   guideFor(state.view);
   if(state.view==='l2'&&state.flashFn){const el=document.getElementById(fnId(state.flashFn));if(el){el.scrollIntoView({block:'center'});setTimeout(()=>el.classList.remove('flash'),2500)}state.flashFn=null}
 }
@@ -744,6 +839,9 @@ document.addEventListener('click',e=>{
   if(ds.copylink){copyText(pageUrl('#item-'+ds.copylink)).then(()=>toast('Link copied'),()=>toast('Copy this link: '+pageUrl('#item-'+ds.copylink)));return}
   if(t.hasAttribute('data-close')){closeDrawer();return}
   if(ds.nav){navTo(ds.nav);return}
+  if(ds.mapsel){const y=window.scrollY;state.mapId=ds.mapsel;state.mapStep=null;state.mapPicked=true;setHash(viewHash());render();window.scrollTo(0,y);const b=document.querySelector(`[data-mapsel="${CSS.escape(ds.mapsel)}"]`);if(b)b.focus();return}
+  if(ds.mapwhole!==undefined){if(mapCtl)mapCtl.fit();return}
+  if(ds.mapcopy!==undefined){const u=pageUrl('#map-'+state.mapId+'/'+state.mapStep);copyText(u).then(()=>toast('Link to this step copied'),()=>toast('Copy this link: '+u));return}
   if(ds.act){try{runAct(JSON.parse(ds.act))}catch(err){}return}
   if(ds.l2){go(ds.l2);return}
   if(ds.view){if(ds.view==='home')showHome();return}
