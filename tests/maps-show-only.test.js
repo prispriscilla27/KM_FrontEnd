@@ -17,9 +17,9 @@ run(async browser => {
   /* the numbers of the steps drawn on the map, and which of them are fully inside the visible window */
   const drawn = () => p.evaluate(() => [...document.querySelectorAll('.kmm-step')].map(e => +e.querySelector('.kmm-n').textContent));
   const inView = () => p.evaluate(() => { const s = document.querySelector('.kmm-scroll').getBoundingClientRect(); return [...document.querySelectorAll('.kmm-step')].filter(e => { const r = e.getBoundingClientRect(); return r.left >= s.left - 1 && r.right <= s.right + 1 }).map(e => +e.querySelector('.kmm-n').textContent) });
-  const pressed = () => p.evaluate(() => [...document.querySelectorAll('.kmm-chip')].filter(c => c.getAttribute('aria-pressed') === 'true').map(c => c.textContent.trim()));
+  const pressed = () => p.evaluate(() => [...document.querySelectorAll('.kmm-chip')].filter(c => c.getAttribute('aria-pressed') === 'true').map(c => c.getAttribute('title') || c.textContent.trim()));
   const lanes = () => p.evaluate(() => [...document.querySelectorAll('.kmm-lane')].map(e => e.textContent));
-  const showing = () => p.evaluate(() => { const e = document.querySelector('.kmm-showing'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : '' });
+  const showing = () => p.evaluate(() => { const e = document.querySelector('.kmm-status'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : '' });
   const crossesUnused = L => { const bad = []; L.edges.forEach(e => { for (let i = 0; i < e.points.length - 1; i++) { const a = e.points[i], b = e.points[i + 1]; const x1 = Math.min(a.x, b.x), x2 = Math.max(a.x, b.x), y1 = Math.min(a.y, b.y), y2 = Math.max(a.y, b.y); L.boxes.forEach(bx => { if (bx.id === e.from || bx.id === e.to) return; if (!(x2 < bx.l - 1 || x1 > bx.r + 1 || y2 < bx.t - 1 || y1 > bx.b + 1)) bad.push(e.from + '>' + e.to + ' through ' + bx.id) }) } }); return bad };
 
   console.log('1. Narrower columns: more steps in view, nothing cut off');
@@ -64,10 +64,13 @@ run(async browser => {
 
   console.log('4. “Title to be corrected” on the map buttons');
   await go('index.html#l2-1.1.4');
-  const pills = await p.evaluate(() => [...document.querySelectorAll('.maptabs button')].map(b => ({ t: b.textContent, pill: !!b.querySelector('.pill.p-fix'), tip: (b.querySelector('.pill.p-fix') || {}).title || '' })));
-  const bulkBtn = pills.filter(x => x.pill);
-  ok(bulkBtn.length === 1 && /14 steps/.test(bulkBtn[0].t) && bulkBtn[0].tip.length > 10 && pills.length === 5, 'on 1.1.4 only the bulk vessel button carries the pill (the Local CPT button with 9 steps does not), tooltip = the note');
-  ok(await p.locator('.maptabs button', { hasText: '9 steps' }).filter({ hasText: 'Local (CPT Term)' }).locator('.pill').count() === 0, 'the two “Local (CPT Term)” maps can be told apart before opening');
+  const opts = await p.locator('#mapPick option').allInnerTexts();
+  ok(opts.length === 5 && opts.every(t => / · \d+ steps/.test(t)) && opts.filter(t => /title to be corrected/.test(t)).length === 1 && /14 steps/.test(opts.find(t => /title to be corrected/.test(t))), 'the Map dropdown lists each map with its step count; only the bulk vessel one is marked “title to be corrected”');
+  ok(await p.locator('.mappick .pill.p-fix').count() === 0, 'the pill shows only while a map with a title note is chosen (the first map has none)');
+  await p.selectOption('#mapPick', { index: 3 }); await sleep(500);
+  ok(await p.locator('.mappick .pill.p-fix').count() === 1 && (await p.locator('.mappick .pill.p-fix').getAttribute('title')).length > 10 && /Title to be corrected/.test(await txt('.mappick')), 'choosing the bulk vessel map shows “Title to be corrected” next to the dropdown, tooltip = the note');
+  await p.selectOption('#mapPick', { index: 2 }); await sleep(500);
+  ok(await p.locator('.mappick .pill.p-fix').count() === 0 && await p.locator('#mapPick option').nth(2).innerText() !== await p.locator('#mapPick option').nth(3).innerText(), 'the two “Local (CPT Term)” maps can be told apart before opening, and the pill goes away with the map');
 
   console.log('5. The collapsible “Business process maps” section');
   await go('index.html#l2-1.1.4');
@@ -133,7 +136,7 @@ run(async browser => {
   const pos = await p.evaluate(() => { const g = id => document.querySelector(id).getBoundingClientRect(), lane = n => { const l = [...document.querySelectorAll('.kmm-lane')].find(x => x.textContent === n).getBoundingClientRect(); return l }; const a = g('.kmm-hp[data-dir=in]'), b = g('.kmm-hp[data-dir=out]'), s2 = g('.kmm-step[data-mstep=step-2]'), s5 = g('.kmm-step[data-mstep=step-5]'); const cy = r => (r.top + r.bottom) / 2; return { inLeft: a.right <= s2.left, outRight: b.left >= s5.right, inLane: Math.abs(cy(a) - cy(s2)) < 2, outLane: Math.abs(cy(b) - cy(s5)) < 2, dashed: getComputedStyle(document.querySelector('.kmm-hp')).borderStyle } });
   ok(pos.inLeft && pos.outRight && pos.inLane && pos.outLane && pos.dashed === 'dashed', 'each pill sits in the lane of the step it connects to: before the first visible step, after the last');
   ok(await p.evaluate(() => document.querySelectorAll('.kmm-edge').length) === 5, 'the arrows (3 between the steps, 1 in, 1 out) are drawn');
-  ok(/^Showing 1\.1\.3 Capture & Monitor Orders only: steps 2–5 of 24 · Show whole journey$/.test(await showing()), 'the line above the map: “Showing 1.1.3 Capture & Monitor Orders only: steps 2–5 of 24 · Show whole journey”');
+  ok(await showing() === 'Showing steps 2–5 of 24' && await p.locator('.kmm-showing, .kmm-link').count() === 0, 'the one status line: “Showing steps 2–5 of 24” (no second line, no “Show whole journey” link)');
   ok(await hash() === '#l2-1.1.4/map-' + PACKED + '/only-1.1.3', 'the link carries the selection: #l2-1.1.4/map-…/only-1.1.3');
   const ovs = await p.evaluate(() => [...document.querySelectorAll('.kmm-ovseg')].map(s => s.classList.contains('off')));
   ok(ovs.length === 4 && eq(ovs, [true, false, true, true]), 'the overview strip greys out the hidden parts (Outside CO, 1.1.4, 1.1.5)');
@@ -150,11 +153,11 @@ run(async browser => {
   await p.click('.kmm-chip[data-k="1.1.3"]'); await p.click('.kmm-chip[data-k="1.1.4"]'); await sleep(400);
   ok(eq(await pressed(), ['1.1.3 Capture & Monitor Orders', '1.1.4 Fulfil Orders']) && (await drawn()).length === 20 && await hash() === '#l2-1.1.4/map-' + PACKED + '/only-1.1.3+1.1.4', 'two chips can be picked together (steps 2–21), and the link joins them with +');
   ok(await p.locator('.kmm-hp').count() === 2 && eq((await p.evaluate(() => [...document.querySelectorAll('.kmm-hp')].map(b => b.textContent))), ['‹ Step 1', 'Step 22 ›']), 'the pills now say “‹ Step 1” and “Step 22 ›”');
-  ok(/Showing 1\.1\.3 Capture & Monitor Orders and 1\.1\.4 Fulfil Orders only: steps 2–21 of 24/.test(await showing()), 'the line names both and says steps 2–21 of 24');
+  ok(await showing() === 'Showing steps 2–21 of 24', 'two parts: “Showing steps 2–21 of 24”');
   await p.click('.kmm-chip-all'); await sleep(300);
-  ok(eq(await pressed(), ['Whole journey']) && await p.locator('.kmm-step').count() === 24 && await p.locator('.kmm-showing').count() === 0 && !/only-/.test(await hash()), '“Whole journey” clears the selection');
+  ok(eq(await pressed(), ['Whole journey']) && await p.locator('.kmm-step').count() === 24 && await showing() === 'Whole journey · 24 steps' && !/only-/.test(await hash()), '“Whole journey” clears the selection');
   await p.click('.kmm-chip[data-k="outside"]'); await sleep(300);
-  ok(eq(await drawn(), [1]) && await p.locator('.kmm-hp').count() === 1 && /Showing Outside CO only: step 1 of 24/.test(await showing()), 'the “Outside CO” chip shows step 1 only, with one “Step 2 ›” pill');
+  ok(eq(await drawn(), [1]) && await p.locator('.kmm-hp').count() === 1 && await showing() === 'Showing step 1 of 24', 'the “Outside CO” chip shows step 1 only (“Showing step 1 of 24”), with one “Step 2 ›” pill');
   await p.click('.kmm-chip-all'); await sleep(200);
 
   await go('index.html#l2-1.1.9/map-' + BULK);
@@ -165,7 +168,7 @@ run(async browser => {
   ok(eq(dv.pills, ['‹ Step 4', 'Step 8 ›', '‹ Step 13']), 'pills: ‹ Step 4 before step 5, Step 8 › after step 7, ‹ Step 13 before step 14');
   const order = await p.evaluate(() => { const x = id => document.querySelector('.kmm-step[data-mstep=' + id + ']').getBoundingClientRect().left, d = document.querySelector('.kmm-divl').getBoundingClientRect(); return { s7: x('step-7') < d.left, s14: x('step-14') > d.right } });
   ok(order.s7 && order.s14, 'the divider sits between step 7 and step 14');
-  ok(/steps 5–7, 14 of 14/.test(await showing()), 'the line says “steps 5–7, 14 of 14”');
+  ok(await showing() === 'Showing steps 5–7 and 14 of 14', 'the status line says “Showing steps 5–7 and 14 of 14”');
   await p.click('.kmm-hp >> text=‹ Step 13'); await sleep(500);
   ok(await p.locator('.kmm-step').count() === 14 && await p.locator('.kmm-step[data-mstep=step-13].sel').count() === 1, 'the “‹ Step 13” pill goes back to the whole journey at step 13');
 
@@ -180,15 +183,15 @@ run(async browser => {
   await go('index.html#l2-1.1.4/map-' + PACKED + '/only-outside');
   ok(eq(await drawn(), [1]), '“only-outside” restores the Outside CO chip');
   await go('index.html#l2-1.1.3/map-' + PACKED + '/only-1.1.3');
-  ok(eq(await drawn(), [2, 3, 4, 5]) && /Show only 1\.1\.3/.test(await txt('.mapbanner')), 'on a linked page the link restores the selection and the banner keeps its buttons');
+  ok(eq(await drawn(), [2, 3, 4, 5]) && await showing() === 'Showing steps 2–5 of 24' && await p.locator('.mapbanner').count() === 0, 'on a linked page the link restores the selection (no banner)');
 
-  console.log('10. Linked page banner: “Show only <code>”');
+  console.log('10. Linked page: the page’s own chip');
   await go('index.html#l2-1.1.5/map-' + PACKED);
-  ok(await p.locator('.mapbanner [data-maponly="1.1.5"]').count() === 1 && /Show only 1\.1\.5/.test(await txt('.mapbanner')), 'the banner on 1.1.5 has a “Show only 1.1.5” button');
-  await p.click('.mapbanner [data-maponly]'); await sleep(400);
-  ok(eq(await pressed(), ['1.1.5 Billing & Invoicing']) && eq(await drawn(), [22, 23, 24]) && await hash() === '#l2-1.1.5/map-' + PACKED + '/only-1.1.5', 'it selects that chip (steps 22–24) and the link follows');
-  await p.click('.mapbanner [data-mapwhole]'); await sleep(500);
-  ok(eq(await pressed(), ['Whole journey']) && (await drawn()).length === 24 && await p.evaluate(() => +/scale\(([\d.]+)\)/.exec(document.querySelector('.kmm-canvas').style.transform)[1]) < 0.5, '“Show whole journey” clears the selection and fits the whole map');
+  ok(await p.locator('.mapbanner, [data-maponly], [data-mapwhole]').count() === 0 && await p.locator('.kmm-chip[data-k="1.1.5"] .kmm-here').count() === 1 && eq(await pressed(), ['Whole journey']), 'no banner or extra buttons: the 1.1.5 chip carries “This page”, and the view is the whole journey');
+  await p.click('.kmm-chip[data-k="1.1.5"]'); await sleep(400);
+  ok(eq(await pressed(), ['1.1.5 Billing & Invoicing']) && eq(await drawn(), [22, 23, 24]) && await hash() === '#l2-1.1.5/map-' + PACKED + '/only-1.1.5' && await showing() === 'Showing steps 22–24 of 24', 'clicking the page’s own chip shows only steps 22–24 and the link follows');
+  await p.click('.kmm-chip-all'); await sleep(500);
+  ok(eq(await pressed(), ['Whole journey']) && (await drawn()).length === 24 && /^Whole journey · steps 22–24 belong to 1\.1\.5/.test(await showing()) && await p.locator('.kmm-step.hi').count() === 3 && await p.locator('.kmm-step.dim').count() === 21, '“Whole journey” goes back: all 24 steps, 1.1.5’s three highlighted and the others faded');
 
   console.log('11. Keyboard and screen readers');
   await go('index.html#l2-1.1.4/map-' + PACKED);
@@ -196,7 +199,7 @@ run(async browser => {
   ok(await p.evaluate(() => document.activeElement.getAttribute('data-k')) === '1.1.3' && eq(await drawn(), [2, 3, 4, 5]), 'a chip works with the keyboard and keeps focus after the map redraws');
   await p.focus('.kmm-hp[data-dir=out]'); await p.keyboard.press('Enter'); await sleep(500);
   ok(await p.locator('.kmm-step').count() === 24 && await p.locator('.kmm-step[data-mstep=step-6].sel').count() === 1, 'a pill works with the keyboard');
-  ok(await p.locator('.kmm-only[role=group]').getAttribute('aria-label') === 'Show only part of the journey', 'the chip row is a labelled group');
+  ok(await p.locator('.kmm-view[role=group]').getAttribute('aria-label') === 'View', 'the chip row is a labelled group (“View”)');
   ok(/hidden/.test(await (async () => { await p.click('.kmm-chip[data-k="1.1.3"]'); await sleep(300); return p.locator('.kmm-hp').first().getAttribute('aria-label') })()), 'a pill has a spoken label that says the step is hidden');
 
   console.log('12. Phone width respects the selection');
@@ -211,8 +214,8 @@ run(async browser => {
   const h2 = await p.evaluate(() => [...document.querySelectorAll('.kmm-list > .kmm-lh, .kmm-list > .kmm-hidden')].map(e => e.textContent));
   ok(eq(h2, ['Steps 1–4 hidden', '1.1.9 Supporting Activities: Reporting & Continuous Improvement', 'Steps 8–13 hidden', '1.1.9 Supporting Activities: Reporting & Continuous Improvement']) && await p.locator('.kmm-card').count() === 4, 'bulk vessel only 1.1.9 on a phone: two 1.1.9 sections with “Steps 8–13 hidden” between them');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scrolling on the phone');
-  await p.click('.kmm-showing .kmm-link'); await sleep(300);
-  ok(await p.locator('.kmm-card').count() === 14, '“Show whole journey” brings every card back');
+  await p.click('.kmm-chip-all'); await sleep(300);
+  ok(await p.locator('.kmm-card').count() === 14, 'the “Whole journey” chip brings every card back');
   const raP = await p.evaluate(() => [...document.querySelector('.kmm-card[data-mstep=step-3] .kmm-raci').children].map(c => c.textContent));
   await go('index.html#l2-1.1.4/map-' + PACKED);
   ok(eq(await p.evaluate(() => [...document.querySelector('.kmm-card[data-mstep=step-3] .kmm-raci').children].map(c => c.textContent)), ['R/A CSS']) && raP.length >= 1, 'phone list: one “R/A CSS” chip as well');

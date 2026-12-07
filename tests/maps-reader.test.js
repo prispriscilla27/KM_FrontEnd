@@ -19,14 +19,14 @@ run(async browser => {
 
   console.log('1. Where maps appear');
   await go('index.html#l2-1.1.4');
-  ok(/Business process maps \(5\)$/.test((await p.locator('#mapsec h3').innerText()).trim()) && await p.locator('.maptabs button').count() === 5, '1.1.4 shows a “Business process maps” section with 5 maps to switch between');
-  ok(eq(await p.locator('.maptabs button').evaluateAll(b => b.map(x => x.getAttribute('aria-pressed'))), ['true', 'false', 'false', 'false', 'false']) && /Packed Export \(CIP\/CIF\/CFR Term\)/.test(await txt('#mapTitle')), 'the home maps come first and the first one is open');
-  ok(await p.locator('.mapbanner').count() === 0, 'on the map’s home service there is no “Opened from” banner');
+  ok(/Business process maps \(5\)$/.test((await p.locator('#mapsec h3').innerText()).trim()) && await p.locator('#mapPick option').count() === 5 && await p.locator('label[for=mapPick]').textContent() === 'Map' && await p.locator('.maptabs').count() === 0, '1.1.4 shows a “Business process maps” section with one labelled “Map” dropdown listing its 5 maps (no row of long buttons)');
+  ok((await p.locator('#mapPick').evaluate(e => e.selectedIndex)) === 0 && (await p.locator('#mapPick option').allInnerTexts()).every(t => / · \d+ steps/.test(t)) && /Packed Export \(CIP\/CIF\/CFR Term\)/.test(await txt('#mapTitle')), 'the home maps come first and the first one is open');
+  ok(await p.locator('.mapbanner').count() === 0, 'there is no “Opened from” banner (it is gone everywhere)');
   ok(await p.locator('.kmm-step').count() === 24 && await p.locator('.kmm-se[data-se=start]').count() === 1 && await p.locator('.kmm-se[data-se=end]').count() === 1, 'the packed export CIP/CIF/CFR map draws 24 step boxes plus Start and End');
   ok(eq(await p.locator('.kmm-band').allInnerTexts(), ['Outside CO', '1.1.3 Capture & Monitor Orders', '1.1.4 Fulfil Orders', '1.1.5 Billing & Invoicing']), 'colour bands in order: Outside CO, 1.1.3, 1.1.4, 1.1.5 (with the service names)');
   ok(await p.locator('.kmm-scroll').evaluate(e => e.scrollLeft === 0) && await p.locator('.kmm-step.sel').count() === 0, 'a home map opens at Start with nothing selected');
-  await p.click('.maptabs button:nth-child(5)'); await sleep(500);
-  ok(/Pipeline Flow/.test(await txt('#mapTitle')) && await p.locator('.kmm-step').count() === 9 && /map-co-o2d-pipeline/.test(p.url()), 'choosing another map switches the drawing and the address (#l2-1.1.4/map-co-o2d-pipeline)');
+  await p.selectOption('#mapPick', { index: 4 }); await sleep(500);
+  ok(/Pipeline Flow/.test(await txt('#mapTitle')) && await p.locator('.kmm-step').count() === 9 && /map-co-o2d-pipeline/.test(p.url()), 'choosing another map in the dropdown switches the drawing and the address (#l2-1.1.4/map-co-o2d-pipeline)');
   await go('index.html#l2-1.1.4/map-co-o2d-local-cpt'); ok(/Local \(CPT Term\)/.test(await txt('#mapTitle')) && await p.locator('.kmm-step').count() === 9, 'a link #l2-<code>/map-<id> opens that map');
   await go('index.html#l2-3.1.1'); ok(await p.locator('#mapsec').count() === 0 && await p.locator('.flow .node').count() === 7 && /Business process map/.test(await txt('#main')), '3.1.1 still shows its old process steps and no new map section');
   ok(await p.evaluate(() => Object.keys(KM.l2Pages).sort().join()) === '1.1.3,1.1.4,1.1.5,3.1.1', 'coverage values: 1.1.3 now has a record (partial, because a process map covers it); the other service pages are unchanged');
@@ -35,23 +35,46 @@ run(async browser => {
 
   console.log('2. Linked services');
   await go('index.html#l2-1.1.5');
-  const ban = (await txt('.mapbanner')).replace(/\s+/g, ' ');
-  ok(/^Opened from 1\.1\.5 Billing & Invoicing\. This service covers steps 22-24 of the journey, highlighted below\. The rest of the flow stays on the same map\./.test(ban) && /Show whole journey/.test(ban), '1.1.5: banner “Opened from 1.1.5 Billing & Invoicing. This service covers steps 22-24 of the journey, highlighted below. The rest of the flow stays on the same map.”');
+  ok(await p.locator('.mapbanner, [data-maponly], [data-mapwhole]').count() === 0 && (await txt('.kmm-status')) === 'Whole journey · steps 22–24 belong to 1.1.5 Billing & Invoicing (this page) and are highlighted', '1.1.5: no banner; the one status line reads “Whole journey · steps 22–24 belong to 1.1.5 Billing & Invoicing (this page) and are highlighted”');
   const hi = await p.evaluate(() => ({ hi: [...document.querySelectorAll('.kmm-step.hi')].map(e => e.dataset.mstep), dim: document.querySelectorAll('.kmm-step.dim').length, op: getComputedStyle(document.querySelector('.kmm-step.dim')).opacity, sel: (document.querySelector('.kmm-step.sel') || {}).dataset.mstep, outline: document.querySelectorAll('.kmm-band.focus').length, vis: [...document.querySelectorAll('.kmm-step')].every(e => getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden') }));
   ok(eq(hi.hi, ['step-22', 'step-23', 'step-24']) && hi.dim === 21 && +hi.op > 0.5 && +hi.op < 0.6 && hi.vis, 'the 3 steps of 1.1.5 are highlighted, the other 21 are at about 55% (still there, never hidden)');
   ok(hi.sel === 'step-22' && hi.outline === 1 && await p.evaluate(() => { const s = document.querySelector('.kmm-scroll'), b = document.querySelector('.kmm-step.sel').getBoundingClientRect(), r = s.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 }), 'it opens at that service’s first step (selected, in view) with its band outlined');
-  await p.click('[data-mapwhole]'); await sleep(300);
+  await p.click('[data-a=fit]'); await sleep(300);
   const z = await p.evaluate(() => { const c = document.querySelector('.kmm-canvas'), s = document.querySelector('.kmm-scroll'), i = document.querySelector('.kmm-inner'); return { scale: +/scale\(([\d.]+)\)/.exec(c.style.transform)[1], fits: i.getBoundingClientRect().width <= s.clientWidth + 2 } });
-  ok(z.scale < 0.5 && z.fits, '“Show whole journey” fits the whole map on screen (' + Math.round(z.scale * 100) + '%)');
+  ok(z.scale < 0.5 && z.fits, '“Fit to screen” fits the whole map on screen (' + Math.round(z.scale * 100) + '%)');
   await go('index.html#l2-1.1.9');
-  ok(/steps 5, 6, 7, 14 of the journey/.test(await txt('.mapbanner')) && /Order-to-Delivery Local \(CPT Term\)/.test(await txt('#mapTitle')) && await p.locator('.maphead .pill.p-fix').count() === 1, 'the bulk vessel map from 1.1.9: banner lists steps 5, 6, 7, 14, and the title carries a “Title to be corrected” pill');
-  await go('index.html#l2-1.1.2'); ok(/Manage Pricing/.test(await txt('#mapTitle')) && await p.locator('.maptabs button').count() === 4 && await p.locator('.mapbanner').count() === 0, '1.1.2: its own map (Manage Pricing) comes first, then 3 linked maps');
-  await p.click('.maptabs button:nth-child(2)'); await sleep(500); ok(/Opened from 1\.1\.2 Contract Management\. This service covers step 1 of the journey/.test(await txt('.mapbanner')), 'a linked map shows the banner (“step 1” when only one step belongs to the service)');
+  ok(/^Whole journey · steps 5–7 and 14 belong to 1\.1\.9 .* \(this page\) and are highlighted$/.test(await txt('.kmm-status')) && /Order-to-Delivery Local \(CPT Term\)/.test(await txt('#mapTitle')) && await p.locator('.mappick .pill.p-fix').count() === 1 && await p.locator('.maphead .pill.p-fix').count() === 0, 'the bulk vessel map from 1.1.9: the status line lists steps 5–7 and 14, and the “Title to be corrected” pill sits next to the Map dropdown (once)');
+  await go('index.html#l2-1.1.2'); ok(/Manage Pricing/.test(await txt('#mapTitle')) && await p.locator('#mapPick option').count() === 4 && await p.locator('.kmm-chip .kmm-here').count() === 0, '1.1.2: its own map (Manage Pricing) comes first, then 3 linked maps');
+  await p.selectOption('#mapPick', { index: 1 }); await sleep(500); ok(/^Whole journey · step 1 belongs to 1\.1\.2 Contract Management \(this page\) and is highlighted$/.test(await txt('.kmm-status')), 'a linked map says “step 1 belongs to …” when only one step belongs to the service');
+
+  console.log('2b. One view control');
+  await go('index.html#l2-1.1.3');
+  const one = await p.evaluate(() => ({ banner: document.querySelectorAll('.mapbanner,[data-maponly],[data-mapwhole],.kmm-showing,.kmm-link').length, rows: document.querySelectorAll('.kmm-view').length, status: document.querySelectorAll('.kmm-status').length, live: document.querySelector('.kmm-status').getAttribute('aria-live'), role: document.querySelector('.kmm-status').getAttribute('role'), lbl: document.querySelector('.kmm-viewlbl').textContent, grp: document.querySelector('.kmm-view').getAttribute('aria-label'),
+    here: [...document.querySelectorAll('.kmm-chip')].filter(c => c.querySelector('.kmm-here')).map(c => c.dataset.k + ':' + c.querySelector('.kmm-here').textContent), btns: [...document.querySelectorAll('#mapsec button')].filter(b => /whole journey/i.test((b.textContent + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.title || '')))).map(b => b.className), tools: [...document.querySelectorAll('.kmm-tools .kmm-btn')].map(b => b.textContent.trim() || b.getAttribute('aria-label')),
+    sameRow: (() => { const v = document.querySelector('.kmm-view').getBoundingClientRect(), t = document.querySelector('.kmm-tools').getBoundingClientRect(); return { vTop: v.top, tTop: t.top, vLeft: v.left, tLeft: t.left } })() }));
+  ok(one.banner === 0 && one.rows === 1 && one.status === 1, '1.1.3: no banner, no “Showing” line, exactly one View row and one status line');
+  ok(one.lbl === 'View' && one.grp === 'View' && one.role === 'status' && one.live === 'polite', 'the row is labelled “View”; the status line is role=status, aria-live=polite');
+  ok(eq(one.here, ['1.1.3:This page']), 'only the 1.1.3 chip carries the “This page” tag (text, not just colour)');
+  ok(eq(one.btns, ['kmm-chip kmm-chip-all']), 'no button on the map is labelled “Whole journey” except the chip');
+  ok(eq(one.tools, ['◀', '▶', 'Fit to screen', 'Actual size']) && /RACI on boxes/.test(await txt('.kmm-sw')) && await p.locator('.kmm-slot[data-slot=expand]').count() === 1, 'tools: scroll arrows, “Fit to screen”, “Actual size”, the RACI switch, and a free slot at the far right for “Expand”');
+  ok(one.sameRow.vLeft < one.sameRow.tLeft, 'the View chips are on the left and the tools on the right');
+  ok(await txt('.kmm-status') === 'Whole journey · steps 2–5 belong to 1.1.3 Capture & Monitor Orders (this page) and are highlighted', 'status line on a linked page: “Whole journey · steps 2–5 belong to 1.1.3 Capture & Monitor Orders (this page) and are highlighted”');
+  const order = await p.evaluate(() => { const q = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top : -1 }; return ['#mapPick', '.maphead h4', '.maphead .meta', '.kmm-bar', '.kmm-status', '.kmm-body', '.kmm-key', '.stp'].map(q) });
+  ok(order.every((t, i) => t >= 0 && (i === 0 || t >= order[i - 1])), 'top to bottom: Map dropdown, title, owner and approver, the toolbar line, status line, the map, key, step panel');
+  await p.click('.kmm-chip[data-k="1.1.3"]'); await sleep(400);
+  ok(await txt('.kmm-status') === 'Showing steps 2–5 of 24' && (await p.locator('.kmm-chip[aria-pressed=true]').allInnerTexts()).length === 1 && /only-1\.1\.3/.test(await p.evaluate(() => location.hash)) && await p.locator('.kmm-status').count() === 1, 'clicking the 1.1.3 chip: “Showing steps 2–5 of 24”, one status line, and the choice is in the link');
+  await p.click('.kmm-chip-all'); await sleep(400);
+  ok(/^Whole journey · steps 2–5 belong to 1\.1\.3/.test(await txt('.kmm-status')) && await p.locator('.kmm-step.dim').count() === 20 && !/only-/.test(await p.evaluate(() => location.hash)), 'the “Whole journey” chip goes back: 1.1.3 highlighted, the rest faded');
+  await go('index.html#l2-1.1.4'); ok(await txt('.kmm-status') === 'Whole journey · 24 steps' && await p.locator('.kmm-here').count() === 0, 'on the map’s home page: “Whole journey · 24 steps” and no “This page” tag');
+  await p.click('.kmm-chip[data-k="1.1.3"]'); await p.click('.kmm-chip[data-k="1.1.5"]'); await sleep(400); ok(await txt('.kmm-status') === 'Showing steps 2–5 and 22–24 of 24', 'two parts picked: exact numbers, “steps 2–5 and 22–24 of 24”');
+  await p.goto('about:blank'); await p.goto(BASE + 'index.html#l2-1.1.4'); await sleep(700);
+  await p.focus('#mapPick'); await p.selectOption('#mapPick', 'co-o2d-pipeline'); await sleep(500);
+  ok(/Pipeline Flow/.test(await txt('#mapTitle')) && await p.evaluate(() => document.activeElement.id) === 'mapPick' && await p.locator('.kmm-view').count() === 1 && await p.locator('.kmm-status').count() === 1, 'the dropdown switches maps, keeps keyboard focus, and the page still has one View row and one status line');
 
   console.log('3. Map header');
   await go('index.html#l2-1.1.4/map-' + BULK);
   const hd = (await txt('.maphead')).replace(/\s+/g, ' ');
-  ok(await txt('#mapTitle') === M(BULK).title && await p.locator('.maphead .pill.p-fix').getAttribute('title') === M(BULK).displayTitleNote && /Title to be corrected/.test(hd), 'title exactly as stored; “Title to be corrected” pill with the note as its tooltip');
+  ok(await txt('#mapTitle') === M(BULK).title && await p.locator('.mappick .pill.p-fix').getAttribute('title') === M(BULK).displayTitleNote && /Title to be corrected/.test(await txt('.mappick')) && await p.locator('.maphead .pill.p-fix').count() === 0, 'title exactly as stored; the “Title to be corrected” pill sits next to the Map dropdown with the note as its tooltip');
   ok(/Draft/.test(hd) && /RACI: Draft, to be confirmed/.test(hd) && /Detail level 3 of 4/.test(hd) && /Davin Ashgrove/.test(hd) && /Mirela Tanbury/.test(hd), 'status, RACI status, detail level, owner and approver are shown');
   await p.click('.maphead [data-person]'); await sleep(250); ok(await p.locator('.pop').count() === 1, 'the owner is a person button (opens the usual contact pop-up)'); await p.keyboard.press('Escape');
   await go('index.html#l2-1.1.4/map-co-o2d-packed-fca-fob'); ok(/Note in playbook: \*Customer might change requested load dates/.test(await txt('.mapnote')) && (await txt('.mapnote')).includes(M('co-o2d-packed-fca-fob').mapNote), 'mapNote is shown as “Note in playbook: …” (verbatim)');
@@ -152,7 +175,7 @@ run(async browser => {
 
   console.log('8. Links, search, glossary');
   await go('index.html#map-' + PACKED + '/step-8');
-  ok(await p.locator('.kmm-step.sel').getAttribute('data-mstep') === 'step-8' && /1\.1\.4 Fulfil Orders/.test(await txt('#main h2')) && await p.locator('.mapbanner').count() === 0 && /FF Send Booking Confirmation/.test(await txt('.stp h4')), '#map-<map>/<step> opens the map’s home service with that step selected');
+  ok(await p.locator('.kmm-step.sel').getAttribute('data-mstep') === 'step-8' && /1\.1\.4 Fulfil Orders/.test(await txt('#main h2')) && await p.locator('.kmm-here').count() === 0 && /FF Send Booking Confirmation/.test(await txt('.stp h4')), '#map-<map>/<step> opens the map’s home service with that step selected');
   ok(await p.evaluate(() => { const b = document.querySelector('.kmm-step.sel').getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight }), '… and the page scrolls so the step is on screen');
   await go('index.html#map-' + PACKED); ok(await p.locator('.kmm-step').count() === 24 && await p.locator('.kmm-step.sel').count() === 0, '#map-<map> alone opens the map at Start');
   await go('index.html#map-nope/step-1'); ok(await p.locator('#mapsec').count() === 0 && !errors.length, 'a link to a map that does not exist falls back to the home page without an error');
@@ -185,7 +208,8 @@ run(async browser => {
   await p.click('.kmm-card[data-mstep=step-3] .kmm-nb'); await sleep(100); ok(await p.evaluate(() => { const c = document.querySelector('.kmm-card[data-mstep=step-3]'); return c.querySelector('.kmm-nb').getAttribute('aria-expanded') === 'true' && !c.querySelector('ul').hidden && c.querySelector('ul').children.length === 2 }), 'the Notes toggle opens the two notes');
   await p.click('.kmm-card[data-mstep=step-3] .kmm-main'); await sleep(150); ok(await txt('.stp h4') === 'CSS create manual Sales Order' && await p.evaluate(() => document.documentElement.scrollWidth <= 390), 'tapping a card fills the same step panel, and the page does not scroll sideways');
   await go('index.html#map-' + PACKED + '/step-8'); ok(await p.locator('.kmm-card.sel').getAttribute('data-mstep') === 'step-8' && /Booking Confirmation/.test(await txt('.stp h4')), 'deep links work on the phone too');
-  await go('index.html#l2-1.1.5'); ok(/steps 22-24/.test(await txt('.mapbanner')) && await p.locator('.kmm-card.sel').getAttribute('data-mstep') === 'step-22', 'a linked service on the phone: banner and the first step selected');
+  await go('index.html#l2-1.1.5'); ok(/steps 22–24 belong to 1\.1\.5/.test(await txt('.kmm-status')) && await p.locator('.kmm-card.sel').getAttribute('data-mstep') === 'step-22', 'a linked service on the phone: the status line and the first step selected');
+  ok(eq(await p.locator('.kmm-chip').evaluateAll(c => c.map(x => x.innerText.replace(/\s+/g, ' ').trim())), ['Whole journey', 'Outside CO', '1.1.3', '1.1.4', '1.1.5 This page']) && /Billing & Invoicing/.test(await p.locator('.kmm-chip[data-k="1.1.5"]').getAttribute('aria-label')) && /Billing/.test(await p.locator('.kmm-chip[data-k="1.1.5"]').getAttribute('title')), 'phone width: the chips show codes only (the name is in the tooltip and the spoken label); the “This page” tag stays');
   await p.setViewportSize({ width: 1200, height: 800 }); await sleep(500); ok(await p.locator('.kmm[data-mode=lanes]').count() === 1 && await p.locator('.kmm-card').count() === 0, 'making the window wide again switches to the swimlane');
   await ctx.close();
 

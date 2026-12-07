@@ -167,15 +167,14 @@ h3.sec{margin:0 0 10px;font-size:15px}
 .btn.small{padding:4px 9px;font-size:12px}
 .linkbtn{border:0;background:none;color:var(--brand);cursor:pointer;padding:0;font-size:12.5px;font-weight:600}
 .recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px;align-items:start}
-.maptabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.maptabs .chipbtn small{opacity:.75;margin-left:4px;font-size:11.5px}
+.mappick{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.mappick label{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.mappick select{flex:1 1 280px;min-width:0;max-width:640px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.mappick select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}.mappick .pill{cursor:help}
 .maphead h4{margin:0 0 8px;font-size:17px;line-height:1.3;text-wrap:balance;overflow-wrap:anywhere}
 .mappills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pill.p-fix{background:var(--warn-bg);color:var(--warn);cursor:help}.pill.p-level{background:var(--brand-soft);color:var(--brand)}
 .mapnote{color:var(--muted);margin:10px 0 0;max-width:80ch}
 .mapsource{color:var(--muted);font-size:.85rem;margin:8px 0 0}
 .mapsrc{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;padding:0 12px}.mapsrc summary{cursor:pointer;padding:9px 0;font-weight:650}.mapsrc p,.mapsrc ul{margin:0 0 10px;color:var(--muted)}.mapsrc ul{padding-left:20px}
-.mapstoggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;letter-spacing:inherit;text-transform:inherit}.mapstoggle::after{content:'';flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}.mapstoggle[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:4px}.mapstoggle:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:6px}#mapsH{margin:0}#mapsBody:not([hidden]){margin-top:10px}.mapsum{margin:6px 0 0;color:var(--muted)}#mapsBody[hidden]{display:none}.maptabs .chipbtn .pill{margin-left:6px;font-size:11px;padding:1px 8px;vertical-align:1px}.mapacts{display:flex;gap:8px;flex-wrap:wrap}
-.mapbanner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--brand-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
+.mapstoggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;letter-spacing:inherit;text-transform:inherit}.mapstoggle::after{content:'';flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}.mapstoggle[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:4px}.mapstoggle:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:6px}#mapsH{margin:0}#mapsBody:not([hidden]){margin-top:10px}.mapsum{margin:6px 0 0;color:var(--muted)}#mapsBody[hidden]{display:none}
 #mapHost{margin-top:12px}
 .stp{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface)}
 .stp-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.stp-n{font-weight:800;color:var(--brand);white-space:nowrap}.stp h4{margin:0;font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}
@@ -624,6 +623,8 @@ function l3Section(c){
   return `<details class="panel pad l3dd" id="l3dd" ${state.l3open||state.flashFn?'open':''}><summary><h3 class="sec">Functions (L3)</h3></summary>${fs.length?`<div class="l3">${fs.map(f=>`<div class="l3card ${state.flashFn===f.code?'flash':''}" id="${fnId(f.code)}"><span class="c">${esc(f.code)}</span>${esc(f.name)}${f.details.length?`<details><summary>Details</summary><ul>${f.details.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}</div>`).join('')}</div>`:'<p class="sub">No functions listed for this service.</p>'}</details>`;
 }
 document.addEventListener('toggle',e=>{if(e.target.id==='l3dd')state.l3open=e.target.open},true);
+/* the "Map" dropdown on a service page: switch to the chosen map (its view starts as the whole journey) */
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='mapPick')return;const y=window.scrollY;state.mapId=t.value;state.mapStep=null;state.mapOnly=[];state.mapPicked=true;setHash(viewHash());render();window.scrollTo(0,y);const b=document.getElementById('mapPick');if(b)b.focus()});
 const metaRow=cells=>{const h=cells.join('');return h?`<div class="meta">${h}</div>`:''};
 /* “Request this content”: goes to the profile of the person who looks after this area (Admin › Settings › Content requests), with the email ready */
 function requestBox(c){
@@ -633,9 +634,9 @@ function requestBox(c){
 /* ---------- Process maps on service pages ---------- */
 let mapCtl=null,mapRaci=true;
 const mapStepNo=(s,i)=>s.n!=null?s.n:i+1;
-function mapHeader(m){
+function mapHeader(m,pickerShown){
   const pills=[];
-  if(m.displayTitleNote)pills.push(`<span class="pill p-fix" tabindex="0" title="${esc(m.displayTitleNote)}">Title to be corrected</span>`);
+  if(m.displayTitleNote&&!pickerShown)pills.push(`<span class="pill p-fix" tabindex="0" title="${esc(m.displayTitleNote)}">Title to be corrected</span>`);
   if(m.status)pills.push(`<span class="pill ${ST[m.status]||''}">${esc(m.status)}</span>`);
   pills.push(`<span class="pill ${m.raciStatus==='Confirmed'?'p-approved':'p-draft'}">RACI: ${m.raciStatus==='Confirmed'?'Confirmed':'Draft, to be confirmed'}</span>`);
   if(typeof m.detailLevel==='number')pills.push(`<span class="pill p-level">Detail level ${m.detailLevel} of 4</span>`);
@@ -655,13 +656,11 @@ function mapsSection(c){
   if(!window.KMMaps)return '';
   const maps=KMMaps.mapsForL2(c,D);if(!maps.length)return '';
   const cur=maps.find(m=>m.id===state.mapId)||maps[0];state.mapId=cur.id;
-  const linked=cur.homeL2!==c,nums=linked?KMMaps.stepNumbers(cur,c):[];
-  const banner=linked?`<div class="mapbanner" role="status"><span>Opened from ${esc(c)} ${esc(nameOf(c))}. This service covers ${esc(KMMaps.formatSteps(nums))} of the journey, highlighted below. The rest of the flow stays on the same map.</span><span class="mapacts"><button type="button" class="btn" data-maponly="${esc(c)}">Show only ${esc(c)}</button><button type="button" class="btn" data-mapwhole>Show whole journey</button></span></div>`:'';
-  const tabs=maps.length>1?`<div class="maptabs" role="group" aria-label="Choose a process map">${maps.map(m=>`<button type="button" class="chipbtn" data-mapsel="${esc(m.id)}" aria-pressed="${m.id===cur.id}">${esc(m.title)} <small>${m.steps.length} steps</small>${m.displayTitleNote?`<span class="pill p-fix" title="${esc(m.displayTitleNote)}">Title to be corrected</span>`:''}</button>`).join('')}</div>`:'';
+  const pick=maps.length>1?`<div class="mappick"><label for="mapPick">Map</label><select id="mapPick" data-mappick>${maps.map(m=>`<option value="${esc(m.id)}"${m.id===cur.id?' selected':''}>${esc(m.title)} · ${m.steps.length} steps${m.displayTitleNote?' · title to be corrected':''}</option>`).join('')}</select>${cur.displayTitleNote?`<span class="pill p-fix" tabindex="0" title="${esc(cur.displayTitleNote)}">Title to be corrected</span>`:''}</div>`:'';
   const n=maps.length;
   return `<section class="panel pad" id="mapsec" aria-labelledby="mapsH"><h3 class="sec" id="mapsH"><button type="button" class="mapstoggle" id="mapsToggle" data-mapstoggle aria-expanded="${!mapsClosed}" aria-controls="mapsBody"><span>Business process maps (${n})</span></button></h3>
    <p class="mapsum" id="mapsSum" ${mapsClosed?'':'hidden'}>${n} map${n===1?'':'s'} · ${esc(cur.title)}</p>
-   <div id="mapsBody" ${mapsClosed?'hidden':''}>${tabs}${mapHeader(cur)}${banner}<div id="mapHost"></div>${mapSource(cur)}<div id="stepPanel" aria-live="polite"></div></div></section>`;
+   <div id="mapsBody" ${mapsClosed?'hidden':''}>${pick}${mapHeader(cur,maps.length>1)}<div id="mapHost"></div>${mapSource(cur)}<div id="stepPanel" aria-live="polite"></div></div></section>`;
 }
 function mountMaps(){
   const host=document.getElementById('mapHost');if(!host||!window.KMMaps||mapsClosed)return;   /* a closed section is drawn when it is opened */
@@ -862,10 +861,7 @@ document.addEventListener('click',e=>{
   if(ds.copylink){copyText(pageUrl('#item-'+ds.copylink)).then(()=>toast('Link copied'),()=>toast('Copy this link: '+pageUrl('#item-'+ds.copylink)));return}
   if(t.hasAttribute('data-close')){closeDrawer();return}
   if(ds.nav){navTo(ds.nav);return}
-  if(ds.mapsel){const y=window.scrollY;state.mapId=ds.mapsel;state.mapStep=null;state.mapOnly=[];state.mapPicked=true;setHash(viewHash());render();window.scrollTo(0,y);const b=document.querySelector(`[data-mapsel="${CSS.escape(ds.mapsel)}"]`);if(b)b.focus();return}
   if(ds.mapstoggle!==undefined){toggleMaps();return}
-  if(ds.maponly){if(mapCtl)mapCtl.setOnly([ds.maponly]);return}
-  if(ds.mapwhole!==undefined){if(mapCtl){mapCtl.setOnly([]);mapCtl.fit()}return}
   if(ds.mapcopy!==undefined){const u=pageUrl('#map-'+state.mapId+'/'+state.mapStep);copyText(u).then(()=>toast('Link to this step copied'),()=>toast('Copy this link: '+u));return}
   if(ds.act){try{runAct(JSON.parse(ds.act))}catch(err){}return}
   if(ds.l2){go(ds.l2);return}

@@ -296,10 +296,12 @@
     return light + dk + [
       '.kmm{position:relative;min-width:0;color:var(--ink,#0f2342);font-size:12px;line-height:1.35}',
       '.kmm *{box-sizing:border-box}',
-      '.kmm-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}',
+      '.kmm-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 6px}',
+      '.kmm-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 0 auto;flex:none}',
+      '.kmm-slot{flex:none;display:none}@media (min-width:900px){.kmm-slot{display:block;min-width:84px}}',
       '.kmm-btn{border:1px solid var(--line,#d9e3f1);background:var(--surface,#fff);color:var(--ink,#0f2342);border-radius:9px;padding:6px 12px;font:600 12.5px/1.2 inherit;cursor:pointer}',
       '.kmm-btn:hover{border-color:var(--brand,#1a5dc8);color:var(--brand,#1a5dc8)}.kmm-btn[aria-pressed="true"]{background:var(--brand,#1a5dc8);border-color:var(--brand,#1a5dc8);color:var(--on-brand,#fff)}',
-      '.kmm-sw{display:inline-flex;gap:6px;align-items:center;margin-left:auto;font-weight:600;font-size:12.5px;cursor:pointer}',
+      '.kmm-sw{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:12.5px;cursor:pointer}',
       '.kmm-body{display:grid;grid-template-columns:118px minmax(0,1fr);border:1px solid var(--line,#d9e3f1);border-radius:12px;overflow:hidden;background:var(--surface,#fff)}',
       '.kmm-lanes{position:relative;border-right:1px solid var(--line,#d9e3f1);background:var(--surface-2,#e8f0fb)}',
       '.kmm-lane{position:absolute;left:0;right:0;display:flex;align-items:center;padding:0 8px;font-weight:700;color:var(--ink,#0f2342);overflow:hidden;border-top:1px solid var(--line,#d9e3f1);overflow-wrap:anywhere}',
@@ -349,12 +351,14 @@
       '.kmm-ov{position:relative;height:22px;margin-top:8px;border-radius:6px;overflow:hidden;background:var(--surface-2,#e8f0fb);cursor:pointer}',
       '.kmm-ovseg{position:absolute;top:0;bottom:0;background:var(--kc);opacity:.85;border-right:2px solid var(--surface,#fff)}',
       '.kmm-ovframe{position:absolute;top:0;bottom:0;border:2px solid var(--ink,#0f2342);background:rgba(255,255,255,.28);border-radius:4px;pointer-events:none}',
-      '.kmm-only{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.kmm-onlylbl{color:var(--muted,#55657f);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-right:2px}',
+      '.kmm-view{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 1 auto;min-width:0}.kmm-viewlbl{color:var(--muted,#55657f);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-right:2px}',
       '.kmm-chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line,#d9e3f1);background:var(--surface,#fff);color:var(--ink,#0f2342);border-radius:999px;padding:5px 12px;font:600 12.5px/1.2 inherit;cursor:pointer;text-align:left}',
       '.kmm-chip i{width:10px;height:10px;border-radius:50%;background:var(--kc,var(--brand,#1a5dc8));flex:none}.kmm-chip-all i{display:none}',
       '.kmm-chip:hover{border-color:var(--kc,var(--brand,#1a5dc8))}.kmm-chip[aria-pressed="true"]{background:var(--kc,var(--brand,#1a5dc8));border-color:var(--kc,var(--brand,#1a5dc8));color:var(--kt,var(--on-brand,#fff))}.kmm-chip[aria-pressed="true"] i{background:var(--kt,#fff)}',
-      '.kmm-chip:focus-visible,.kmm-hp:focus-visible,.kmm-link:focus-visible{outline:3px solid var(--brand,#1a5dc8);outline-offset:2px}',
-      '.kmm-showing{margin:0 0 8px;font-size:13px;color:var(--ink,#0f2342)}.kmm-link{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--brand,#1a5dc8);text-decoration:underline;cursor:pointer}',
+      '.kmm-here{font-style:normal;font-size:10.5px;font-weight:700;border:1px solid currentColor;border-radius:999px;padding:0 6px;margin-left:2px;white-space:nowrap;vertical-align:1px}',
+      '@media (max-width:699px){.kmm-cn{display:none}.kmm-chip{padding:5px 10px}}',
+      '.kmm-chip:focus-visible,.kmm-hp:focus-visible{outline:3px solid var(--brand,#1a5dc8);outline-offset:2px}',
+      '.kmm-status{margin:0 0 10px;font-size:13px;color:var(--ink,#0f2342);min-height:1.4em}',
       '.kmm-hp{position:absolute;display:flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:999px;border:1.5px dashed var(--muted,#55657f);background:var(--surface,#fff);color:var(--ink,#0f2342);font:700 11.5px inherit;white-space:nowrap;cursor:pointer}.kmm-hp:hover{border-color:var(--brand,#1a5dc8);color:var(--brand,#1a5dc8)}',
       '.kmm-div{stroke:var(--muted,#55657f);stroke-width:1.5;stroke-dasharray:5 5}',
       '.kmm-divl{position:absolute;top:0;height:28px;line-height:28px;text-align:center;font-size:10.5px;font-weight:700;color:var(--muted,#55657f);white-space:nowrap;overflow:hidden}',
@@ -462,7 +466,7 @@
   /* ======================= render ======================= */
   /* KMMaps.render(container, map, options) draws one map and returns a controller.
      options: data (default window.KM), focusL2 (outline this service and fade the rest), selected (step id), raci (default true),
-     only (the L2 codes to show; "outside" is Outside CO; empty = whole journey), onOnly(list), chips (false hides the "Show only" row),
+     only (the L2 codes to show; "outside" is Outside CO; empty = whole journey), onOnly(list), chips (false hides the View row and the status line), focusL2 (the service page the map was opened from: its chip is tagged "This page"),
      mode ("auto" | "lanes" | "list"; auto = list under 700px), onSelect(stepId, step), onRaci(bool), terms (glossary terms), abbreviations. */
   function render(container, map, options) {
     var o = options || {}, dd = data(o.data), ctl = { map: map }, listeners = [], buildListeners = [];
@@ -497,35 +501,44 @@
     function pillHtml(s) { return '<span class="kmm-pill ' + cc(l2Of(s.l3)) + '" style="background:var(--kc);color:var(--kt)">' + (s.l3 ? esc(s.l3) : esc(OUTSIDE)) + '</span>'; }
     function label(s, i) { return 'Step ' + stepNo(s, i) + (s.type === 'decision' ? ' (decision)' : '') + ', ' + s.lane + ': ' + s.text; }
 
-    /* the row of "Show only" chips and the line that says what is shown */
-    function chipsRow() {
-      var row = el('div', 'kmm-only'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Show only part of the journey');
-      var h = '<span class="kmm-onlylbl" aria-hidden="true">Show</span><button type="button" class="kmm-chip kmm-chip-all" data-a="onlyall" aria-pressed="' + (only.length ? 'false' : 'true') + '">Whole journey</button>';
+    /* the one view control: "View" chips (Whole journey, then one per service in this map) and the one line that says what is shown */
+    function viewRow() {
+      var row = el('div', 'kmm-view'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'View');
+      var h = '<span class="kmm-viewlbl">View</span><button type="button" class="kmm-chip kmm-chip-all" data-a="onlyall" aria-pressed="' + (only.length ? 'false' : 'true') + '">Whole journey</button>';
       chipList.forEach(function (c) {
-        h += '<button type="button" class="kmm-chip ' + cc(c.l2) + '" data-a="only" data-k="' + esc(c.key) + '" aria-pressed="' + (only.indexOf(c.key) !== -1 ? 'true' : 'false') + '" title="' + esc(c.label) + '"><i aria-hidden="true"></i>' + esc(c.label) + '</button>';
+        var here = !!o.focusL2 && c.l2 === o.focusL2, nm = c.l2 ? l2Name(c.l2, dd) : '';
+        h += '<button type="button" class="kmm-chip ' + cc(c.l2) + '" data-a="only" data-k="' + esc(c.key) + '" aria-pressed="' + (only.indexOf(c.key) !== -1 ? 'true' : 'false') + '" title="' + esc(c.label) + '" aria-label="' + esc(c.label + (here ? ' (this page)' : '')) + '"><i aria-hidden="true"></i><span class="kmm-ct">' +
+          (c.l2 ? '<span class="kmm-cc">' + esc(c.l2) + '</span><span class="kmm-cn"> ' + esc(nm) + '</span>' : '<span class="kmm-cc">' + esc(OUTSIDE) + '</span>') + (here ? ' <em class="kmm-here">This page</em>' : '') + '</span></button>';
       });
       row.innerHTML = h; return row;
     }
-    function showingLine() {
-      var names = chipList.filter(function (c) { return only.indexOf(c.key) !== -1; }).map(function (c) { return c.label; });
-      var nums = steps.filter(isVisible).map(function (s) { return numOf(s.id); });
-      var who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
-      var line = el('p', 'kmm-showing'); line.setAttribute('role', 'status');
-      line.innerHTML = 'Showing <b>' + esc(who) + '</b> only: ' + esc(stepsWord(nums).toLowerCase()) + ' of ' + steps.length + ' · <button type="button" class="kmm-link" data-a="onlyall">Show whole journey</button>';
-      return line;
+    /* statusText(): "steps 5–7 and 14" (en dash; "and" before the last piece) */
+    function listText(nums) { var t = rangeText(nums).split(', '); return (nums.length === 1 ? 'step ' : 'steps ') + (t.length > 1 ? t.slice(0, -1).join(', ') + ' and ' + t[t.length - 1] : t[0]); }
+    function statusText() {
+      if (only.length) { var nums = steps.filter(isVisible).map(function (s) { return numOf(s.id); }); return 'Showing ' + listText(nums) + ' of ' + steps.length; }
+      var mine = o.focusL2 ? chipList.filter(function (c) { return c.l2 === o.focusL2; })[0] : null;
+      if (mine) return 'Whole journey · ' + listText(mine.stepIds.map(numOf)) + (mine.stepIds.length === 1 ? ' belongs to ' : ' belong to ') + mine.label + ' (this page) and ' + (mine.stepIds.length === 1 ? 'is' : 'are') + ' highlighted';
+      return 'Whole journey · ' + steps.length + (steps.length === 1 ? ' step' : ' steps');
     }
 
+    var built = false;
     function build() {
       offB(); container.innerHTML = ''; hideTip();
       curMode = mode = modeNow();
       var root = el('div', 'kmm' + (raciOn ? '' : ' kmm-noraci')); root.setAttribute('data-map', map.id || ''); root.setAttribute('data-mode', mode);
       container.appendChild(root); ctl.root = root;
-      if (o.chips !== false && chipList.length > 1) root.appendChild(chipsRow());
-      if (only.length) root.appendChild(showingLine());
-      var tools = el('div', 'kmm-tools'); tools.setAttribute('role', 'toolbar'); tools.setAttribute('aria-label', 'Map controls');
-      if (mode === 'lanes') tools.innerHTML = '<button type="button" class="kmm-btn" data-a="left" aria-label="Scroll the map left">◀</button><button type="button" class="kmm-btn" data-a="right" aria-label="Scroll the map right">▶</button><button type="button" class="kmm-btn" data-a="fit">Fit to screen</button><button type="button" class="kmm-btn" data-a="read">Read steps</button>';
-      tools.innerHTML += '<label class="kmm-sw"><input type="checkbox" data-a="raci" ' + (raciOn ? 'checked' : '') + '> RACI on boxes</label>';
-      root.appendChild(tools);
+      var showView = o.chips !== false, bar = el('div', 'kmm-bar'), status = null;
+      if (showView && chipList.length > 1) bar.appendChild(viewRow());
+      var tools = el('div', 'kmm-tools'); tools.setAttribute('role', 'toolbar'); tools.setAttribute('aria-label', 'Map tools');
+      if (mode === 'lanes') tools.innerHTML = '<button type="button" class="kmm-btn" data-a="left" aria-label="Scroll the map left">◀</button><button type="button" class="kmm-btn" data-a="right" aria-label="Scroll the map right">▶</button><button type="button" class="kmm-btn" data-a="fit">Fit to screen</button><button type="button" class="kmm-btn" data-a="read">Actual size</button>';
+      tools.innerHTML += '<label class="kmm-sw"><input type="checkbox" data-a="raci" ' + (raciOn ? 'checked' : '') + '> RACI on boxes</label><span class="kmm-slot" data-slot="expand" aria-hidden="true"></span>';
+      bar.appendChild(tools); root.appendChild(bar);
+      if (showView) {
+        /* the line that says what is shown; after a change it is filled a moment after it is drawn, so screen readers announce it */
+        status = el('p', 'kmm-status'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); root.appendChild(status); ctl.status = status;
+        if (built) setTimeout(function () { if (status.isConnected) status.textContent = statusText(); }, 30); else status.textContent = statusText();
+        built = true;
+      }
       if (mode === 'list') buildList(root); else buildLanes(root);
       var key = el('div', 'kmm-key'); root.appendChild(key); ctl.key = key; buildKey();
       on(root, 'click', function (e) {
@@ -534,7 +547,7 @@
         var a = b.getAttribute('data-a');
         if (a === 'left') { if (ctl.nudge) ctl.nudge(-1); } else if (a === 'right') { if (ctl.nudge) ctl.nudge(1); } else if (a === 'fit') ctl.fit(); else if (a === 'read') ctl.readSteps();
         else if (a === 'only') ctl.toggleOnly(b.getAttribute('data-k'), true);
-        else if (a === 'onlyall') ctl.setOnly([], { refocus: 'all' });
+        else if (a === 'onlyall') { if (ctl.setOnly([], { refocus: 'all' }) && o.focusL2 && ctl.focusView) ctl.focusView(o.focusL2); }
         else if (a === 'hp') ctl.jumpTo(b.getAttribute('data-hid'));
       });
       on(root, 'change', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-a') === 'raci') ctl.setRaci(e.target.checked); });
@@ -599,8 +612,8 @@
         if (pillKey[k]) return;
         var n = numOf(hid.id), d = { id: 'hp-' + pillDefs.length, dir: dir, vis: vis.id, hid: hid.id, label: e.label || '', text: dir === 'in' ? '‹ Step ' + n : 'Step ' + n + ' ›', n: n };
         var p = el('button', 'kmm-hp', esc(d.text)); p.type = 'button'; p.setAttribute('data-a', 'hp'); p.setAttribute('data-hid', hid.id); p.setAttribute('data-dir', dir);
-        p.setAttribute('aria-label', 'Step ' + n + ' is hidden (' + (dir === 'in' ? 'the flow comes in from it' : 'the flow goes on to it') + '). Show the whole journey at step ' + n + '.');
-        p.title = 'Show the whole journey at step ' + n; canvas.appendChild(p); d.el = p; pillEls.push(p); pillKey[k] = d; pillDefs.push(d);
+        p.setAttribute('aria-label', 'Step ' + n + ' is hidden (' + (dir === 'in' ? 'the flow comes in from it' : 'the flow goes on to it') + '). Show all steps, at step ' + n + '.');
+        p.title = 'Show all steps, at step ' + n; canvas.appendChild(p); d.el = p; pillEls.push(p); pillKey[k] = d; pillDefs.push(d);
       });
       var geo = { boxes: [], byId: {}, edges: [], width: 0, height: 0, lanes: [], head: 0, pills: [], dividers: [] };
       var headH = HEAD_BAND + (map.phases && map.phases.length ? HEAD_PHASE : 0);
