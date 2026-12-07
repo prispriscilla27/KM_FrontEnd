@@ -275,6 +275,7 @@ textarea{width:100%;min-height:80px;padding:9px;border-radius:8px;border:1px sol
 
 <script src="km-data.js"></script>
 <script src="km-boot.js"></script>
+<script src="km-maps.js"></script>
 <script>
 (function(){
 'use strict';
@@ -365,6 +366,10 @@ const personName=id=>PEOPLE[id]?PEOPLE[id].name:'';
     ['owner','updatedBy','escalateTo'].forEach(f=>{if(i[f]&&!PEOPLE[i[f]])w(`item ${i.id}.${f} points to unknown person`,i[f])});
     if(!typeNames.has(i.type))w(`item ${i.id} has unknown type`,i.type);
   });
+  /* process maps: the checks live in km-maps.js (KMMaps.validateMap) so admin.html can use the same ones */
+  const mapIds=new Set(),PM=Array.isArray(D.processMaps)?D.processMaps:[];
+  if(PM.length&&!window.KMMaps)w('km-maps.js is not loaded, so the process maps were not checked');
+  PM.forEach(m=>{if(m&&m.id){if(mapIds.has(m.id))w('process map: duplicate map id',m.id);mapIds.add(m.id)}if(window.KMMaps)KMMaps.validateMap(m,D).forEach(p=>w(p))});
   if(TOTAL_L2!==50)w('expected 50 L2 services, found',TOTAL_L2);
   if(l3n!==268)w('expected 268 L3 functions, found',l3n);
 })();

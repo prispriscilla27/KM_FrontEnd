@@ -11,6 +11,7 @@ The CASS Knowledge Centre is an internal website for CASS (Chandra Asri Sentral 
 | `index.html` | The Knowledge Centre: the service taxonomy (a drill-down list), service pages, process maps and search. |
 | `glossary.html` | The Glossary: all acronyms and terms on one separate page, with a tower filter, search and an A to Z jump. |
 | `km-nav.css` | The white tab bar at the top of every reader page (shared by all pages). |
+| `km-maps.js` | Helper functions for process maps (`window.KMMaps`), loaded by every reader page and by `admin.html`. They only read and check the maps; they draw nothing. See “Process maps” below. |
 | `km-data.js` | **All the content**: settings, the service taxonomy with its L3 functions, people, service page details, knowledge items, glossary, search synonyms, Academy content and the change log. Every page reads this one file. |
 | `new-joiner-academy.html` | The New Joiner Academy: pick a tower, then follow its 12-week pathway with a progress circle per week and checkpoint tests. |
 | `academy-week.html` | One week of the Academy (`academy-week.html?week=3&tower=customer-operations`): its goals and materials, which you open and mark as finished. |
@@ -23,6 +24,7 @@ The CASS Knowledge Centre is an internal website for CASS (Chandra Asri Sentral 
 | `people.html` | The People directory: a card per person (tower filter and search), and a profile with the person's email, the services they own or are the expert for, and the areas whose content requests go to them. |
 | `cass-logo.png` | The CASS logo (white, on a transparent background). It is shown on a dark badge in the welcome pop-up and the page guides. |
 | `km-boot.js` | A small shared loader that every reader page loads right after `km-data.js`. It hands the content to the page. Every page always shows the published `km-data.js`: a draft left in someone's browser is never shown by itself. The only exception is **Preview on site** inside `admin.html`, which opens one tab that shows the admin's working draft with an orange bar and an **Exit preview** button. |
+| `reference/co-playbook-process-maps.json` | The checked source of the 7 Customer Operations process maps, copied from the CO playbook. `km-data.js` was loaded from it. Keep it as the source record, like the taxonomy file. |
 | `reference/service-taxonomy.json` | The source of the taxonomy (towers, processes, services) and the L3 functions. `km-data.js` was built from it. |
 | `reference/glossary-seed.json` | The starting glossary (66 terms with tower tags). |
 | `reference/academy-sample-questions.json` | The 51 sample test questions copied into the Academy. |
@@ -223,9 +225,66 @@ Until step 2 is done the page is in **demo mode**: each browser only counts its 
 - **How new joiners keep their Academy progress.** Today it stays in each joiner's browser. Decide whether joiners get an account (through Admin) or a separate login page, so progress follows them.
 - **Lockout notifications.** Super admins only see lockouts that happened in their own browser. If IT provides a server address (for example the view-counting address), lockouts could be reported there too.
 
+## Process maps
+
+Business process maps are drawn from data. This step only adds the data and the helpers (no reader or admin screens yet). Everything a map will show comes from `km-data.js`, never from the HTML.
+
+**Where it is stored.** Two new top-level blocks in `km-data.js`: `processMaps` (a list of maps) and `processMapSettings`. Admin publishes both with the rest of the data, and a draft saved before they existed picks them up from the published file.
+
+**The 7 pilot maps** are the Customer Operations flows of the playbook “01_Playbook_Customer_Operations_Chemical_Operations_Introduction_V1.0.xlsx” (92 steps in all), loaded from `reference/co-playbook-process-maps.json`. Text is copied exactly as written in the playbook, typos included (“availiability”, “fornightly”, “Claim will be reject”). Never correct it in the data. If something is wrong, it is fixed in the playbook and the seed file, and then in the data. Every pilot map is **Draft** with RACI **Draft**, detail level 3, and its owner and approver are those of the 1.1.4 service page. Each map has a change-log entry (“Added process map … from the CO playbook (pilot)”, section Process maps, tower 1).
+
+### Map fields
+
+| Field | Required | What it is |
+|---|---|---|
+| `id` | yes | Unique, for example `co-o2d-pipeline`. |
+| `title` | yes | The title, shown as written (even when the playbook repeats a title; see `displayTitleNote`). |
+| `tower` | yes | Tower code, `"1"` for Customer Operations. |
+| `homeL2` | yes | The service page the map belongs to, for example `1.1.4`. |
+| `laneOrder` | yes | Lanes (roles) from top to bottom, for example `["Account Manager", "Customer", "CSS"]`. |
+| `steps` | yes, at least 1 | The steps (below). |
+| `status` | no | `Draft`, `In review` or `Approved` (same values as service pages). |
+| `raciStatus` | no | `Draft` or `Confirmed`. Stays Draft until a tower head or AdminPE confirms the RACI. |
+| `detailLevel` | no | 0 to 4 (below). |
+| `owner`, `approver` | no | People ids, as on service pages. |
+| `lastReviewed`, `version` | no | Date and version of the map. |
+| `sourceSections` | no | Where in the playbook it came from. |
+| `sourceFile` | no | `{name, link}` of the source document. |
+| `displayTitleNote`, `homeL2Note`, `mapNote`, `sequenceNote` | no | Notes about the map (a title to be corrected, a home service to confirm, a footnote from the playbook, how the order was read). |
+| `phases` | no | Named column ranges, `[{name, fromCol, toCol}]`. |
+| `noStartEnd` | no | `true` when the map has no start or end marker. |
+| `endLabel` | no | Text for the end marker (for example `END`). |
+| `edges` | no | Connections between steps (below). |
+
+**Step fields.** Required: `id` (`step-N`, stable, and never reused after a step is deleted), `text`, `lane` (must be one of the map's `laneOrder`). Optional: `n` (display number), `type` (`step` or `decision`), `col` and `row` (position; `col` defaults to the step's position in the list and `row` to 0), `sub`, `meta` (labels and values), `notes` (list), `l3` (the step's L3 function code), `alsoL3` (a second L3 the notes relate to; it is information only and does not link a service), `condition` (for example “LC term only”), `branches` (for a decision: answer to text), `raci` (`{R, A, C, I}`, each a list of lanes or roles), `items` (ids of knowledge items linked to the step).
+
+**Edges.** `{from, to, label?, route?}`. `from` and `to` are step ids, with `start` allowed as `from` and `end` as `to`. `label` is text on the line (for example `YES`). `route` can be `down-then-across`. **If a map has no `edges`**, its steps connect in order: start → step-1 → … → last step → end (a map with `noStartEnd` is connected between its steps only).
+
+### Rules
+
+- **`linkedL2` is never stored.** The services a map touches are worked out from the steps' `l3` codes (the first three parts of the code, so `1.1.4.2` is service `1.1.4`). Admins only ever tag L3 on steps. The playbook seed has a `linkedL2` list; the loader leaves it out and the tests check that the worked-out list matches it.
+- **Detail levels:** 0 link only · 1 step list · 2 full flow with decisions · 3 annotated (notes, systems, documents) · 4 governed (RACI confirmed). The CO maps are level 3.
+- **RACI is a draft.** `processMapSettings.raciRule` holds the text of how it was derived: R is the lane doing the step; A is the same role, except partner lanes are accountable to the role that manages them (Elite → CSS, Freight Forwarder → Elite, Haulier → Elite, Plant / terminal → Supply, Ship owner → Marine); C is a role the step is done “with”; I is any other role the step mentions. A few roles in the RACI lists are not lanes (Bank, Pricing Manager, “Insurance agent”); they are kept as written.
+- **A step with no L3** is outside the CO services (Sales, partners, insurer).
+
+### `processMapSettings`
+
+- `laneAbbreviations`: short labels for RACI chips (for example Freight Forwarder → FF).
+- `towerRoles`: the roles admins pick lanes from, per tower. Tower `"1"` lists every lane used in the CO maps, sorted (17).
+- `newRoles`: roles that admins add later, for AdminPE to review. Empty for now.
+- `raciRule`: the text above.
+
+### Helpers (`km-maps.js`, `window.KMMaps`)
+
+`getMap(id)` · `mapsForL2(code)` (maps whose home is that service first, then maps linked through their steps) · `l2Of(l3)` · `linkedL2(map)` · `edgesOf(map)` (applies the default rule) · `stepById(map, id)` · `runsByL2(map)` (consecutive columns grouped by service, for the colour bands: a column with a tagged and an untagged step takes the tagged one, and a column with no tagged step is “Outside CO”) · `validateMap(map, data)` (a list of problems, empty when fine). They only read data.
+
+### Checks
+
+`index.html` checks the maps when it loads and writes any problem to the browser console as a `[km-data]` warning (the same way as the other data). It warns about: a duplicate map id; a duplicate or badly formed step id (`step-N`); an edge that points to a step that does not exist; a step lane that is not in `laneOrder`; an L3 or alsoL3 code that is not in the taxonomy; an unknown home L2; a decision with no outgoing edge; a step with a RACI that does not have exactly one A; and missing required fields or unknown status, type or route values. The 7 pilot maps give no warnings.
+
 ## Tests
 
-`tests/` (next to this folder, not inside it) holds the browser tests. Run them with `bash tests/run-all.sh` (needs Node, Python 3 and the `playwright` npm package). `popups.test.js` covers the welcome pop-up, page guides, common questions and card styling; `smoke.test.js` checks the reader pages, search, service pages, Academy, the main Admin flows and publishing. They start their own small web server and do not change any file of the site.
+`tests/` (next to this folder, not inside it) holds the browser tests. Run them with `bash tests/run-all.sh` (needs Node, Python 3 and the `playwright` npm package). `maps-data.test.js` covers the process map data, the `km-maps.js` helpers and the console checks. `popups.test.js` covers the welcome pop-up, page guides, common questions and card styling; `smoke.test.js` checks the reader pages, search, service pages, Academy, the main Admin flows and publishing. They start their own small web server and do not change any file of the site.
 
 ## Notes
 

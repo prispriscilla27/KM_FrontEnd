@@ -9,6 +9,7 @@ The tests start a local web server on port 8790 (`KM_PORT` changes it) and do no
 - `people.test.js`: People directory, profile and email links, “Request this content” (goes to the right person), the colour palette, and the matching Admin settings.
 - `academy.test.js`: the Academy progress timeline and the month dropdowns.
 - `nav.test.js`: the top tab bar (with Admin login), the separate Glossary page, and the drill-down Service Taxonomy list.
+- `maps-data.test.js`: the 7 CO process maps in km-data.js (text equal to the seed), the km-maps.js helpers, the validate() warnings, and admin keeping the new data.
 - `send.test.js`: the Admin “Send to Claude to publish” button (database mocked), with and without the viewer.
 - `smoke.test.js`: reader pages, search, service pages, Academy, phone width, Admin login and lock, items and versions, other Admin sections, publishing.
 - `helpers.js`: shared code. By default the pop-ups are marked as seen so they do not cover the pages under test.

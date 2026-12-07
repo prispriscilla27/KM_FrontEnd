@@ -245,6 +245,7 @@ code.pw{font-size:14px;letter-spacing:.06em;background:var(--surface-2);padding:
 <div id="layer"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script src="km-data.js"></script>
+<script src="km-maps.js"></script>
 <script src="km-accounts.js"></script>
 <script>
 
@@ -301,6 +302,7 @@ function loadDraft(){
   if(DR&&META.n===0&&DR.settings.version===PUB.settings.version&&DR.settings.lastPublished!==PUB.settings.lastPublished)DR=null;
   if(!DR){DR=clone(PUB);META={n:0}}
   if(!DR.views)DR.views={updated:'',sample:false,months:{}};
+  OPTIONAL_KEYS.forEach(k=>{if(!DR[k]&&PUB[k])DR[k]=clone(PUB[k])});   /* drafts from before process maps existed */
   ['welcome','guides','faqs','requestContacts'].forEach(k=>{if(!DR.settings[k]&&PUB.settings[k])DR.settings[k]=clone(PUB.settings[k])});
   ['guides','faqs'].forEach(k=>Object.keys(PUB.settings[k]||{}).forEach(x=>{if(DR.settings[k]&&!DR.settings[k][x])DR.settings[k][x]=clone(PUB.settings[k][x])}));   /* newer pages added after the draft was saved */
   DR.people.forEach(p=>{if(!('tower' in p)){const q=(PUB.people||[]).find(x=>x.id===p.id);p.tower=q&&q.tower!==undefined?q.tower:''}});   /* drafts from before pop-ups existed */
@@ -836,7 +838,8 @@ async function docFilesToWrite(data,onlyItems){
 const filesToDelete=data=>{const keep=keepSet(data);return [...refSet(PUB)].filter(p=>!keep.has(p)).sort()};
 
 /* ---- Building the published files ---- */
-const KEYS=['settings','taxonomy','l3','people','itemTypes','l2Pages','items','towerNames','glossary','synonyms','popularSearches','academy','changeLog'];
+const KEYS=['settings','taxonomy','l3','people','itemTypes','l2Pages','items','towerNames','glossary','synonyms','popularSearches','academy','processMaps','processMapSettings','changeLog'];
+const OPTIONAL_KEYS=['processMaps','processMapSettings'];   /* files and drafts from before process maps existed do not have them */
 const DATA_HEADER=`/* CASS Knowledge Centre: all site content in one file.
    The Knowledge Centre, the New Joiner Academy and the admin page read this file (window.KM_DATA).
    It is valid JSON inside the assignment, so admin.html can import it safely. Do not edit by hand: use admin.html, then Download km-data.js and replace this file.
@@ -1007,7 +1010,7 @@ function importFile(file){
       confirmDlg({title:'Replace the accounts?',body:`<p>This loads ${plural(data.accounts.length,'account')} (version ${esc(data.version)}) as your working copy of the accounts.</p>`,ok:'Import accounts',onOk:()=>{ACC=Object.assign(data,{dirty:true});saveAccounts();commit('imported','Accounts','km-accounts.js','Imported km-accounts.js version '+data.version,{tower:'',accounts:true});if(!ME()){logout('Your account is not in the imported file. Log in again.');return}rerender();toast('Accounts imported.')}});
       return;
     }
-    const miss=KEYS.filter(k=>!(k in data));
+    const miss=KEYS.filter(k=>!(k in data)&&!OPTIONAL_KEYS.includes(k));OPTIONAL_KEYS.forEach(k=>{if(!(k in data)&&PUB[k])data[k]=clone(PUB[k])});
     if(miss.length||!data.settings.version||!Array.isArray(data.items)){infoDlg('That file is not a valid km-data.js','<p>Missing: '+esc(miss.join(', ')||'version')+'.</p>');return}
     const bad=raViolations(data);if(bad.length){infoDlg('This file was rejected',`<p>Require access items cannot hold a document, but these do:</p><ul class="ol">${bad.map(i=>`<li>${esc(i.title)}</li>`).join('')}</ul>`);return}
     confirmDlg({title:'Replace your working draft?',body:`<p>This loads <b>version ${data.settings.version}</b> (${plural(data.items.length,'item')}, ${plural(data.people.length,'person','people')}, ${plural(data.glossary.length,'glossary term')}) as your working draft. Your current draft is replaced.</p>`,ok:'Import file',onOk:()=>{

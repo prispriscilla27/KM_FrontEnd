@@ -1,0 +1,2827 @@
+{
+ "schemaVersion": 1,
+ "generated": "2026-12-07",
+ "source": "01_Playbook_Customer_Operations_Chemical_Operations_Introduction_V1.0.xlsx, sheet \"1.0 General Overview\"",
+ "rules": {
+  "text": "Step text, notes, sub and meta are copied exactly as written in the playbook, typos included. Do not edit them.",
+  "raci": "RACI is a draft derived from each step's wording: R = the lane doing the step; A = the same role, except partner lanes are accountable to the role that manages them (Elite→CSS, Freight Forwarder→Elite, Haulier→Elite, Plant / terminal→Supply, Ship owner→Marine); C = a role the step is done \"with\"; I = any other role the step mentions. raciStatus stays \"Draft\" until a tower head or AdminPE confirms it.",
+  "l3": "l3 is the step's CO L3 function. Empty l3 = a step outside CO services (Sales, partners, insurer). alsoL3 = a second L3 the step's notes relate to."
+ },
+ "l2Names": {
+  "1.1.2": "Contract Management",
+  "1.1.3": "Capture & Monitor Orders",
+  "1.1.4": "Fulfil Orders",
+  "1.1.5": "Billing & Invoicing",
+  "1.1.6": "Collection Management",
+  "1.1.7": "Customer Satisfaction",
+  "1.1.9": "Supporting Activities: Reporting & Continuous Improvement"
+ },
+ "l3Names": {
+  "1.1.2.1": "Create contract (before SO creation)",
+  "1.1.3.1": "Track and manage orders, updates and cancels",
+  "1.1.4.1": "Processing the orders",
+  "1.1.4.2": "Shipping the order",
+  "1.1.5.2": "Create invoice and release",
+  "1.1.6.2": "Follow up on overdue payments and manage collection activities",
+  "1.1.7.4": "Receive and manage customer complaints",
+  "1.1.7.5": "Analyze disputes",
+  "1.1.9.1": "Liaising with Indirect Tax, Legal and Trade Compliance on trade related issue",
+  "1.1.9.2": "Month-end closing activities"
+ },
+ "laneAbbreviations": {
+  "Account Manager": "AM",
+  "Sales Manager": "SM",
+  "Sales & Finance": "S&F",
+  "Sales": "Sales",
+  "Marine": "Marine",
+  "Customer": "Cust",
+  "CSS": "CSS",
+  "CPT": "CPT",
+  "Supply": "Supply",
+  "Supply / Distribution": "Supply",
+  "Elite": "Elite",
+  "Freight Forwarder": "FF",
+  "Ship owner": "Owner",
+  "Haulier": "Haul",
+  "Plant / terminal": "Plant",
+  "Consignee (Dest. Customer)": "Consignee",
+  "Insurance Agent (Insurer + Adjustor)": "Insurer"
+ },
+ "maps": [
+  {
+   "id": "co-o2d-packed-cip-cif-cfr",
+   "title": "Order-to-Delivery Packed Export (CIP/CIF/CFR Term)",
+   "tower": "1",
+   "homeL2": "1.1.4",
+   "linkedL2": [
+    "1.1.3",
+    "1.1.5"
+   ],
+   "detailLevel": 3,
+   "raciStatus": "Draft",
+   "status": "Draft",
+   "sourceSections": [
+    "Order-to-Delivery Packed Export (CIP/CIF/CFR Term) - Order & Scheduling (1/2)",
+    "Order-to-Delivery Packed Export – Delivery & Invoicing (2/2)"
+   ],
+   "laneOrder": [
+    "Account Manager",
+    "Customer",
+    "CSS",
+    "Supply",
+    "Elite",
+    "Freight Forwarder",
+    "Haulier",
+    "Plant / terminal"
+   ],
+   "sequenceNote": "No connector lines in the Excel; order follows the rows and block arrows.",
+   "steps": [
+    {
+     "id": "step-1",
+     "n": 1,
+     "type": "step",
+     "lane": "Account Manager",
+     "col": 0,
+     "row": 0,
+     "text": "Account Manager makes an offer to Customer",
+     "notes": [],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Account Manager"
+      ],
+      "A": [
+       "Account Manager"
+      ],
+      "C": [],
+      "I": [
+       "Customer"
+      ]
+     }
+    },
+    {
+     "id": "step-2",
+     "n": 2,
+     "type": "step",
+     "lane": "Customer",
+     "col": 1,
+     "row": 0,
+     "text": "Customer Submit PO with requested delivery date (RETA) to CSS",
+     "notes": [
+      "Email"
+     ],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "Customer"
+      ],
+      "A": [
+       "Customer"
+      ],
+      "C": [],
+      "I": [
+       "CSS"
+      ]
+     }
+    },
+    {
+     "id": "step-3",
+     "n": 3,
+     "type": "step",
+     "lane": "CSS",
+     "col": 2,
+     "row": 0,
+     "text": "CSS create manual Sales Order",
+     "notes": [
+      "CSS update details on the appointed carrier",
+      "Automated OC sent to Customer. Automated EDI sent to CSS"
+     ],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-4",
+     "n": 4,
+     "type": "step",
+     "lane": "Supply",
+     "col": 3,
+     "row": 0,
+     "text": "Supply Confirms stock availability to CSS",
+     "notes": [
+      "Drumming Inventory / Roadcar File / Weekly Supply call"
+     ],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "Supply"
+      ],
+      "A": [
+       "Supply"
+      ],
+      "C": [],
+      "I": [
+       "CSS"
+      ]
+     }
+    },
+    {
+     "id": "step-5",
+     "n": 5,
+     "type": "step",
+     "lane": "CSS",
+     "col": 4,
+     "row": 0,
+     "text": "CSS Confirms Order & RETA with Customer via email",
+     "notes": [],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [
+       "Customer"
+      ],
+      "I": []
+     }
+    },
+    {
+     "id": "step-6",
+     "n": 6,
+     "type": "step",
+     "lane": "CSS",
+     "col": 5,
+     "row": 0,
+     "text": "CSS confirms stock availiability / RETA to Elite",
+     "notes": [
+      "CSS request Customer to submit LC and send to Elite for vetting. CSS to create FD"
+     ],
+     "l3": "1.1.4.1",
+     "alsoL3": "1.1.9.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Elite"
+      ]
+     }
+    },
+    {
+     "id": "step-7",
+     "n": 7,
+     "type": "step",
+     "lane": "Elite",
+     "col": 6,
+     "row": 0,
+     "text": "Elite sends Vessel Booking Request to Freight Forwarder (FF)",
+     "notes": [
+      "Vessel booking request template by Elite"
+     ],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Elite"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Freight Forwarder"
+      ]
+     }
+    },
+    {
+     "id": "step-8",
+     "n": 8,
+     "type": "step",
+     "lane": "Freight Forwarder",
+     "col": 7,
+     "row": 0,
+     "text": "FF Send Booking Confirmation (BC) to Elite and CSS",
+     "notes": [
+      "Booking Confirmation to have checks on 80/20",
+      "BC will contain ETA, ETD, SI Cut-off"
+     ],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Freight Forwarder"
+      ],
+      "A": [
+       "Elite"
+      ],
+      "C": [],
+      "I": [
+       "CSS"
+      ]
+     }
+    },
+    {
+     "id": "step-9",
+     "n": 9,
+     "type": "step",
+     "lane": "CSS",
+     "col": 8,
+     "row": 0,
+     "text": "CSS update actual loading date in SAP & Roadcar file",
+     "notes": [
+      "Product specific, Loading Gantry Advario/Seraya/ Sterling"
+     ],
+     "l3": "1.1.4.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-10",
+     "n": 10,
+     "type": "step",
+     "lane": "Elite",
+     "col": 9,
+     "row": 0,
+     "text": "Elite sends Shipping Advice (SA) to Customer",
+     "notes": [
+      "Shipping Advice to have notify on trans-shipment"
+     ],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Elite"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Customer"
+      ]
+     }
+    },
+    {
+     "id": "step-11",
+     "n": 11,
+     "type": "step",
+     "lane": "Elite",
+     "col": 10,
+     "row": 0,
+     "text": "Elite sends Export Instruction to Haulier",
+     "notes": [
+      "Vessel Detail, Loading Date, Tank Collection Date, Loading Quantity, Palletization Request, DG/non-DG"
+     ],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Elite"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Haulier"
+      ]
+     }
+    },
+    {
+     "id": "step-12",
+     "n": 12,
+     "type": "step",
+     "lane": "Freight Forwarder",
+     "col": 11,
+     "row": 0,
+     "text": "FF sends tank & last cargo details to Elite &cc CSS",
+     "notes": [
+      "Tank Cert & Clean Cert"
+     ],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Freight Forwarder"
+      ],
+      "A": [
+       "Elite"
+      ],
+      "C": [],
+      "I": [
+       "CSS"
+      ]
+     }
+    },
+    {
+     "id": "step-13",
+     "n": 13,
+     "type": "step",
+     "lane": "Elite",
+     "col": 12,
+     "row": 0,
+     "text": "Elite updates Tank Details, attach Tank Cert & Clean Cert to Haulier",
+     "notes": [
+      "Tank Capacity, Depot Detail"
+     ],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Elite"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Haulier"
+      ]
+     }
+    },
+    {
+     "id": "step-14",
+     "n": 14,
+     "type": "step",
+     "lane": "CSS",
+     "col": 13,
+     "row": 0,
+     "text": "CSS scheduler send gantry timeslot before loading to Haulier and plant",
+     "notes": [],
+     "l3": "1.1.4.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Haulier",
+       "Plant / terminal"
+      ]
+     }
+    },
+    {
+     "id": "step-15",
+     "n": 15,
+     "type": "step",
+     "lane": "Haulier",
+     "col": 14,
+     "row": 0,
+     "text": "Haulier collects tank at FF nominated depot",
+     "notes": [],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Haulier"
+      ],
+      "A": [
+       "Elite"
+      ],
+      "C": [],
+      "I": [
+       "Freight Forwarder"
+      ]
+     }
+    },
+    {
+     "id": "step-16",
+     "n": 16,
+     "type": "step",
+     "lane": "Haulier",
+     "col": 15,
+     "row": 0,
+     "text": "On loading day, Haulier present Carrier Advice to Supply Plant",
+     "notes": [],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Haulier"
+      ],
+      "A": [
+       "Elite"
+      ],
+      "C": [],
+      "I": [
+       "Plant / terminal"
+      ]
+     }
+    },
+    {
+     "id": "step-17",
+     "n": 17,
+     "type": "step",
+     "lane": "Plant / terminal",
+     "col": 16,
+     "row": 0,
+     "text": "Supply Plan loads iso-con based on DO & issue Delivery Ticket to Haulier",
+     "notes": [
+      "CSS to support GI & COA if plant / warehouse encounter issue"
+     ],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Plant / terminal"
+      ],
+      "A": [
+       "Supply"
+      ],
+      "C": [],
+      "I": [
+       "Haulier"
+      ]
+     }
+    },
+    {
+     "id": "step-18",
+     "n": 18,
+     "type": "step",
+     "lane": "Haulier",
+     "col": 17,
+     "row": 0,
+     "text": "Haulier provide Delivery Ticket to Elite",
+     "notes": [],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Haulier"
+      ],
+      "A": [
+       "Elite"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-19",
+     "n": 19,
+     "type": "step",
+     "lane": "Elite",
+     "col": 18,
+     "row": 0,
+     "text": "Elite Submit updated Shipping Instruction to FF",
+     "notes": [],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Elite"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Freight Forwarder"
+      ]
+     }
+    },
+    {
+     "id": "step-20",
+     "n": 20,
+     "type": "step",
+     "lane": "Freight Forwarder",
+     "col": 19,
+     "row": 0,
+     "text": "Forwarder generates Bill of Lading for Elite to check and confirm",
+     "notes": [],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Freight Forwarder"
+      ],
+      "A": [
+       "Elite"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-21",
+     "n": 21,
+     "type": "step",
+     "lane": "Freight Forwarder",
+     "col": 20,
+     "row": 0,
+     "text": "After Vessel departs, FF inform Elite SOB date & provide Final BL to Elite",
+     "notes": [],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Freight Forwarder"
+      ],
+      "A": [
+       "Elite"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-22",
+     "n": 22,
+     "type": "step",
+     "lane": "Elite",
+     "col": 21,
+     "row": 0,
+     "text": "Elite Triggers commercial invoice request to CSS",
+     "notes": [
+      "Elite update AED within 3WD after SOB to generate Export Permit & keep as record"
+     ],
+     "l3": "1.1.5.2",
+     "raci": {
+      "R": [
+       "Elite"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-23",
+     "n": 23,
+     "type": "step",
+     "lane": "CSS",
+     "col": 22,
+     "row": 0,
+     "text": "CSS generates & provide commercial invoice based on BL Date to Elite",
+     "notes": [],
+     "l3": "1.1.5.2",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Elite"
+      ]
+     }
+    },
+    {
+     "id": "step-24",
+     "n": 24,
+     "type": "step",
+     "lane": "Elite",
+     "col": 23,
+     "row": 0,
+     "text": "Elite sends invoice + shipping documents to Customer",
+     "notes": [
+      "Via email & Courier CSS to support if there's any document amendment request",
+      "*CSS to support if there's any LC discrepancies or amendment request"
+     ],
+     "l3": "1.1.5.2",
+     "alsoL3": "1.1.9.1",
+     "raci": {
+      "R": [
+       "Elite"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Customer"
+      ]
+     }
+    }
+   ],
+   "edges": [
+    {
+     "from": "start",
+     "to": "step-1"
+    },
+    {
+     "from": "step-1",
+     "to": "step-2"
+    },
+    {
+     "from": "step-2",
+     "to": "step-3"
+    },
+    {
+     "from": "step-3",
+     "to": "step-4"
+    },
+    {
+     "from": "step-4",
+     "to": "step-5"
+    },
+    {
+     "from": "step-5",
+     "to": "step-6"
+    },
+    {
+     "from": "step-6",
+     "to": "step-7"
+    },
+    {
+     "from": "step-7",
+     "to": "step-8"
+    },
+    {
+     "from": "step-8",
+     "to": "step-9"
+    },
+    {
+     "from": "step-9",
+     "to": "step-10"
+    },
+    {
+     "from": "step-10",
+     "to": "step-11"
+    },
+    {
+     "from": "step-11",
+     "to": "step-12"
+    },
+    {
+     "from": "step-12",
+     "to": "step-13"
+    },
+    {
+     "from": "step-13",
+     "to": "step-14"
+    },
+    {
+     "from": "step-14",
+     "to": "step-15"
+    },
+    {
+     "from": "step-15",
+     "to": "step-16"
+    },
+    {
+     "from": "step-16",
+     "to": "step-17"
+    },
+    {
+     "from": "step-17",
+     "to": "step-18"
+    },
+    {
+     "from": "step-18",
+     "to": "step-19"
+    },
+    {
+     "from": "step-19",
+     "to": "step-20"
+    },
+    {
+     "from": "step-20",
+     "to": "step-21"
+    },
+    {
+     "from": "step-21",
+     "to": "step-22"
+    },
+    {
+     "from": "step-22",
+     "to": "step-23"
+    },
+    {
+     "from": "step-23",
+     "to": "step-24"
+    },
+    {
+     "from": "step-24",
+     "to": "end"
+    }
+   ]
+  },
+  {
+   "id": "co-o2d-packed-fca-fob",
+   "title": "Order-to-Delivery Packed Export (FCA/FOB Term) – Order & Scheduling",
+   "tower": "1",
+   "homeL2": "1.1.4",
+   "linkedL2": [
+    "1.1.3",
+    "1.1.5"
+   ],
+   "detailLevel": 3,
+   "raciStatus": "Draft",
+   "status": "Draft",
+   "sourceSections": [
+    "Order-to-Delivery Packed Export (FCA/FOB Term) – Order & Scheduling"
+   ],
+   "laneOrder": [
+    "Account Manager",
+    "Customer",
+    "CSS",
+    "Supply",
+    "Haulier",
+    "Plant / terminal"
+   ],
+   "mapNote": "*Customer might change requested load dates due to vessel delay etc. CSS to support the request wherever possible",
+   "sequenceNote": "No connector lines in the Excel; order follows the rows and block arrows.",
+   "steps": [
+    {
+     "id": "step-1",
+     "n": 1,
+     "type": "step",
+     "lane": "Account Manager",
+     "col": 0,
+     "row": 0,
+     "text": "Account Manager makes an offer to Customer",
+     "notes": [],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Account Manager"
+      ],
+      "A": [
+       "Account Manager"
+      ],
+      "C": [],
+      "I": [
+       "Customer"
+      ]
+     }
+    },
+    {
+     "id": "step-2",
+     "n": 2,
+     "type": "step",
+     "lane": "Customer",
+     "col": 1,
+     "row": 0,
+     "text": "Customer Submit PO with requested loading date to CSS",
+     "notes": [
+      "Email"
+     ],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "Customer"
+      ],
+      "A": [
+       "Customer"
+      ],
+      "C": [],
+      "I": [
+       "CSS"
+      ]
+     }
+    },
+    {
+     "id": "step-3",
+     "n": 3,
+     "type": "step",
+     "lane": "CSS",
+     "col": 2,
+     "row": 0,
+     "text": "CSS create manual Sales Order",
+     "notes": [],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-4",
+     "n": 4,
+     "type": "step",
+     "lane": "Supply",
+     "col": 3,
+     "row": 0,
+     "text": "Supply Confirms stock availability to CSS",
+     "notes": [
+      "Drumming Inventory/Roadcar File/Weekly Supply call"
+     ],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "Supply"
+      ],
+      "A": [
+       "Supply"
+      ],
+      "C": [],
+      "I": [
+       "CSS"
+      ]
+     }
+    },
+    {
+     "id": "step-5",
+     "n": 5,
+     "type": "step",
+     "lane": "CSS",
+     "col": 4,
+     "row": 0,
+     "text": "CSS Confirms Order & loading date with Customer via email",
+     "notes": [
+      "Automated OC sent to Customer / appointed Haulier"
+     ],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [
+       "Customer"
+      ],
+      "I": []
+     }
+    },
+    {
+     "id": "step-6",
+     "n": 6,
+     "type": "step",
+     "lane": "CSS",
+     "col": 5,
+     "row": 0,
+     "text": "CSS inform warehouse (for drums) & plant on the actual loading date",
+     "notes": [
+      "CSS share any specific request – palletization for drums"
+     ],
+     "l3": "1.1.4.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Plant / terminal"
+      ]
+     }
+    },
+    {
+     "id": "step-7",
+     "n": 7,
+     "type": "step",
+     "lane": "Haulier",
+     "col": 6,
+     "row": 0,
+     "text": "For drums/IBC, Customer’s Haulier share container details with CSS",
+     "notes": [],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Haulier"
+      ],
+      "A": [
+       "Elite"
+      ],
+      "C": [
+       "CSS"
+      ],
+      "I": [
+       "Customer"
+      ]
+     }
+    },
+    {
+     "id": "step-8",
+     "n": 8,
+     "type": "step",
+     "lane": "CSS",
+     "col": 7,
+     "row": 0,
+     "text": "CSS share container details with warehouse (for drums/IBC)",
+     "notes": [
+      "CSS to assist in JI pass if necessary"
+     ],
+     "l3": "1.1.4.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [
+       "Plant / terminal"
+      ],
+      "I": []
+     }
+    },
+    {
+     "id": "step-9",
+     "n": 9,
+     "type": "step",
+     "lane": "Plant / terminal",
+     "col": 8,
+     "row": 0,
+     "text": "Once product loaded, terminal/warehouse provide DT & COA",
+     "notes": [
+      "CSS to support if Terminal/Warehouse unable encounter issue"
+     ],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Plant / terminal"
+      ],
+      "A": [
+       "Supply"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-10",
+     "n": 10,
+     "type": "step",
+     "lane": "CSS",
+     "col": 9,
+     "row": 0,
+     "text": "Invoice is triggered",
+     "notes": [],
+     "l3": "1.1.5.2",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    }
+   ],
+   "edges": [
+    {
+     "from": "start",
+     "to": "step-1"
+    },
+    {
+     "from": "step-1",
+     "to": "step-2"
+    },
+    {
+     "from": "step-2",
+     "to": "step-3"
+    },
+    {
+     "from": "step-3",
+     "to": "step-4"
+    },
+    {
+     "from": "step-4",
+     "to": "step-5"
+    },
+    {
+     "from": "step-5",
+     "to": "step-6"
+    },
+    {
+     "from": "step-6",
+     "to": "step-7"
+    },
+    {
+     "from": "step-7",
+     "to": "step-8"
+    },
+    {
+     "from": "step-8",
+     "to": "step-9"
+    },
+    {
+     "from": "step-9",
+     "to": "step-10"
+    },
+    {
+     "from": "step-10",
+     "to": "end"
+    }
+   ]
+  },
+  {
+   "id": "co-o2d-local-cpt",
+   "title": "Order-to-Delivery Local (CPT Term) - Order & Scheduling",
+   "tower": "1",
+   "homeL2": "1.1.4",
+   "linkedL2": [
+    "1.1.2",
+    "1.1.3",
+    "1.1.5",
+    "1.1.6"
+   ],
+   "detailLevel": 3,
+   "raciStatus": "Draft",
+   "status": "Draft",
+   "sourceSections": [
+    "Order-to-Delivery Local (CPT Term) - Order & Scheduling (first section with this title)"
+   ],
+   "laneOrder": [
+    "Sales Manager",
+    "CSS",
+    "Supply / Distribution"
+   ],
+   "mapNote": "*Customer might change requested load dates due to high tank level etc. CSS to support the request wherever possible & update the cancellation/postponement to Haulier and plant / *S&DS charges might be applicable",
+   "sequenceNote": "Drawn in the Excel as chevrons with Role, Role Description, Job and Frequency rows. Box text = chevron title; \"sub\" = Role Description.",
+   "steps": [
+    {
+     "id": "step-1",
+     "n": 1,
+     "type": "step",
+     "lane": "Sales Manager",
+     "col": 0,
+     "row": 0,
+     "text": "Contract Execution",
+     "sub": "Manage Execution of Contracts",
+     "meta": {
+      "Role": "Sales Manager",
+      "Job": "Sales Manager",
+      "Frequency": "Monthly Pricing update will be sent by SM and confirmed by customer on WD1"
+     },
+     "notes": [],
+     "l3": "1.1.2.1",
+     "raci": {
+      "R": [
+       "Sales Manager"
+      ],
+      "A": [
+       "Sales Manager"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-2",
+     "n": 2,
+     "type": "step",
+     "lane": "CSS",
+     "col": 1,
+     "row": 0,
+     "text": "Receive Forecast",
+     "sub": "Receive delivery requirement forecasts from customer (mid month).",
+     "meta": {
+      "Role": "CSS",
+      "Job": "Customer/CSS",
+      "Frequency": "Customer shall submit to its fornightly delivery requirement forecast"
+     },
+     "notes": [],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Customer"
+      ]
+     }
+    },
+    {
+     "id": "step-3",
+     "n": 3,
+     "type": "step",
+     "lane": "CSS",
+     "col": 2,
+     "row": 0,
+     "text": "Receive/Confirm Order",
+     "sub": "Once loading dates is confirmed, customer will raise PO and submit the order. CSS to complete the Sales Order and send Order Confirmation to customer (via email or SAP confirmation)",
+     "meta": {
+      "Role": "CSS",
+      "Job": "CSS",
+      "Frequency": "Daily/Weekly"
+     },
+     "notes": [],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Customer"
+      ]
+     }
+    },
+    {
+     "id": "step-4",
+     "n": 4,
+     "type": "step",
+     "lane": "CSS",
+     "col": 3,
+     "row": 0,
+     "text": "Delivery Schedule",
+     "sub": "Communicate Delivery Schedule",
+     "meta": {
+      "Role": "CSS",
+      "Job": "CSS/Customer",
+      "Frequency": "Daily/Weekly"
+     },
+     "notes": [],
+     "l3": "1.1.4.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-5",
+     "n": 5,
+     "type": "step",
+     "lane": "CSS",
+     "col": 4,
+     "row": 0,
+     "text": "Confirm Load times/Dates",
+     "sub": "Update loading dates in SAP and ensure stock is sufficient",
+     "meta": {
+      "Role": "CSS/Customer",
+      "Job": "CSS",
+      "Frequency": "Daily/Weekly"
+     },
+     "notes": [],
+     "l3": "1.1.4.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-6",
+     "n": 6,
+     "type": "step",
+     "lane": "CSS",
+     "col": 5,
+     "row": 0,
+     "text": "Update confirmed loads into file",
+     "sub": "Update confirmed loading dates into Roadcar file for the scheduler to plan and book logistic arrangement with transporter",
+     "meta": {
+      "Role": "CSS",
+      "Job": "CSS",
+      "Frequency": "Daily ( By 11 AM for the next day loading)"
+     },
+     "notes": [],
+     "l3": "1.1.4.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-7",
+     "n": 7,
+     "type": "step",
+     "lane": "Supply / Distribution",
+     "col": 6,
+     "row": 0,
+     "text": "Load Orders",
+     "sub": "Load product into Truck. Terminal will post GI.",
+     "meta": {
+      "Role": "Supply/Distribution",
+      "Job": "Manufacturing",
+      "Frequency": "Daily"
+     },
+     "notes": [],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Supply"
+      ],
+      "A": [
+       "Supply"
+      ],
+      "C": [],
+      "I": [
+       "Plant / terminal"
+      ]
+     }
+    },
+    {
+     "id": "step-8",
+     "n": 8,
+     "type": "step",
+     "lane": "CSS",
+     "col": 7,
+     "row": 0,
+     "text": "Invoice",
+     "sub": "Manage Billing (e-invoicing) - ensure invoice are accurate at order level",
+     "meta": {
+      "Role": "CSS",
+      "Job": "CSS",
+      "Frequency": "During Month End"
+     },
+     "notes": [],
+     "l3": "1.1.5.2",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-9",
+     "n": 9,
+     "type": "step",
+     "lane": "CSS",
+     "col": 8,
+     "row": 0,
+     "text": "Collect Invoices/Overdues",
+     "sub": "Collections",
+     "meta": {
+      "Role": "CSS",
+      "Job": "CSS",
+      "Frequency": "Send 1 Pre Chaser and 3 chasers"
+     },
+     "notes": [],
+     "l3": "1.1.6.2",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    }
+   ],
+   "edges": [
+    {
+     "from": "start",
+     "to": "step-1"
+    },
+    {
+     "from": "step-1",
+     "to": "step-2"
+    },
+    {
+     "from": "step-2",
+     "to": "step-3"
+    },
+    {
+     "from": "step-3",
+     "to": "step-4"
+    },
+    {
+     "from": "step-4",
+     "to": "step-5"
+    },
+    {
+     "from": "step-5",
+     "to": "step-6"
+    },
+    {
+     "from": "step-6",
+     "to": "step-7"
+    },
+    {
+     "from": "step-7",
+     "to": "step-8"
+    },
+    {
+     "from": "step-8",
+     "to": "step-9"
+    },
+    {
+     "from": "step-9",
+     "to": "end"
+    }
+   ]
+  },
+  {
+   "id": "co-o2d-bulk-vessel",
+   "title": "Order-to-Delivery Local (CPT Term) - Order & Scheduling",
+   "tower": "1",
+   "homeL2": "1.1.4",
+   "linkedL2": [
+    "1.1.2",
+    "1.1.3",
+    "1.1.9",
+    "1.1.5"
+   ],
+   "detailLevel": 3,
+   "raciStatus": "Draft",
+   "status": "Draft",
+   "sourceSections": [
+    "Order-to-Delivery Local (CPT Term) - Order & Scheduling (second section with this title)"
+   ],
+   "laneOrder": [
+    "Sales Manager",
+    "Marine",
+    "Customer",
+    "CSS",
+    "Ship owner",
+    "Plant / terminal"
+   ],
+   "displayTitleNote": "Title repeated in the Excel; this section is the bulk vessel (FOB/CFR) flow. Show the title as-is with a \"title to be corrected\" flag.",
+   "sequenceNote": "Connectors exist in the Excel for the nomination fork only. Last row runs right to left (from its arrows). The LC TERM steps sit on their own row; placed after order creation by position, not by a connector.",
+   "steps": [
+    {
+     "id": "step-1",
+     "n": 1,
+     "type": "step",
+     "lane": "Sales Manager",
+     "col": 0,
+     "row": 0,
+     "text": "Sales manager negotiate with customer on spot price/term price. Once agreed, contract will be signed and sent out",
+     "notes": [
+      "Depending on incoterm FOB or CFR"
+     ],
+     "l3": "1.1.2.1",
+     "raci": {
+      "R": [
+       "Sales Manager"
+      ],
+      "A": [
+       "Sales Manager"
+      ],
+      "C": [
+       "Customer"
+      ],
+      "I": []
+     }
+    },
+    {
+     "id": "step-2",
+     "n": 2,
+     "type": "step",
+     "lane": "Marine",
+     "col": 1,
+     "row": 0,
+     "text": "For CFR, Vessel nomination is done by marine team",
+     "notes": [],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Marine"
+      ],
+      "A": [
+       "Marine"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-3",
+     "n": 3,
+     "type": "step",
+     "lane": "Customer",
+     "col": 1,
+     "row": 0,
+     "text": "For FOB, Vessel nomination is done by customer. Marine team will assess and confirm (HSSE, port requirements etc.)",
+     "notes": [],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Customer"
+      ],
+      "A": [
+       "Customer"
+      ],
+      "C": [],
+      "I": [
+       "Marine"
+      ]
+     }
+    },
+    {
+     "id": "step-4",
+     "n": 4,
+     "type": "step",
+     "lane": "CSS",
+     "col": 2,
+     "row": 0,
+     "text": "CSS creates / completes order after vessel nomination is confirmed",
+     "notes": [],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-5",
+     "n": 5,
+     "type": "step",
+     "lane": "Customer",
+     "col": 3,
+     "row": 0,
+     "text": "LC TERM- Customer will submit LC Swift to their issuing bank(request)",
+     "notes": [],
+     "l3": "1.1.9.1",
+     "condition": "LC term only",
+     "raci": {
+      "R": [
+       "Customer"
+      ],
+      "A": [
+       "Customer"
+      ],
+      "C": [],
+      "I": [
+       "Bank"
+      ]
+     }
+    },
+    {
+     "id": "step-6",
+     "n": 6,
+     "type": "step",
+     "lane": "CSS",
+     "col": 4,
+     "row": 0,
+     "text": "CSS will vet LC and send to Elite",
+     "notes": [],
+     "l3": "1.1.9.1",
+     "condition": "LC term only",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Elite"
+      ]
+     }
+    },
+    {
+     "id": "step-7",
+     "n": 7,
+     "type": "step",
+     "lane": "CSS",
+     "col": 5,
+     "row": 0,
+     "text": "CSS create FD & link to Sales Order",
+     "notes": [],
+     "l3": "1.1.9.1",
+     "condition": "LC term only",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-8",
+     "n": 8,
+     "type": "step",
+     "lane": "CSS",
+     "col": 6,
+     "row": 0,
+     "text": "CSS send Document Instruction (T-2 days) to Terminal (include loading tolerance informed by Supply-CFR/Customer-FOB) & inform Elite to provide Bill of Lading (BL) instructions to ship owner",
+     "notes": [
+      "BL instructions contain shipper name, consignee, notifying party"
+     ],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Customer",
+       "Elite",
+       "Plant / terminal",
+       "Supply",
+       "Ship owner"
+      ]
+     }
+    },
+    {
+     "id": "step-9",
+     "n": 9,
+     "type": "step",
+     "lane": "Ship owner",
+     "col": 7,
+     "row": 0,
+     "text": "Ship owner will appoint agent. Owner-agent will take BL instructions and give to master of vessel",
+     "notes": [],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Ship owner"
+      ],
+      "A": [
+       "Marine"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-10",
+     "n": 10,
+     "type": "step",
+     "lane": "CSS",
+     "col": 8,
+     "row": 0,
+     "text": "When ship is in transit, CSS will receive daily update on vessel location, loading, and sailing destination.",
+     "notes": [
+      "CSS provides update to Customer upon their request for CFR incoterm"
+     ],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-11",
+     "n": 11,
+     "type": "step",
+     "lane": "Plant / terminal",
+     "col": 9,
+     "row": 0,
+     "text": "Vessel arrives and is loaded (takes 1-2 days to complete loading)",
+     "notes": [],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Plant / terminal"
+      ],
+      "A": [
+       "Supply"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-12",
+     "n": 12,
+     "type": "step",
+     "lane": "Plant / terminal",
+     "col": 10,
+     "row": 0,
+     "text": "Terminal / CSS post GI",
+     "notes": [],
+     "l3": "1.1.4.1",
+     "raci": {
+      "R": [
+       "Plant / terminal"
+      ],
+      "A": [
+       "Supply"
+      ],
+      "C": [],
+      "I": [
+       "CSS"
+      ]
+     }
+    },
+    {
+     "id": "step-13",
+     "n": 13,
+     "type": "step",
+     "lane": "CSS",
+     "col": 11,
+     "row": 0,
+     "text": "CSS create invoice",
+     "notes": [],
+     "l3": "1.1.5.2",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-14",
+     "n": 14,
+     "type": "step",
+     "lane": "CSS",
+     "col": 12,
+     "row": 0,
+     "text": "LC Term CFR: CSS send LOI draft to Customer & pre check request to the bank. Once the docs in order, CSS request for Credit approval to discharge w/out OBL",
+     "notes": [],
+     "l3": "1.1.9.1",
+     "condition": "LC term only",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Customer",
+       "Bank"
+      ]
+     }
+    }
+   ],
+   "edges": [
+    {
+     "from": "start",
+     "to": "step-1"
+    },
+    {
+     "from": "step-1",
+     "to": "step-2"
+    },
+    {
+     "from": "step-1",
+     "to": "step-3",
+     "route": "down-then-across"
+    },
+    {
+     "from": "step-2",
+     "to": "step-4"
+    },
+    {
+     "from": "step-3",
+     "to": "step-4"
+    },
+    {
+     "from": "step-4",
+     "to": "step-5"
+    },
+    {
+     "from": "step-5",
+     "to": "step-6"
+    },
+    {
+     "from": "step-6",
+     "to": "step-7"
+    },
+    {
+     "from": "step-7",
+     "to": "step-8"
+    },
+    {
+     "from": "step-8",
+     "to": "step-9"
+    },
+    {
+     "from": "step-9",
+     "to": "step-10"
+    },
+    {
+     "from": "step-10",
+     "to": "step-11"
+    },
+    {
+     "from": "step-11",
+     "to": "step-12"
+    },
+    {
+     "from": "step-12",
+     "to": "step-13"
+    },
+    {
+     "from": "step-13",
+     "to": "step-14"
+    },
+    {
+     "from": "step-14",
+     "to": "end"
+    }
+   ]
+  },
+  {
+   "id": "co-o2d-pipeline",
+   "title": "Pipeline Flow – depending on the contract deal",
+   "tower": "1",
+   "homeL2": "1.1.4",
+   "linkedL2": [
+    "1.1.2",
+    "1.1.3",
+    "1.1.9",
+    "1.1.5"
+   ],
+   "detailLevel": 3,
+   "raciStatus": "Draft",
+   "status": "Draft",
+   "sourceSections": [
+    "Pipeline Flow – depending on the contract deal"
+   ],
+   "laneOrder": [
+    "Account Manager",
+    "CSS",
+    "Supply"
+   ],
+   "sequenceNote": "Order follows the rows and block arrows (down the right side, then right to left on the last row).",
+   "steps": [
+    {
+     "id": "step-1",
+     "n": 1,
+     "type": "step",
+     "lane": "Account Manager",
+     "col": 0,
+     "row": 0,
+     "text": "Account manager negotiate with customer on spot price/term price",
+     "notes": [],
+     "l3": "1.1.2.1",
+     "raci": {
+      "R": [
+       "Account Manager"
+      ],
+      "A": [
+       "Account Manager"
+      ],
+      "C": [
+       "Customer"
+      ],
+      "I": []
+     }
+    },
+    {
+     "id": "step-2",
+     "n": 2,
+     "type": "step",
+     "lane": "CSS",
+     "col": 1,
+     "row": 0,
+     "text": "CSS will receive nominated quantity and price",
+     "notes": [],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-3",
+     "n": 3,
+     "type": "step",
+     "lane": "CSS",
+     "col": 2,
+     "row": 0,
+     "text": "CSS populate info in pipeline tracker",
+     "notes": [
+      "Price & Sales Order"
+     ],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-4",
+     "n": 4,
+     "type": "step",
+     "lane": "Supply",
+     "col": 3,
+     "row": 0,
+     "text": "Supply will receive the agreed delivery amount",
+     "notes": [],
+     "l3": "1.1.4.1",
+     "raci": {
+      "R": [
+       "Supply"
+      ],
+      "A": [
+       "Supply"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-5",
+     "n": 5,
+     "type": "step",
+     "lane": "Supply",
+     "col": 4,
+     "row": 0,
+     "text": "Supply delivers product throughout the month until WD1",
+     "notes": [
+      "Supply will pull out meter readings on WD1"
+     ],
+     "l3": "1.1.4.2",
+     "raci": {
+      "R": [
+       "Supply"
+      ],
+      "A": [
+       "Supply"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-6",
+     "n": 6,
+     "type": "step",
+     "lane": "CSS",
+     "col": 5,
+     "row": 0,
+     "text": "CSS will e-mail quantity breakdown and pricing to customer",
+     "notes": [],
+     "l3": "1.1.9.2",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Customer"
+      ]
+     }
+    },
+    {
+     "id": "step-7",
+     "n": 7,
+     "type": "step",
+     "lane": "CSS",
+     "col": 6,
+     "row": 0,
+     "text": "CSS create order in SAP",
+     "notes": [],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-8",
+     "n": 8,
+     "type": "step",
+     "lane": "CSS",
+     "col": 7,
+     "row": 0,
+     "text": "CSS post GI",
+     "notes": [],
+     "l3": "1.1.4.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-9",
+     "n": 9,
+     "type": "step",
+     "lane": "CSS",
+     "col": 8,
+     "row": 0,
+     "text": "CSS create invoice",
+     "notes": [
+      "Order creation can be done 2 Business Days before the Month End"
+     ],
+     "l3": "1.1.5.2",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    }
+   ],
+   "edges": [
+    {
+     "from": "start",
+     "to": "step-1"
+    },
+    {
+     "from": "step-1",
+     "to": "step-2"
+    },
+    {
+     "from": "step-2",
+     "to": "step-3"
+    },
+    {
+     "from": "step-3",
+     "to": "step-4"
+    },
+    {
+     "from": "step-4",
+     "to": "step-5"
+    },
+    {
+     "from": "step-5",
+     "to": "step-6"
+    },
+    {
+     "from": "step-6",
+     "to": "step-7"
+    },
+    {
+     "from": "step-7",
+     "to": "step-8"
+    },
+    {
+     "from": "step-8",
+     "to": "step-9"
+    },
+    {
+     "from": "step-9",
+     "to": "end"
+    }
+   ]
+  },
+  {
+   "id": "co-manage-pricing",
+   "title": "Manage Pricing - Critical",
+   "tower": "1",
+   "homeL2": "1.1.2",
+   "linkedL2": [
+    "1.1.7",
+    "1.1.3",
+    "1.1.5"
+   ],
+   "detailLevel": 3,
+   "raciStatus": "Draft",
+   "status": "Draft",
+   "sourceSections": [
+    "Manage Pricing - Critical"
+   ],
+   "laneOrder": [
+    "Account Manager",
+    "Sales & Finance",
+    "Sales",
+    "Customer",
+    "CSS",
+    "CPT"
+   ],
+   "homeL2Note": "No pricing L2 in the CO taxonomy; 1.1.2 is the closest. Confirm with CO.",
+   "sequenceNote": "Connector lines exist in the Excel and were followed. The NO line from \"AM Approves Price Discrepancy?\" is not attached to any box. \"CSS update price to GSAP Sales Contract or Sales Order\" has no outgoing line.",
+   "endLabel": "END",
+   "steps": [
+    {
+     "id": "step-1",
+     "n": 1,
+     "type": "step",
+     "lane": "Sales & Finance",
+     "col": 0,
+     "row": 0,
+     "text": "Sales & Finance Determines Deal Pricing",
+     "notes": [],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Sales & Finance"
+      ],
+      "A": [
+       "Sales & Finance"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-2",
+     "n": 2,
+     "type": "decision",
+     "lane": "Sales & Finance",
+     "col": 1,
+     "row": 0,
+     "text": "Can price be formulated?",
+     "notes": [],
+     "l3": "",
+     "branches": {
+      "YES": "Standard (ZZFP) or Complex (ZCFP) Formula Pricing",
+      "NO": "Manual Pricing"
+     }
+    },
+    {
+     "id": "step-3",
+     "n": 3,
+     "type": "step",
+     "lane": "Sales",
+     "col": 2,
+     "row": 0,
+     "text": "Sales sends price information to CSS (spot price/monthly/Quarterly)",
+     "notes": [],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Sales Manager"
+      ],
+      "A": [
+       "Sales Manager"
+      ],
+      "C": [],
+      "I": [
+       "CSS"
+      ]
+     }
+    },
+    {
+     "id": "step-4",
+     "n": 4,
+     "type": "step",
+     "lane": "Customer",
+     "col": 3,
+     "row": 0,
+     "text": "Customer accepts/negotiate offered price",
+     "notes": [],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Customer"
+      ],
+      "A": [
+       "Customer"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-5",
+     "n": 5,
+     "type": "step",
+     "lane": "CSS",
+     "col": 4,
+     "row": 1,
+     "text": "CSS update price to GSAP Sales Contract or Sales Order",
+     "notes": [
+      "No outgoing line from this box in the Excel"
+     ],
+     "l3": "1.1.2.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-6",
+     "n": 6,
+     "type": "step",
+     "lane": "Sales",
+     "col": 5,
+     "row": 0,
+     "text": "Sales sends price information to Central Pricing Team (CPT)",
+     "notes": [],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Sales Manager"
+      ],
+      "A": [
+       "Sales Manager"
+      ],
+      "C": [],
+      "I": [
+       "CPT"
+      ]
+     }
+    },
+    {
+     "id": "step-7",
+     "n": 7,
+     "type": "step",
+     "lane": "CPT",
+     "col": 6,
+     "row": 0,
+     "text": "For ZCFP, CPT gets necessary approval from Pricing Manager",
+     "notes": [],
+     "l3": "",
+     "condition": "ZCFP only",
+     "raci": {
+      "R": [
+       "CPT"
+      ],
+      "A": [
+       "CPT"
+      ],
+      "C": [],
+      "I": [
+       "Pricing Manager"
+      ]
+     }
+    },
+    {
+     "id": "step-8",
+     "n": 8,
+     "type": "step",
+     "lane": "CPT",
+     "col": 7,
+     "row": 0,
+     "text": "CPT update price to GSAP Sales Contract",
+     "notes": [],
+     "l3": "1.1.2.1",
+     "raci": {
+      "R": [
+       "CPT"
+      ],
+      "A": [
+       "CPT"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-9",
+     "n": 9,
+     "type": "step",
+     "lane": "CSS",
+     "col": 8,
+     "row": 0,
+     "text": "CSS confirms price with customer",
+     "notes": [],
+     "l3": "1.1.2.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [
+       "Customer"
+      ],
+      "I": []
+     }
+    },
+    {
+     "id": "step-10",
+     "n": 10,
+     "type": "decision",
+     "lane": "CSS",
+     "col": 9,
+     "row": 0,
+     "text": "Customer raise Price Discrepancy?",
+     "notes": [],
+     "l3": "1.1.7.5"
+    },
+    {
+     "id": "step-11",
+     "n": 11,
+     "type": "decision",
+     "lane": "Account Manager",
+     "col": 10,
+     "row": 0,
+     "text": "AM Approves Price Discrepancy?",
+     "notes": [
+      "The NO line from this decision is not attached to any box in the Excel"
+     ],
+     "l3": "1.1.7.5"
+    },
+    {
+     "id": "step-12",
+     "n": 12,
+     "type": "step",
+     "lane": "CSS",
+     "col": 11,
+     "row": 0,
+     "text": "CSS override price in GSAP Order level",
+     "notes": [],
+     "l3": "1.1.3.1",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-13",
+     "n": 13,
+     "type": "step",
+     "lane": "CPT",
+     "col": 11,
+     "row": 0,
+     "text": "CPT Team stores AM Approval",
+     "notes": [],
+     "l3": "",
+     "raci": {
+      "R": [
+       "CPT"
+      ],
+      "A": [
+       "CPT"
+      ],
+      "C": [],
+      "I": [
+       "Account Manager"
+      ]
+     }
+    },
+    {
+     "id": "step-14",
+     "n": 14,
+     "type": "step",
+     "lane": "CSS",
+     "col": 12,
+     "row": 1,
+     "text": "CSS issue invoice to customer",
+     "notes": [],
+     "l3": "1.1.5.2",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Customer"
+      ]
+     }
+    }
+   ],
+   "edges": [
+    {
+     "from": "start",
+     "to": "step-1"
+    },
+    {
+     "from": "step-1",
+     "to": "step-2"
+    },
+    {
+     "from": "step-2",
+     "to": "step-6",
+     "label": "YES"
+    },
+    {
+     "from": "step-2",
+     "to": "step-3",
+     "label": "NO",
+     "route": "down-then-across"
+    },
+    {
+     "from": "step-3",
+     "to": "step-4"
+    },
+    {
+     "from": "step-4",
+     "to": "step-5"
+    },
+    {
+     "from": "step-6",
+     "to": "step-7"
+    },
+    {
+     "from": "step-6",
+     "to": "step-8"
+    },
+    {
+     "from": "step-7",
+     "to": "step-8"
+    },
+    {
+     "from": "step-8",
+     "to": "step-9"
+    },
+    {
+     "from": "step-9",
+     "to": "step-10"
+    },
+    {
+     "from": "step-10",
+     "to": "step-11",
+     "label": "YES"
+    },
+    {
+     "from": "step-10",
+     "to": "step-14",
+     "label": "NO",
+     "route": "down-then-across"
+    },
+    {
+     "from": "step-11",
+     "to": "step-12",
+     "label": "YES"
+    },
+    {
+     "from": "step-12",
+     "to": "step-13"
+    },
+    {
+     "from": "step-12",
+     "to": "step-14"
+    },
+    {
+     "from": "step-14",
+     "to": "end"
+    }
+   ]
+  },
+  {
+   "id": "co-insurance-claim",
+   "title": "Process Flow of Insurance Claim",
+   "tower": "1",
+   "homeL2": "1.1.7",
+   "linkedL2": [],
+   "detailLevel": 3,
+   "raciStatus": "Draft",
+   "status": "Draft",
+   "sourceSections": [
+    "Process Flow of Insurance Claim (image in the Excel) and its Roles & Responsibilities image"
+   ],
+   "laneOrder": [
+    "CSS",
+    "Consignee (Dest. Customer)",
+    "Insurance Agent (Insurer + Adjustor)"
+   ],
+   "homeL2Note": "No obvious home: 1.1.7.4 fits the CSS steps; 1.1.4.4 (reversed logistics) is the alternative. Confirm with CO.",
+   "sequenceNote": "Taken from the flowchart image. Roles & Responsibilities lines are attached as notes. No start or end markers in the image.",
+   "phases": [
+    {
+     "name": "Initial",
+     "fromCol": 0,
+     "toCol": 0
+    },
+    {
+     "name": "Investigate",
+     "fromCol": 1,
+     "toCol": 2
+    },
+    {
+     "name": "Final",
+     "fromCol": 3,
+     "toCol": 4
+    }
+   ],
+   "noStartEnd": true,
+   "steps": [
+    {
+     "id": "step-1",
+     "n": 1,
+     "type": "step",
+     "lane": "CSS",
+     "col": 0,
+     "row": 0,
+     "text": "1. Guide customer to file Claim 2. Inform related stakeholder & inquire if loading complete as usual",
+     "notes": [
+      "Assist customer to file claims: Guide customer for claim process ASAP",
+      "Inform Carrier & related parties: Pack - inform forwarder, supply team & account manager",
+      "Bulk – inform marine team, vessel agent, supply team & account manager",
+      "Check with them if any incident happen during loading"
+     ],
+     "l3": "1.1.7.4",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Customer"
+      ]
+     }
+    },
+    {
+     "id": "step-2",
+     "n": 2,
+     "type": "step",
+     "lane": "Consignee (Dest. Customer)",
+     "col": 0,
+     "row": 0,
+     "text": "3. Inform related stakeholders ASAP (within 3 days of delivery) 4. Arrange Joint Survey with related stakeholders 5. File a claim ASAP",
+     "notes": [
+      "Notice should be given within 3 days after delivery",
+      "Joint survey with Carrier/Port Authorities/others",
+      "File claims to insurance agent ASAP via email to broadspire"
+     ],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Customer"
+      ],
+      "A": [
+       "Customer"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-3",
+     "n": 3,
+     "type": "step",
+     "lane": "Insurance Agent (Insurer + Adjustor)",
+     "col": 0,
+     "row": 0,
+     "text": "6. Acknowledge claim request 7. Assign request to a Loss Adjuster",
+     "notes": [
+      "Acknowledge the claim request & assign to a Loss Adjustor"
+     ],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Insurance agent"
+      ],
+      "A": [
+       "Insurance agent"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-4",
+     "n": 4,
+     "type": "step",
+     "lane": "CSS",
+     "col": 1,
+     "row": 0,
+     "text": "9. Assist customer to get supporting documents",
+     "notes": [
+      "Assist to get supporting documents"
+     ],
+     "l3": "1.1.7.4",
+     "raci": {
+      "R": [
+       "CSS"
+      ],
+      "A": [
+       "CSS"
+      ],
+      "C": [],
+      "I": [
+       "Customer"
+      ]
+     }
+    },
+    {
+     "id": "step-5",
+     "n": 5,
+     "type": "step",
+     "lane": "Consignee (Dest. Customer)",
+     "col": 1,
+     "row": 0,
+     "text": "8. Submit related supporting documents & email communication",
+     "notes": [
+      "Provide Supporting docs & email in English Language",
+      "Summarize losses & costing of incident (with invoices)"
+     ],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Customer"
+      ],
+      "A": [
+       "Customer"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-6",
+     "n": 6,
+     "type": "step",
+     "lane": "Insurance Agent (Insurer + Adjustor)",
+     "col": 1,
+     "row": 0,
+     "text": "10. Adjustor to investigate the case",
+     "notes": [],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Insurance agent"
+      ],
+      "A": [
+       "Insurance agent"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-7",
+     "n": 7,
+     "type": "step",
+     "lane": "Consignee (Dest. Customer)",
+     "col": 2,
+     "row": 0,
+     "text": "11. Proceed unloading & summarize the amount of loss & expenses for investigate",
+     "notes": [],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Customer"
+      ],
+      "A": [
+       "Customer"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-8",
+     "n": 8,
+     "type": "step",
+     "lane": "Insurance Agent (Insurer + Adjustor)",
+     "col": 2,
+     "row": 0,
+     "text": "12. Adjustor to compile all details & issue Survey Report for Insurer to review",
+     "notes": [
+      "Adjustor will investigate further then issue a Survey Report to Insurer"
+     ],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Insurance agent"
+      ],
+      "A": [
+       "Insurance agent"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-9",
+     "n": 9,
+     "type": "decision",
+     "lane": "Insurance Agent (Insurer + Adjustor)",
+     "col": 3,
+     "row": 0,
+     "text": "Claim Valid?",
+     "notes": [],
+     "l3": ""
+    },
+    {
+     "id": "step-10",
+     "n": 10,
+     "type": "step",
+     "lane": "Consignee (Dest. Customer)",
+     "col": 4,
+     "row": 0,
+     "text": "14. Confirm acceptance for Claim Settlement",
+     "notes": [],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Customer"
+      ],
+      "A": [
+       "Customer"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-11",
+     "n": 11,
+     "type": "step",
+     "lane": "Insurance Agent (Insurer + Adjustor)",
+     "col": 4,
+     "row": 0,
+     "text": "13. Insurer to propose Claim Settlement for acceptance & process payment",
+     "notes": [
+      "Insurer will propose Claim Settlement (if applicable) for requestor’s acceptance"
+     ],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Insurance agent"
+      ],
+      "A": [
+       "Insurance agent"
+      ],
+      "C": [],
+      "I": []
+     }
+    },
+    {
+     "id": "step-12",
+     "n": 12,
+     "type": "step",
+     "lane": "Insurance Agent (Insurer + Adjustor)",
+     "col": 4,
+     "row": 1,
+     "text": "Claim will be reject",
+     "notes": [],
+     "l3": "",
+     "raci": {
+      "R": [
+       "Insurance agent"
+      ],
+      "A": [
+       "Insurance agent"
+      ],
+      "C": [],
+      "I": []
+     }
+    }
+   ],
+   "edges": [
+    {
+     "from": "step-1",
+     "to": "step-4"
+    },
+    {
+     "from": "step-1",
+     "to": "step-2"
+    },
+    {
+     "from": "step-2",
+     "to": "step-5"
+    },
+    {
+     "from": "step-2",
+     "to": "step-3"
+    },
+    {
+     "from": "step-3",
+     "to": "step-6"
+    },
+    {
+     "from": "step-5",
+     "to": "step-6"
+    },
+    {
+     "from": "step-5",
+     "to": "step-7",
+     "label": "SURVEY DONE"
+    },
+    {
+     "from": "step-7",
+     "to": "step-8"
+    },
+    {
+     "from": "step-8",
+     "to": "step-9"
+    },
+    {
+     "from": "step-9",
+     "to": "step-11",
+     "label": "YES"
+    },
+    {
+     "from": "step-11",
+     "to": "step-10"
+    },
+    {
+     "from": "step-9",
+     "to": "step-12",
+     "label": "NO",
+     "route": "down-then-across"
+    }
+   ]
+  }
+ ]
+}
