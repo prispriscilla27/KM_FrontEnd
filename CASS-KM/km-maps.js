@@ -298,7 +298,11 @@
       '.kmm *{box-sizing:border-box}',
       '.kmm-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 6px}',
       '.kmm-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 0 auto;flex:none}',
-      '.kmm-slot{flex:none;display:none}@media (min-width:900px){.kmm-slot{display:block;min-width:84px}}',
+      '.kmm-expand{display:inline-flex;align-items:center;gap:6px}.kmm-expand svg{flex:none}',
+      '.kmm-fill{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}.kmm-fill .kmm-status{flex:none;margin:6px 0}',
+      '.kmm-fill .kmm-body{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr)}.kmm-fill .kmm-scroll{overflow-y:auto}',
+      '.kmm-fill .kmm-head{position:sticky;top:0;z-index:4;background:var(--surface,#fff)}.kmm-fill .kmm-lanes{overflow:hidden}.kmm-lanein{position:absolute;left:0;right:0;top:0}.kmm-fill .kmm-lanehd{z-index:5;background:var(--surface-2,#e8f0fb)}',
+      '.kmm-fill .kmm-ov{flex:none}.kmm-fill .kmm-key{flex:none;font-size:11px;margin-top:6px;max-height:64px;overflow:auto}.kmm-fill .kmm-list{flex:1 1 auto;min-height:0;overflow-y:auto;align-content:start;grid-auto-rows:max-content}',
       '.kmm-btn{border:1px solid var(--line,#d9e3f1);background:var(--surface,#fff);color:var(--ink,#0f2342);border-radius:9px;padding:6px 12px;font:600 12.5px/1.2 inherit;cursor:pointer}',
       '.kmm-btn:hover{border-color:var(--brand,#1a5dc8);color:var(--brand,#1a5dc8)}.kmm-btn[aria-pressed="true"]{background:var(--brand,#1a5dc8);border-color:var(--brand,#1a5dc8);color:var(--on-brand,#fff)}',
       '.kmm-sw{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:12.5px;cursor:pointer}',
@@ -382,7 +386,7 @@
   }
 
   /* ======================= geometry ======================= */
-  var W = 136, GAP = 22, GAP0 = 22, LANE_PAD = 12, ROW_GAP = 10, HEAD_BAND = 28, HEAD_PHASE = 20, DIVW = 120, MIN_LANE = 64, FOCUS_MIN_ZOOM = 0.8;
+  var W = 136, GAP = 22, GAP0 = 22, LANE_PAD = 12, ROW_GAP = 10, HEAD_BAND = 28, HEAD_PHASE = 20, DIVW = 120, MIN_LANE = 64, FOCUS_MIN_ZOOM = 0.8, FIT_READ_ZOOM = 11 / 12;
 
   function pt(x, y) { return { x: x, y: y }; }
   function box(x, y, w, h) { return { x: x, y: y, w: w, h: h, l: x, r: x + w, t: y, b: y + h, cx: x + w / 2, cy: y + h / 2 }; }
@@ -467,6 +471,7 @@
   /* KMMaps.render(container, map, options) draws one map and returns a controller.
      options: data (default window.KM), focusL2 (outline this service and fade the rest), selected (step id), raci (default true),
      only (the L2 codes to show; "outside" is Outside CO; empty = whole journey), onOnly(list), chips (false hides the View row and the status line), focusL2 (the service page the map was opened from: its chip is tagged "This page"),
+     onExpand(ctl, button) (shows the Expand button), fill (the map fills its container, for the expanded view; scrolls inside), barHost (an element the View chips and tools are drawn into instead of above the map),
      mode ("auto" | "lanes" | "list"; auto = list under 700px), onSelect(stepId, step), onRaci(bool), terms (glossary terms), abbreviations. */
   function render(container, map, options) {
     var o = options || {}, dd = data(o.data), ctl = { map: map }, listeners = [], buildListeners = [];
@@ -521,18 +526,21 @@
       return 'Whole journey · ' + steps.length + (steps.length === 1 ? ' step' : ' steps');
     }
 
+    var EXPAND_BTN = '<button type="button" class="kmm-btn kmm-expand" data-a="expand" aria-label="Expand the process map to full window"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M9.5 2H14v4.5M6.5 14H2V9.5M14 2L9.2 6.8M2 14l4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Expand</span></button>';
+    function q1(sel) { return (o.barHost && o.barHost.querySelector(sel)) || (ctl.root && ctl.root.querySelector(sel)) || null; }
     var built = false;
     function build() {
       offB(); container.innerHTML = ''; hideTip();
       curMode = mode = modeNow();
-      var root = el('div', 'kmm' + (raciOn ? '' : ' kmm-noraci')); root.setAttribute('data-map', map.id || ''); root.setAttribute('data-mode', mode);
+      var root = el('div', 'kmm' + (o.fill ? ' kmm-fill' : '') + (raciOn ? '' : ' kmm-noraci')); root.setAttribute('data-map', map.id || ''); root.setAttribute('data-mode', mode);
       container.appendChild(root); ctl.root = root;
       var showView = o.chips !== false, bar = el('div', 'kmm-bar'), status = null;
       if (showView && chipList.length > 1) bar.appendChild(viewRow());
       var tools = el('div', 'kmm-tools'); tools.setAttribute('role', 'toolbar'); tools.setAttribute('aria-label', 'Map tools');
       if (mode === 'lanes') tools.innerHTML = '<button type="button" class="kmm-btn" data-a="left" aria-label="Scroll the map left">◀</button><button type="button" class="kmm-btn" data-a="right" aria-label="Scroll the map right">▶</button><button type="button" class="kmm-btn" data-a="fit">Fit to screen</button><button type="button" class="kmm-btn" data-a="read">Actual size</button>';
-      tools.innerHTML += '<label class="kmm-sw"><input type="checkbox" data-a="raci" ' + (raciOn ? 'checked' : '') + '> RACI on boxes</label><span class="kmm-slot" data-slot="expand" aria-hidden="true"></span>';
-      bar.appendChild(tools); root.appendChild(bar);
+      tools.innerHTML += '<label class="kmm-sw"><input type="checkbox" data-a="raci" ' + (raciOn ? 'checked' : '') + '> RACI on boxes</label>' + (o.onExpand && !o.fill ? EXPAND_BTN : '');
+      bar.appendChild(tools);
+      if (o.barHost) { o.barHost.innerHTML = ''; o.barHost.appendChild(bar); } else root.appendChild(bar);
       if (showView) {
         /* the line that says what is shown; after a change it is filled a moment after it is drawn, so screen readers announce it */
         status = el('p', 'kmm-status'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); root.appendChild(status); ctl.status = status;
@@ -541,16 +549,24 @@
       }
       if (mode === 'list') buildList(root); else buildLanes(root);
       var key = el('div', 'kmm-key'); root.appendChild(key); ctl.key = key; buildKey();
-      on(root, 'click', function (e) {
-        var g = e.target.closest('.kmm-gl'); if (g && root.contains(g)) { showTip(g, root); } else if (!e.target.closest('.kmm-tip')) hideTip();
-        var b = e.target.closest('[data-a]'); if (!b || !root.contains(b)) return;
+      function act(b) {
         var a = b.getAttribute('data-a');
         if (a === 'left') { if (ctl.nudge) ctl.nudge(-1); } else if (a === 'right') { if (ctl.nudge) ctl.nudge(1); } else if (a === 'fit') ctl.fit(); else if (a === 'read') ctl.readSteps();
         else if (a === 'only') ctl.toggleOnly(b.getAttribute('data-k'), true);
         else if (a === 'onlyall') { if (ctl.setOnly([], { refocus: 'all' }) && o.focusL2 && ctl.focusView) ctl.focusView(o.focusL2); }
         else if (a === 'hp') ctl.jumpTo(b.getAttribute('data-hid'));
+        else if (a === 'expand') { if (o.onExpand) o.onExpand(ctl, b); }
+      }
+      on(root, 'click', function (e) {
+        var g = e.target.closest('.kmm-gl'); if (g && root.contains(g)) { showTip(g, root); } else if (!e.target.closest('.kmm-tip')) hideTip();
+        var b = e.target.closest('[data-a]'); if (!b || !root.contains(b)) return;
+        act(b);
       });
       on(root, 'change', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-a') === 'raci') ctl.setRaci(e.target.checked); });
+      if (o.barHost) {   /* the View chips and tools live outside the map's own box: listen there too */
+        onB(o.barHost, 'click', function (e) { var b = e.target.closest('[data-a]'); if (b && o.barHost.contains(b)) act(b); });
+        onB(o.barHost, 'change', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-a') === 'raci') ctl.setRaci(e.target.checked); });
+      }
       on(root, 'keydown', function (e) { if (e.key === 'Escape') hideTip(); });
     }
     function buildKey() {
@@ -781,7 +797,10 @@
         ctl.layout = geo; applyZoom(zoom, true);
       }
 
+      var lin = null, fitted = false;
+      function syncLanes() { if (lin) lin.style.transform = 'translateY(' + (-scroller.scrollTop) + 'px)'; }
       function applyZoom(z, keep) {
+        fitted = false;
         var cw = scroller.clientWidth || 600; zoom = Math.max(0.05, Math.min(1, z));
         canvas.style.transform = 'scale(' + zoom + ')';
         zoomWrap.style.width = geo.width * zoom + 'px'; zoomWrap.style.height = geo.height * zoom + 'px'; inner.style.width = geo.width * zoom + 'px';
@@ -797,9 +816,12 @@
         (geo.phases || []).forEach(function (p) { var b = el('div', 'kmm-phase', '<span class="kmm-bl">' + esc(p.name) + '</span>'); b.style.left = p.x0 * zoom + 'px'; b.style.width = (p.x1 - p.x0) * zoom + 'px'; b.style.top = HEAD_BAND + 'px'; head.appendChild(b); });
         (geo.dividers || []).forEach(function (d) { var b = el('div', 'kmm-divl', esc(d.text)); b.setAttribute('data-divider', ''); b.style.left = (d.x - d.w / 2) * zoom + 'px'; b.style.width = d.w * zoom + 'px'; head.appendChild(b); });
         /* lane labels, pinned on the left */
-        labels.innerHTML = ''; labels.style.height = headH + geo.height * zoom + 'px';
-        var hd = el('div', 'kmm-lanehd', 'Lane'); hd.style.height = headH + 'px'; labels.appendChild(hd);
-        geo.lanes.forEach(function (lg, i) { var l = el('div', 'kmm-lane', esc(lg.name)); l.style.top = headH + lg.top * zoom + 'px'; l.style.height = lg.h * zoom + 'px'; l.style.fontSize = Math.max(8, Math.min(12, lg.h * zoom / 2.2)) + 'px'; l.title = lg.name; if (!i) l.style.borderTop = '0'; labels.appendChild(l); });
+        labels.innerHTML = ''; lin = null;
+        var laneHost = labels;
+        if (o.fill) { lin = el('div', 'kmm-lanein'); lin.style.height = headH + geo.height * zoom + 'px'; labels.appendChild(lin); laneHost = lin; } else labels.style.height = headH + geo.height * zoom + 'px';
+        var hd = el('div', 'kmm-lanehd', 'Lane'); hd.style.height = headH + 'px'; if (!o.fill) labels.appendChild(hd);
+        geo.lanes.forEach(function (lg, i) { var l = el('div', 'kmm-lane', esc(lg.name)); l.style.top = headH + lg.top * zoom + 'px'; l.style.height = lg.h * zoom + 'px'; l.style.fontSize = Math.max(8, Math.min(12, lg.h * zoom / 2.2)) + 'px'; l.title = lg.name; if (!i) l.style.borderTop = '0'; laneHost.appendChild(l); });
+        if (o.fill) { labels.appendChild(hd); syncLanes(); }
         zoomWrap.style.marginTop = '0';
         buildOverview(); updateFrame();
       }
@@ -817,13 +839,27 @@
       function centerOn(id, smooth) {
         var b = geo.byId[id]; if (!b) return;
         var x = b.cx * zoom - scroller.clientWidth / 2; scroller.scrollTo({ left: Math.max(0, x), behavior: smooth ? 'smooth' : 'auto' });
+        if (o.fill) scroller.scrollTop = Math.max(0, headH + b.cy * zoom - scroller.clientHeight / 2);
       }
       function ensureVisible(id) {
         var b = geo.byId[id]; if (!b) return; var l = b.l * zoom, r = b.r * zoom, sl = scroller.scrollLeft, vw = scroller.clientWidth;
         if (l < sl + 12) scroller.scrollLeft = Math.max(0, l - 24); else if (r > sl + vw - 12) scroller.scrollLeft = r - vw + 24;
+        if (o.fill) { var cy = headH + b.cy * zoom, st = scroller.scrollTop, vh = scroller.clientHeight; if (cy - 50 < st + headH || cy + 50 > st + vh) scroller.scrollTop = Math.max(0, cy - vh / 2); }
       }
       ctl.nudge = nudge;
-      ctl.fit = function () { var cw = scroller.clientWidth || 600; applyZoom(Math.min(1, cw / geo.width)); scroller.scrollLeft = 0; };
+      ctl.fit = function () { var cw = scroller.clientWidth || 600; applyZoom(Math.min(1, cw / geo.width)); fitted = true; scroller.scrollLeft = 0; scroller.scrollTop = 0; };
+      /* the expanded view opens on "Fit to screen" when the text would stay readable (11px or more), else at "Actual size" on the selected or first highlighted step */
+      ctl.openView = function () {
+        var z = Math.min(1, (scroller.clientWidth || 600) / geo.width);
+        if (z >= FIT_READ_ZOOM) { ctl.fit(); return 'fit'; }
+        var id = selected && geo.byId[selected] ? selected : null;
+        if (!id && focus) { var f = vsteps.filter(function (s) { return l2Of(s.l3) === focus; })[0]; if (f) id = f.id; }
+        applyZoom(1); scroller.scrollLeft = 0; scroller.scrollTop = 0;
+        if (id) { var b = geo.byId[id]; scroller.scrollLeft = Math.max(0, b.l * zoom - 24); scroller.scrollTop = Math.max(0, headH + b.cy * zoom - scroller.clientHeight / 2); }
+        return 'actual';
+      };
+      /* the room around the map changed (the step drawer opened or closed): keep "Fit to screen" fitting */
+      ctl.resized = function () { if (fitted) { applyZoom(Math.min(1, (scroller.clientWidth || 600) / geo.width)); fitted = true; } else updateFrame(); };
       ctl.readSteps = function () { var keep = selected && geo.byId[selected] ? selected : null; applyZoom(1); if (keep) centerOn(keep); else scroller.scrollLeft = 0; };
       /* focusView(l2): open on one service. If its steps fit the window at 80% or more, show them all together (at 100% when they fit that way);
          otherwise show it at full size from its first step. Returns true when all of the service's steps are in view. */
@@ -861,8 +897,9 @@
       onB(scroller, 'pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.kmm-hp')) return; down = { x: e.clientX, sl: scroller.scrollLeft, moved: false }; scroller._moved = false; });
       onB(window, 'pointermove', function (e) { if (!down) return; var dx = e.clientX - down.x; if (!down.moved && Math.abs(dx) > 5) { down.moved = true; scroller.classList.add('drag'); } if (down.moved) { scroller.scrollLeft = down.sl - dx; scroller._moved = true; } });
       onB(window, 'pointerup', function () { if (down) { scroller.classList.remove('drag'); var m = down.moved; down = null; if (m) setTimeout(function () { scroller._moved = false; }, 0); } });
+      onB(scroller, 'scroll', syncLanes, { passive: true });
       onB(ov, 'click', function (e) { var r = ov.getBoundingClientRect(), f = (e.clientX - r.left) / r.width; scroller.scrollTo({ left: Math.max(0, toFiltered(f * (geo.full.width || 1)) * zoom - scroller.clientWidth / 2), behavior: 'smooth' }); });
-      ctl.setRaci = function (v) { raciOn = !!v; var cb = root.querySelector('[data-a=raci]'); if (cb) cb.checked = raciOn; layout(); if (o.onRaci) o.onRaci(raciOn); };
+      ctl.setRaci = function (v) { raciOn = !!v; var cb = q1('[data-a=raci]'); if (cb) cb.checked = raciOn; layout(); if (o.onRaci) o.onRaci(raciOn); };
       layout();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (ctl.root && ctl.root.isConnected && ctl.root === root) layout(); });
     }
@@ -901,9 +938,10 @@
         if (!opt.silent && o.onSelect) o.onSelect(id, s);
       };
       ctl.fit = ctl.readSteps = ctl.scrollToStart = ctl.centerOn = function () {};
+      ctl.openView = function () { return ''; }; ctl.resized = function () {};
       ctl.focusView = function () { return false; };
       ctl.relayout = function () {}; ctl.zoom = function () { return 1; }; ctl.layout = null;
-      ctl.setRaci = function (v) { raciOn = !!v; root.classList.toggle('kmm-noraci', !raciOn); var cb = root.querySelector('[data-a=raci]'); if (cb) cb.checked = raciOn; if (o.onRaci) o.onRaci(raciOn); };
+      ctl.setRaci = function (v) { raciOn = !!v; root.classList.toggle('kmm-noraci', !raciOn); var cb = q1('[data-a=raci]'); if (cb) cb.checked = raciOn; if (o.onRaci) o.onRaci(raciOn); };
     }
 
     /* ---------- "Show only": choose parts of the journey ---------- */
@@ -913,7 +951,7 @@
       only = n; zoom = 1; var keep = selected;
       build();
       if (keep) { var s = stepOf(keep); if (s && isVisible(s)) ctl.select(keep, { silent: true, zoomIn: false, scroll: false }); }
-      if (opt.refocus && ctl.root) { var q = opt.refocus === 'all' ? '[data-a=onlyall]' : '[data-a=only][data-k="' + opt.refocus + '"]'; var b = ctl.root.querySelector(q); if (b) b.focus({ preventScroll: true }); }
+      if (opt.refocus && ctl.root) { var q = opt.refocus === 'all' ? '[data-a=onlyall]' : '[data-a=only][data-k="' + opt.refocus + '"]'; var b = q1(q); if (b) b.focus({ preventScroll: true }); }
       if (!opt.silent && o.onOnly) o.onOnly(only.slice());
       return true;
     };
@@ -938,7 +976,7 @@
     Object.defineProperty(ctl, 'raciOn', { get: function () { return raciOn; } });
     var rz = null;
     on(window, 'resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (!ctl.root || !ctl.root.isConnected) return; if (modeNow() !== curMode) { var keep = selected; build(); if (keep) ctl.select(keep, { silent: true }); } }, 150); });
-    ctl.destroy = function () { listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); }); listeners = []; offB(); hideTip(); if (container) container.innerHTML = ''; ctl.root = null; };
+    ctl.destroy = function () { listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); }); listeners = []; offB(); hideTip(); if (o.barHost) o.barHost.innerHTML = ''; if (container) container.innerHTML = ''; ctl.root = null; };
     if (selected) { var s0 = stepOf(selected); if (s0 && isVisible(s0)) ctl.select(selected, { silent: true, zoomIn: false, scroll: false }); }
     return ctl;
   }

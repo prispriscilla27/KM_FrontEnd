@@ -56,7 +56,7 @@ run(async browser => {
   ok(one.lbl === 'View' && one.grp === 'View' && one.role === 'status' && one.live === 'polite', 'the row is labelled “View”; the status line is role=status, aria-live=polite');
   ok(eq(one.here, ['1.1.3:This page']), 'only the 1.1.3 chip carries the “This page” tag (text, not just colour)');
   ok(eq(one.btns, ['kmm-chip kmm-chip-all']), 'no button on the map is labelled “Whole journey” except the chip');
-  ok(eq(one.tools, ['◀', '▶', 'Fit to screen', 'Actual size']) && /RACI on boxes/.test(await txt('.kmm-sw')) && await p.locator('.kmm-slot[data-slot=expand]').count() === 1, 'tools: scroll arrows, “Fit to screen”, “Actual size”, the RACI switch, and a free slot at the far right for “Expand”');
+  ok(eq(one.tools, ['◀', '▶', 'Fit to screen', 'Actual size', 'Expand']) && /RACI on boxes/.test(await txt('.kmm-sw')) && await p.locator('.kmm-tools > .kmm-expand:last-child').count() === 1 && await p.locator('.kmm-expand').getAttribute('aria-label') === 'Expand the process map to full window' && await p.locator('.kmm-expand svg').count() === 1, 'tools: scroll arrows, “Fit to screen”, “Actual size”, the RACI switch, and the “Expand” button (with an icon) at the far right');
   ok(one.sameRow.vLeft < one.sameRow.tLeft, 'the View chips are on the left and the tools on the right');
   ok(await txt('.kmm-status') === 'Whole journey · steps 2–5 belong to 1.1.3 Capture & Monitor Orders (this page) and are highlighted', 'status line on a linked page: “Whole journey · steps 2–5 belong to 1.1.3 Capture & Monitor Orders (this page) and are highlighted”');
   const order = await p.evaluate(() => { const q = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top : -1 }; return ['#mapPick', '.maphead h4', '.maphead .meta', '.kmm-bar', '.kmm-status', '.kmm-body', '.kmm-key', '.stp'].map(q) });
@@ -70,6 +70,80 @@ run(async browser => {
   await p.goto('about:blank'); await p.goto(BASE + 'index.html#l2-1.1.4'); await sleep(700);
   await p.focus('#mapPick'); await p.selectOption('#mapPick', 'co-o2d-pipeline'); await sleep(500);
   ok(/Pipeline Flow/.test(await txt('#mapTitle')) && await p.evaluate(() => document.activeElement.id) === 'mapPick' && await p.locator('.kmm-view').count() === 1 && await p.locator('.kmm-status').count() === 1, 'the dropdown switches maps, keeps keyboard focus, and the page still has one View row and one status line');
+
+  console.log('2c. Expanded view');
+  await go('index.html#l2-1.1.3');
+  await p.evaluate(() => { window.__r = 0; const o = KMMaps.render; KMMaps.render = function () { window.__r++; return o.apply(this, arguments) }; window.scrollTo(0, 120) }); await sleep(200);
+  const y0 = await p.evaluate(() => scrollY);
+  await p.click('#mapHost [data-a=expand]'); await sleep(700);
+  const xo = await p.evaluate(() => { const x = document.getElementById('xv'), r = x.getBoundingClientRect(), cs = getComputedStyle(x), h = document.getElementById(x.getAttribute('aria-labelledby')), hd = document.querySelector('header,.hdr,#hdr,.top'); const at = document.elementFromPoint(4, 4);
+    return { n: document.querySelectorAll('#xv').length, role: x.getAttribute('role'), modal: x.getAttribute('aria-modal'), pos: cs.position, rect: [r.left, r.top, r.width, r.height], win: [innerWidth, innerHeight], title: h && h.textContent, tip: h && h.title, mapTitle: document.getElementById('mapTitle').textContent, inside: x.contains(document.activeElement), top: x.contains(at), lock: document.documentElement.style.overflow, fs: document.fullscreenElement, hash: location.hash, view: document.querySelectorAll('#xv .kmm-view').length, status: document.querySelectorAll('#xv .kmm-status').length,
+      tools: [...document.querySelectorAll('#xv .kmm-tools .kmm-btn')].map(b => b.textContent.trim()), raci: !!document.querySelector('#xv .kmm-sw input'), nt: (() => { const a = document.getElementById('xvNew'); return a && { t: a.target, rel: a.rel, tag: a.tagName, href: a.getAttribute('href') } })(), close: (document.getElementById('xvClose') || {}).getAttribute && document.getElementById('xvClose').getAttribute('aria-label'), xbtn: document.querySelectorAll('#xv .kmm-expand').length, rn: window.__r } });
+  ok(xo.n === 1 && xo.role === 'dialog' && xo.modal === 'true' && xo.pos === 'fixed' && eq(xo.rect, [0, 0, xo.win[0], xo.win[1]]) && xo.top, 'Expand opens a role=dialog, aria-modal overlay that covers the whole window (fixed, inset 0, on top)');
+  ok(xo.title === xo.mapTitle && xo.tip === xo.mapTitle && xo.fs === null, 'it is labelled by the map title (full title as the tooltip) and does not use the browser Fullscreen API');
+  ok(xo.inside && xo.lock === 'hidden', 'focus moved into it and the page behind cannot scroll');
+  ok(xo.view === 1 && xo.status === 1 && eq(xo.tools, ['◀', '▶', 'Fit to screen', 'Actual size']) && xo.raci && xo.xbtn === 0, 'the top bar has the same View chips, status line and tools (scroll, Fit to screen, Actual size, RACI on boxes), and no second Expand button');
+  ok(xo.nt && xo.nt.tag === 'A' && xo.nt.t === '_blank' && /noopener/.test(xo.nt.rel) && /map-co-o2d-packed-cip-cif-cfr\/expanded$/.test(xo.nt.href) && xo.close === 'Close the expanded map' && /\/expanded$/.test(xo.hash), '“Open in new tab” is a plain link (target=_blank, rel=noopener) to the same page and map with /expanded; Close has its label; the address ends in /expanded');
+  ok(xo.rn === 1, 'the map is drawn once for the overlay');
+  await p.evaluate(() => { document.querySelector('#xv .kmm-scroll').scrollLeft = 300 }); await sleep(200);
+  ok(await p.evaluate(() => window.__r) === 1, '… and scrolling it does not redraw it');
+  let escaped = false; for (let i = 0; i < 45; i++) { await p.keyboard.press(i % 3 ? 'Tab' : 'Shift+Tab'); if (!await p.evaluate(() => document.getElementById('xv').contains(document.activeElement))) { escaped = true; break } }
+  ok(!escaped, 'Tab and Shift+Tab keep focus inside the overlay');
+  await p.keyboard.press('Escape'); await sleep(300);
+  const xc = await p.evaluate(() => ({ gone: !document.getElementById('xv'), focus: document.activeElement && document.activeElement.getAttribute('data-a'), inMap: !!document.activeElement.closest('#mapHost'), y: scrollY, lock: document.documentElement.style.overflow, hash: location.hash }));
+  ok(xc.gone && xc.focus === 'expand' && xc.inMap, 'Esc closes it and focus is back on the Expand button');
+  ok(Math.abs(xc.y - y0) < 2 && xc.lock !== 'hidden' && !/expanded/.test(xc.hash), 'the page is back where it was (scroll ' + xc.y + ' = ' + y0 + '), scrolling works again, and /expanded is gone from the link');
+  /* things chosen in the expanded view come back to the page, and go back in the next time */
+  await p.click('#mapHost [data-a=expand]'); await sleep(600);
+  await p.click('#xv .kmm-chip[data-k="1.1.3"]'); await sleep(400);
+  ok(await txt('#xv .kmm-status') === 'Showing steps 2–5 of 24' && /only-1\.1\.3\/expanded$/.test(await p.evaluate(() => location.hash)), 'a View selection made in the expanded view updates the status line and the link (…/only-1.1.3/expanded)');
+  await p.click('#xv .kmm-sw input'); await sleep(200);
+  await p.click('#xv .kmm-step[data-mstep=step-3]'); await sleep(400);
+  await p.click('#xvClose'); await sleep(300);
+  const back = await p.evaluate(() => ({ gone: !document.getElementById('xv'), pressed: [...document.querySelectorAll('#mapHost .kmm-chip[aria-pressed=true]')].map(c => c.dataset.k || 'all'), drawn: [...document.querySelectorAll('#mapHost .kmm-step')].map(e => +e.querySelector('.kmm-n').textContent), noraci: document.querySelector('#mapHost .kmm').classList.contains('kmm-noraci'), box: document.querySelector('#mapHost .kmm-sw input').checked, sel: (document.querySelector('#mapHost .kmm-step.sel') || {}).dataset && document.querySelector('#mapHost .kmm-step.sel').dataset.mstep, panel: (document.querySelector('#stepPanel .stp h4') || {}).textContent, status: document.querySelector('#mapHost .kmm-status').textContent, hash: location.hash, focus: document.activeElement.getAttribute('data-a') }));
+  ok(back.gone && eq(back.pressed, ['1.1.3']) && eq(back.drawn, [2, 3, 4, 5]) && back.status === 'Showing steps 2–5 of 24' && /only-1\.1\.3$/.test(back.hash), 'after closing, the page’s own map shows the same View selection (1.1.3 only), status line and link');
+  ok(back.noraci && !back.box, 'RACI off in the expanded view stays off on the page');
+  ok(back.sel === 'step-3' && back.panel === 'CSS create manual Sales Order' && back.focus === 'expand', 'the step clicked in the expanded view is selected on the page, shown in the page’s step panel; focus is on Expand');
+  await p.click('#mapHost [data-a=expand]'); await sleep(600);
+  const again = await p.evaluate(() => ({ pressed: [...document.querySelectorAll('#xv .kmm-chip[aria-pressed=true]')].map(c => c.dataset.k), sel: (document.querySelector('#xv .kmm-step.sel') || {}).dataset && document.querySelector('#xv .kmm-step.sel').dataset.mstep, noraci: document.querySelector('#xv .kmm').classList.contains('kmm-noraci'), side: !document.getElementById('xvSide').hidden }));
+  ok(eq(again.pressed, ['1.1.3']) && again.sel === 'step-3' && again.noraci && !again.side, 'opening again starts with the same View selection, selected step and RACI setting (the step drawer waits for a click)');
+  await p.keyboard.press('Escape'); await sleep(200);
+  /* what the expanded view opens at */
+  await go('index.html#l2-1.1.4');
+  await p.click('#mapHost [data-a=expand]'); await sleep(600);
+  const zo = await p.evaluate(() => { const c = document.querySelector('#xv .kmm-canvas'), sc = document.querySelector('#xv .kmm-scroll'), inner = document.querySelector('#xv .kmm-inner'), z = +/scale\(([\d.]+)\)/.exec(c.style.transform)[1]; return { z, geoW: inner.getBoundingClientRect().width / z, cw: sc.clientWidth, sel: !!document.querySelector('#xv .kmm-step.sel') } });
+  ok(Math.min(1, zo.cw / zo.geoW) < 11 / 12 && zo.z === 1, '24 steps would be too small to read when fitted, so it opens at Actual size (100%)');
+  await p.click('#xv [data-a=fit]'); await sleep(200); ok(await p.evaluate(() => +/scale\(([\d.]+)\)/.exec(document.querySelector('#xv .kmm-canvas').style.transform)[1]) < 0.5, '“Fit to screen” in the expanded view fits the whole map');
+  await p.keyboard.press('Escape'); await sleep(200);
+  await go('index.html#l2-1.1.4/map-co-o2d-pipeline'); await p.click('#mapHost [data-a=expand]'); await sleep(600);
+  const zp = await p.evaluate(() => { const c = document.querySelector('#xv .kmm-canvas'), sc = document.querySelector('#xv .kmm-scroll'), inner = document.querySelector('#xv .kmm-inner'), z = +/scale\(([\d.]+)\)/.exec(c.style.transform)[1], g = inner.getBoundingClientRect().width / z; return { z, f: Math.min(1, sc.clientWidth / g) } });
+  ok(zp.f >= 11 / 12 ? Math.abs(zp.z - zp.f) < 0.01 : zp.z === 1, 'the 9-step Pipeline map opens ' + (zp.f >= 11 / 12 ? 'fitted (' + Math.round(zp.z * 100) + '%, text stays 11px or more)' : 'at Actual size because fitting would shrink the text below 11px'));
+  await p.keyboard.press('Escape'); await sleep(200);
+  /* the step panel: a drawer at 1100px and wider, a bottom sheet below */
+  await go('index.html#l2-1.1.3/map-' + PACKED); await p.click('#mapHost [data-a=expand]'); await sleep(600);
+  ok(await p.evaluate(() => document.getElementById('xvSide').hidden), 'the step panel is closed until a step is clicked');
+  await p.click('#xv .kmm-step[data-mstep=step-3]'); await sleep(400);
+  const dr = await p.evaluate(() => { const r = document.getElementById('xvSide').getBoundingClientRect(); return { hidden: document.getElementById('xvSide').hidden, l: r.left, rt: r.right, t: r.top, b: r.bottom, w: r.width, iw: innerWidth, ih: innerHeight, h4: (document.querySelector('#xvStep .stp h4') || {}).textContent, same: document.querySelector('#xvStep .stp').innerHTML === document.querySelector('#stepPanel .stp').innerHTML, x: !!document.getElementById('xvSideX') } });
+  ok(!dr.hidden && Math.abs(dr.w - 360) < 2 && Math.abs(dr.rt - dr.iw) < 1 && dr.t < 120 && Math.abs(dr.b - dr.ih) < 1 && dr.x, 'at 1440px, clicking step 3 opens a right-hand drawer about 360px wide, with its own close button');
+  ok(dr.h4 === 'CSS create manual Sales Order' && dr.same, 'it shows exactly what the normal step panel shows');
+  await p.click('#xvSideX'); await sleep(200); ok(await p.evaluate(() => document.getElementById('xvSide').hidden), 'the drawer’s own close button closes it (the overlay stays open)');
+  await p.setViewportSize({ width: 800, height: 800 }); await sleep(400);
+  await p.click('#xv .kmm-step[data-mstep=step-3]'); await sleep(400);
+  const sh = await p.evaluate(() => { const r = document.getElementById('xvSide').getBoundingClientRect(); return { l: r.left, w: r.width, b: r.bottom, h: r.height, iw: innerWidth, ih: innerHeight, hidden: document.getElementById('xvSide').hidden } });
+  ok(!sh.hidden && Math.abs(sh.w - sh.iw) < 1 && Math.abs(sh.b - sh.ih) < 1 && sh.h <= sh.ih / 2 + 1, 'at 800px it is a bottom sheet across the width, at most half the height (' + Math.round(sh.h) + ' of ' + sh.ih + 'px)');
+  await p.setViewportSize({ width: 1440, height: 900 }); await p.keyboard.press('Escape'); await sleep(200);
+  /* links */
+  await go('index.html#l2-1.1.3/map-' + PACKED + '/only-1.1.3/expanded');
+  const lk = await p.evaluate(() => ({ xv: document.querySelectorAll('#xv').length, open: document.getElementById('mapsBody') && !document.getElementById('mapsBody').hidden, pressed: [...document.querySelectorAll('#xv .kmm-chip[aria-pressed=true]')].map(c => c.dataset.k), status: document.querySelector('#xv .kmm-status').textContent, h1: document.querySelector('#main h2') && document.querySelector('#main h2').textContent }));
+  ok(lk.xv === 1 && lk.open && eq(lk.pressed, ['1.1.3']) && lk.status === 'Showing steps 2–5 of 24' && /1\.1\.3/.test(lk.h1), 'a link ending in /expanded opens the service page with the map section open and the expanded view showing (View selection kept)');
+  await p.click('#xvClose'); await sleep(300);
+  ok(!/expanded/.test(await p.evaluate(() => location.hash)) && /only-1\.1\.3$/.test(await p.evaluate(() => location.hash)) && await p.locator('#xv').count() === 0, 'closing removes /expanded from the link');
+  await go('index.html#map-' + PACKED + '/step-3/expanded');
+  ok(await p.locator('#xv').count() === 1 && await p.evaluate(() => !document.getElementById('xvSide').hidden) && /CSS create manual Sales Order/.test(await txt('#xvStep .stp h4')) && await p.locator('#xv .kmm-step.sel').getAttribute('data-mstep') === 'step-3', '#map-<id>/step-3/expanded opens expanded with step 3 selected and its drawer open');
+  await p.keyboard.press('Escape'); await sleep(200); ok(/^#map-co-o2d-packed-cip-cif-cfr\/step-3$/.test(await p.evaluate(() => location.hash)), '… and closing gives back #map-<id>/step-3');
+  await go('index.html#l2-1.1.3/map-' + PACKED + '/expanded');
+  await go('index.html#l2-1.1.3/map-' + PACKED + '/expanded'); ok(await p.locator('#xv').count() === 1 && await p.locator('#xvSide').isHidden(), 'a link without a step opens expanded with the drawer closed (a linked page does not auto-open it)');
+  await p.keyboard.press('Escape'); await sleep(200);
 
   console.log('3. Map header');
   await go('index.html#l2-1.1.4/map-' + BULK);
@@ -210,6 +284,14 @@ run(async browser => {
   await go('index.html#map-' + PACKED + '/step-8'); ok(await p.locator('.kmm-card.sel').getAttribute('data-mstep') === 'step-8' && /Booking Confirmation/.test(await txt('.stp h4')), 'deep links work on the phone too');
   await go('index.html#l2-1.1.5'); ok(/steps 22–24 belong to 1\.1\.5/.test(await txt('.kmm-status')) && await p.locator('.kmm-card.sel').getAttribute('data-mstep') === 'step-22', 'a linked service on the phone: the status line and the first step selected');
   ok(eq(await p.locator('.kmm-chip').evaluateAll(c => c.map(x => x.innerText.replace(/\s+/g, ' ').trim())), ['Whole journey', 'Outside CO', '1.1.3', '1.1.4', '1.1.5 This page']) && /Billing & Invoicing/.test(await p.locator('.kmm-chip[data-k="1.1.5"]').getAttribute('aria-label')) && /Billing/.test(await p.locator('.kmm-chip[data-k="1.1.5"]').getAttribute('title')), 'phone width: the chips show codes only (the name is in the tooltip and the spoken label); the “This page” tag stays');
+  await go('index.html#l2-1.1.3/map-' + PACKED); await p.click('#mapHost [data-a=expand]'); await sleep(600);
+  const ph = await p.evaluate(() => ({ cards: document.querySelectorAll('#xv .kmm-card').length, lanes: document.querySelectorAll('#xv .kmm-body').length, chips: [...document.querySelectorAll('#xv .kmm-chip')].map(c => c.innerText.replace(/\s+/g, ' ').trim()), r: (() => { const r = document.getElementById('xv').getBoundingClientRect(); return [r.width, r.height, innerWidth, innerHeight] })(), sw: document.documentElement.scrollWidth <= innerWidth + 1 }));
+  ok(ph.cards === 24 && ph.lanes === 0 && eq(ph.r, [ph.r[2], ph.r[3], ph.r[2], ph.r[3]]), 'at 390px the expanded view is full screen and shows the vertical step list (24 cards, no swimlane)');
+  ok(eq(ph.chips, ['Whole journey', 'Outside CO', '1.1.3 This page', '1.1.4', '1.1.5']) && ph.sw, 'with the same chips (codes only) and no sideways scrolling');
+  await p.click('#xv .kmm-card[data-mstep=step-3] .kmm-main'); await sleep(400);
+  const ps = await p.evaluate(() => { const r = document.getElementById('xvSide').getBoundingClientRect(); return { hidden: document.getElementById('xvSide').hidden, h: r.height, ih: innerHeight, b: r.bottom } });
+  ok(!ps.hidden && ps.h <= ps.ih / 2 + 1 && Math.abs(ps.b - ps.ih) < 1, 'tapping a card opens the bottom sheet (at most half the screen)');
+  await p.keyboard.press('Escape'); await sleep(200); ok(await p.locator('#xv').count() === 0 && await p.evaluate(() => document.activeElement.getAttribute('data-a')) === 'expand', 'Esc closes it on the phone too');
   await p.setViewportSize({ width: 1200, height: 800 }); await sleep(500); ok(await p.locator('.kmm[data-mode=lanes]').count() === 1 && await p.locator('.kmm-card').count() === 0, 'making the window wide again switches to the swimlane');
   await ctx.close();
 

@@ -176,6 +176,18 @@ h3.sec{margin:0 0 10px;font-size:15px}
 .mapsrc{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;padding:0 12px}.mapsrc summary{cursor:pointer;padding:9px 0;font-weight:650}.mapsrc p,.mapsrc ul{margin:0 0 10px;color:var(--muted)}.mapsrc ul{padding-left:20px}
 .mapstoggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;letter-spacing:inherit;text-transform:inherit}.mapstoggle::after{content:'';flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}.mapstoggle[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:4px}.mapstoggle:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:6px}#mapsH{margin:0}#mapsBody:not([hidden]){margin-top:10px}.mapsum{margin:6px 0 0;color:var(--muted)}#mapsBody[hidden]{display:none}
 #mapHost{margin-top:12px}
+.xv{position:fixed;inset:0;z-index:18;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;outline:none}
+.xv *{box-sizing:border-box}
+.xv-top{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.xv-title{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 230px}.xv-title h2{margin:0;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.xv-title .pill{flex:none}
+.xv-bar{flex:1 1 620px;min-width:0}.xv-bar .kmm-bar{margin:0;gap:6px 12px}.xv-bar .kmm-btn{padding:5px 9px}.xv-bar .kmm-chip{padding:4px 10px}.xv-bar .kmm-tools{gap:6px}@media (max-width:1699px){.xv-bar .kmm-cn{display:none}}
+.xv-acts{display:flex;gap:8px;align-items:center;margin-left:auto;flex:none}.xv-acts a.btn{text-decoration:none;color:var(--ink)}.xv-close{font-size:20px;line-height:1;padding:3px 11px}
+.xv-main{position:relative;flex:1 1 auto;min-height:0;display:flex}
+.xv-map{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;padding:6px 14px 10px}
+.xv-side{flex:none;width:360px;border-left:1px solid var(--line);background:var(--surface);overflow:auto;padding:10px 14px 16px}.xv-side[hidden]{display:none}
+.xv-sidehd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.xv-side .stp{margin-top:8px}
+@media (max-width:1099px){.xv-side{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:50%;border-left:0;border-top:1px solid var(--line);box-shadow:0 -10px 28px rgba(0,0,0,.22);z-index:6}}
+@media (max-width:699px){.xv-title{flex-basis:100%;order:1}.xv-acts{order:2;margin-left:0;width:100%;justify-content:flex-end}.xv-bar{order:3;flex-basis:100%}.xv-map{padding:6px 10px 8px}}
 .stp{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface)}
 .stp-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.stp-n{font-weight:800;color:var(--brand);white-space:nowrap}.stp h4{margin:0;font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}
 .stp dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:12px 0 0}.stp dt{color:var(--muted);font-weight:650}.stp dd{margin:0;overflow-wrap:anywhere}
@@ -520,7 +532,7 @@ let state={view:'home',l2:null,step:null,q:'',fn:null,term:null};
 function viewHash(){
   if(state.view==='l2'){let h='#l2-'+state.l2;
     const pm=state.mapPicked&&state.mapId&&window.KMMaps?KMMaps.getMap(state.mapId,D):null;
-    if(pm&&!state.fn){if((state.mapOnly||[]).length)return h+'/map-'+pm.id+'/only-'+state.mapOnly.join('+');if(pm.homeL2===state.l2&&state.mapStep)return '#map-'+pm.id+'/'+state.mapStep;return h+'/map-'+pm.id}if(state.fn)h+='/fn-'+state.fn;else if(state.stepPicked&&state.step)h+='/'+state.step;return h}
+    if(pm&&!state.fn){const xs=state.mapExpanded?'/expanded':'';if((state.mapOnly||[]).length)return h+'/map-'+pm.id+'/only-'+state.mapOnly.join('+')+xs;if(pm.homeL2===state.l2&&state.mapStep)return '#map-'+pm.id+'/'+state.mapStep+xs;return h+'/map-'+pm.id+xs}if(state.fn)h+='/fn-'+state.fn;else if(state.stepPicked&&state.step)h+='/'+state.step;return h}
   if(state.view==='search')return '#search-'+encodeURIComponent(state.q);
   return '';
 }
@@ -543,14 +555,14 @@ function expandTo(l2){
 function route(){
   let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){h=location.hash.slice(1)}
   let m,openId=null;closePop();closeDrawer(true);closeSuggest();mapsClosed=false;
-  if((m=h.match(/^l2-([0-9.]+?)(?:\/(step-\d+|fn-[0-9.]+|map-[a-z0-9-]+))?(?:\/only-([a-z0-9.+]+))?$/))&&L2INDEX[m[1]]){
+  if((m=h.match(/^l2-([0-9.]+?)(?:\/(step-\d+|fn-[0-9.]+|map-[a-z0-9-]+))?(?:\/only-([a-z0-9.+]+))?(\/expanded)?$/))&&L2INDEX[m[1]]){
     const c=m[1],sub=m[2]||'';const s=stepsOf(c);
     const mid=sub.startsWith('map-')&&window.KMMaps&&KMMaps.mapsForL2(c,D).some(x=>x.id===sub.slice(4))?sub.slice(4):null;
     const st=sub.startsWith('step-')&&s&&s.find(x=>x.id===sub)?sub:null;
     const fn=sub.startsWith('fn-')&&l3Find(c,sub.slice(3))?sub.slice(3):null;
-    state={view:'l2',l2:c,step:st||defaultStep(c),stepPicked:!!st,fn,flashFn:fn,mapId:mid,mapStep:null,mapPicked:!!mid,mapScroll:!!mid,mapOnly:mid&&m[3]?m[3].split('+'):[]};
+    state={view:'l2',l2:c,step:st||defaultStep(c),stepPicked:!!st,fn,flashFn:fn,mapId:mid,mapStep:null,mapPicked:!!mid,mapScroll:!!mid,mapOnly:mid&&m[3]?m[3].split('+'):[],mapExpanded:!!(mid&&m[4])};
   }
-  else if(window.KMMaps&&(m=h.match(/^map-([a-z0-9-]+?)(?:\/(step-\d+))?(?:\/only-([a-z0-9.+]+))?$/))&&KMMaps.getMap(m[1],D)&&L2INDEX[KMMaps.getMap(m[1],D).homeL2]){const mp=KMMaps.getMap(m[1],D);state={view:'l2',l2:mp.homeL2,step:defaultStep(mp.homeL2),stepPicked:false,fn:null,mapId:mp.id,mapStep:m[2]&&KMMaps.stepById(mp,m[2])?m[2]:null,mapPicked:true,mapScroll:true,mapOnly:m[3]?m[3].split('+'):[]}}
+  else if(window.KMMaps&&(m=h.match(/^map-([a-z0-9-]+?)(?:\/(step-\d+))?(?:\/only-([a-z0-9.+]+))?(\/expanded)?$/))&&KMMaps.getMap(m[1],D)&&L2INDEX[KMMaps.getMap(m[1],D).homeL2]){const mp=KMMaps.getMap(m[1],D);state={view:'l2',l2:mp.homeL2,step:defaultStep(mp.homeL2),stepPicked:false,fn:null,mapId:mp.id,mapStep:m[2]&&KMMaps.stepById(mp,m[2])?m[2]:null,mapPicked:true,mapScroll:true,mapOnly:m[3]?m[3].split('+'):[],mapExpanded:!!m[4]}}
   else if(h.startsWith('item-')){const it=ITEMS.find(i=>i.id===h.slice(5));if(it&&L2INDEX[it.l2]){const st=(stepsOf(it.l2)||[]).find(x=>x.name===it.step);state={view:'l2',l2:it.l2,step:st?st.id:defaultStep(it.l2),stepPicked:!!st,fn:null};openId=it.id}else state={view:'home'}}
   else if(h==='glossary'){location.replace('glossary.html');return}
   else if(h.startsWith('search-')&&h.length>7){state={view:'search',q:h.slice(7)};qEl.value=state.q}
@@ -671,7 +683,7 @@ function mountMaps(){
   let first=state.mapStep||null;
   if(!first&&linked){const s=(m.steps||[]).find(x=>KMMaps.l2Of(x.l3)===state.l2);if(s)first=s.id}
   mapCtl=KMMaps.render(host,m,{data:D,terms:GLOSSARY,focusL2:linked?state.l2:null,raci:mapRaci,only:state.mapOnly,
-    onRaci:v=>{mapRaci=v},
+    onRaci:v=>{mapRaci=v},onExpand:()=>openExpanded(false),
     onOnly:list=>{state.mapOnly=list;state.mapPicked=true;setHash(viewHash())},
     onSelect:id=>{state.mapStep=id;state.mapPicked=true;setHash(viewHash());renderStepPanel()}});
   if(first&&KMMaps.stepById(m,first)&&mapCtl.isVisible(first)){state.mapStep=first;
@@ -680,6 +692,7 @@ function mountMaps(){
   /* opened from a linked service page: fit all of that service's steps in view when they stay readable (80% or more), else start at its first step */
   if(linked&&!explicit&&!state.mapOnly.length)mapCtl.focusView(state.l2);
   if(state.mapScroll){state.mapScroll=false;const sel=host.querySelector('.kmm-step.sel,.kmm-card.sel'),sec=document.getElementById('mapsec');if(sel)sel.scrollIntoView({block:'center',inline:'nearest'});else if(sec)sec.scrollIntoView({block:'start'})}
+  if(state.mapExpanded&&!xv)openExpanded(true,explicit);
 }
 /* open or close the "Business process maps" section on this page only */
 function toggleMaps(){
@@ -687,8 +700,46 @@ function toggleMaps(){
   mapsClosed=!mapsClosed;b.setAttribute('aria-expanded',String(!mapsClosed));body.hidden=mapsClosed;if(sum)sum.hidden=!mapsClosed;
   if(!mapsClosed){if(mapCtl)mapCtl.relayout();else mountMaps()}
 }
-function renderStepPanel(){
-  const box=document.getElementById('stepPanel');if(!box)return;
+/* ---------- Expanded process map: a full-window overlay on the same page (not the browser Fullscreen API) ---------- */
+let xv=null;
+function xvLink(){const a=document.getElementById('xvNew');if(a)a.href=pageUrl(viewHash())}
+function xvSide(show){if(!xv)return;const sd=document.getElementById('xvSide');if(!sd)return;sd.hidden=!show;xv.ctl.resized()}
+function openExpanded(fromLink,withStep){
+  if(xv||!window.KMMaps)return;
+  const m=KMMaps.getMap(state.mapId,D);if(!m)return;
+  const back=fromLink?null:document.activeElement,y=window.scrollY,linked=m.homeL2!==state.l2;
+  state.mapExpanded=true;state.mapPicked=true;setHash(viewHash());
+  const o=document.createElement('div');o.className='xv';o.id='xv';o.tabIndex=-1;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','xvT');
+  o.innerHTML=`<div class="xv-top"><div class="xv-title"><h2 id="xvT" title="${esc(m.title)}">${esc(m.title)}</h2>${m.status?`<span class="pill ${ST[m.status]||''}">${esc(m.status)}</span>`:''}</div><div class="xv-bar" id="xvBar"></div>
+   <div class="xv-acts"><a class="btn small" id="xvNew" href="${esc(pageUrl(viewHash()))}" target="_blank" rel="noopener">Open in new tab</a><button type="button" class="btn small xv-close" id="xvClose" aria-label="Close the expanded map">×</button></div></div>
+   <div class="xv-main"><div class="xv-map" id="xvHost"></div><aside class="xv-side" id="xvSide" aria-label="Step details" hidden><div class="xv-sidehd"><b>Step details</b><button type="button" class="btn small" id="xvSideX" aria-label="Close the step details">×</button></div><div id="xvStep"></div></aside></div>`;
+  document.body.appendChild(o);
+  const prevOv=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+  xv={el:o,back,y,prevOv,ctl:null};
+  o.querySelector('#xvClose').addEventListener('click',()=>closeExpanded());
+  o.querySelector('#xvSideX').addEventListener('click',()=>{xvSide(false);const s=o.querySelector('.kmm-step.sel,.kmm-card.sel .kmm-main');if(s)s.focus({preventScroll:true})});
+  xv.ctl=KMMaps.render(document.getElementById('xvHost'),m,{data:D,terms:GLOSSARY,focusL2:linked?state.l2:null,raci:mapRaci,only:state.mapOnly,fill:true,barHost:document.getElementById('xvBar'),selected:state.mapStep&&KMMaps.stepById(m,state.mapStep)?state.mapStep:null,
+    onRaci:v=>{mapRaci=v},
+    onOnly:list=>{state.mapOnly=list;state.mapPicked=true;setHash(viewHash());xvLink()},
+    onSelect:id=>{state.mapStep=id;state.mapPicked=true;setHash(viewHash());xvLink();renderStepPanel();xvSide(true)}});
+  renderStepPanel();
+  xv.ctl.openView();
+  if(withStep&&state.mapStep&&xv.ctl.isVisible(state.mapStep))xvSide(true);
+  o.focus({preventScroll:true});
+}
+function closeExpanded(quiet){
+  if(!xv)return;const x=xv;xv=null;
+  x.ctl.destroy();x.el.remove();document.documentElement.style.overflow=x.prevOv;
+  if(quiet===true)return;
+  state.mapExpanded=false;setHash(viewHash());
+  /* bring the page's own map in line with what was chosen in the expanded view */
+  if(mapCtl){if(mapCtl.raciOn!==mapRaci)mapCtl.setRaci(mapRaci);mapCtl.setOnly(state.mapOnly,{silent:true});
+    if(state.mapStep&&mapCtl.isVisible(state.mapStep))mapCtl.select(state.mapStep,{silent:true,zoomIn:false,scroll:false,center:true})}
+  window.scrollTo(0,x.y);
+  const b=document.querySelector('#mapHost [data-a=expand]');if(b)b.focus({preventScroll:true});
+}
+function renderStepPanel(){['stepPanel','xvStep'].forEach(id=>{const b=document.getElementById(id);if(b)fillStepPanel(b)})}
+function fillStepPanel(box){
   const m=window.KMMaps&&KMMaps.getMap(state.mapId,D),s=m&&state.mapStep?KMMaps.stepById(m,state.mapStep):null;
   if(!s){box.innerHTML='<p class="sub" style="margin-top:12px">Select a step on the map to see its details.</p>';return}
   const idx=m.steps.indexOf(s),l2=KMMaps.l2Of(s.l3),mt=KMMaps.glossaryIn([s.text,s.sub,...(s.notes||[])],KMMaps.termMatcher(GLOSSARY)),gl=t=>KMMaps.glossify(t,KMMaps.termMatcher(GLOSSARY));
@@ -765,6 +816,7 @@ function guideFor(view){const k={home:'home',l2:'service',search:'search'}[view]
 function render(){
   if(state.view==='l2'&&!L2INDEX[state.l2])state={view:'home'};
   const v={home:viewHome,l2:viewL2,search:viewSearch}[state.view]||viewHome;
+  if(xv)closeExpanded(true);
   if(mapCtl){mapCtl.destroy();mapCtl=null}
   mainEl.innerHTML=v();markLeaves();
   if(state.view==='l2')mountMaps();
@@ -880,9 +932,11 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(document.querySelector('.pop')){e.preventDefault();closePop(true);return}
     if(document.querySelector('.drawer')){e.preventDefault();closeDrawer();return}
+    if(xv){e.preventDefault();closeExpanded();return}
     if(!sgEl.hidden){closeSuggest();return}
   }
   if(e.key==='Tab'){const dr=document.querySelector('.drawer');if(dr&&!document.querySelector('.pop')){const f=[...dr.querySelectorAll('button:not([disabled]),a[href],summary,textarea,input')];if(f.length){const first=f[0],last=f[f.length-1];if(!dr.contains(document.activeElement)){e.preventDefault();first.focus()}else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}}
+  if(e.key==='Tab'&&xv&&!document.querySelector('.drawer')&&!document.querySelector('.pop')){const f=[...xv.el.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select,summary,[tabindex="0"]')].filter(x=>x.getClientRects().length);if(f.length){const first=f[0],last=f[f.length-1],a=document.activeElement;if(!xv.el.contains(a)||a===xv.el){e.preventDefault();(e.shiftKey?last:first).focus()}else if(e.shiftKey&&a===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&a===last){e.preventDefault();first.focus()}}}
   if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const a=document.activeElement;if(!a||!/^(input|textarea|select)$/i.test(a.tagName)&&!a.isContentEditable){e.preventDefault();closePop();closeDrawer();qEl.focus();qEl.select()}}
 });
 document.getElementById('tf').addEventListener('input',e=>renderTree(e.target.value));
