@@ -193,5 +193,14 @@ run(async browser => {
   await go('index.html#l2-1.1.4'); const dk = await p.evaluate(() => ({ band: getComputedStyle(document.querySelector('.kmm-band')).backgroundColor, box: getComputedStyle(document.querySelector('.kmm-step')).backgroundColor, body: getComputedStyle(document.body).backgroundColor }));
   ok(dk.box !== 'rgb(255, 255, 255)' && dk.band !== 'rgb(100, 116, 139)', 'dark mode: boxes and bands use the dark colours (' + dk.box + ')');
   await ctx.close();
+  console.log('11. Band labels are never cut in half (whole journey view)');
+  ctx = await newContext(browser, { errors }); p = await ctx.newPage();
+  for (const id of ['co-o2d-bulk-vessel', 'co-manage-pricing', 'co-o2d-packed-cip-cif-cfr']) {
+    await p.goto(BASE + 'index.html#map-' + id); await sleep(1000); await p.locator('#mapsec button:has-text("Whole journey")').first().click(); await sleep(500);
+    const cut = await p.evaluate(() => [...document.querySelectorAll('.kmm-band .kmm-bl')].filter(l => l.scrollWidth > l.clientWidth + 1 || l.getBoundingClientRect().right > l.closest('.kmm-band').getBoundingClientRect().right + 1).map(l => l.textContent));
+    ok(cut.length === 0, id + ': every band label fits its band (a narrow band shows just the service code)' + (cut.length ? ': ' + cut.join(', ') : ''));
+  }
+  ok(await p.evaluate(() => [...document.querySelectorAll('.kmm-band')].some(b => /^\d+\.\d+\.\d+$/.test(b.textContent.trim()) && /\s/.test(b.title))), 'a narrow band keeps its full name in the tooltip');
+  await ctx.close();
   const bad = logs.filter(l => !/favicon/.test(l)); ok(bad.length === 0 && errors.length === 0, 'no console errors or warnings, no page errors' + (bad.length ? ': ' + bad.slice(0, 3).join(' | ') : '') + (errors.length ? errors.slice(0, 2).join(' | ') : ''));
 });

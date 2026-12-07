@@ -25,7 +25,7 @@ window.KM_DATA = {
     ],
     "banner": {
       "on": true,
-      "text": "Pilot version. People, content and dates are samples, not final."
+      "text": "Pilot version. People, content and dates are samples, not final. Process maps come from the CO playbook; their RACI is a draft."
     },
     "adminNames": [
       "Jules Pemberton",

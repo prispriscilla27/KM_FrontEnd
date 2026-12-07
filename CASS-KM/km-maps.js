@@ -325,7 +325,7 @@
       '.kmm-dec{padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none}',
       '.kmm-dec .kmm-dia{position:absolute;inset:0;width:100%;height:100%}.kmm-dia polygon{fill:var(--surface,#fff);stroke:var(--line,#d9e3f1);stroke-width:1.5}',
       '.kmm-dec:hover .kmm-dia polygon{stroke:var(--brand,#1a5dc8)}.kmm-dec.sel .kmm-dia polygon{stroke:var(--brand,#1a5dc8);stroke-width:2.5}.kmm-dec.cond .kmm-dia polygon{stroke-dasharray:5 3}',
-      '.kmm-dec .kmm-n{position:absolute;left:6px;top:4px}.kmm-dec .kmm-pill{position:absolute;right:6px;top:4px}.kmm-dec .kmm-dot{position:absolute;left:6px;bottom:6px}',
+      '.kmm-dec .kmm-n{position:absolute;left:6px;top:4px}.kmm-dec .kmm-pill{position:absolute;right:6px;top:4px}.kmm-dec .kmm-dot{position:absolute;left:26px;top:9px}',
       '.kmm-dtext{position:relative;width:56%;text-align:center;font-weight:700;overflow-wrap:anywhere}',
       '.kmm-step.flash,.kmm-card.flash{animation:kmmFlash 1.8s ease 1}@keyframes kmmFlash{0%,60%{box-shadow:0 0 0 6px var(--brand-soft,#e3edfb),0 0 0 9px var(--brand,#1a5dc8)}100%{box-shadow:0 1px 3px rgba(11,31,58,.08)}}',
       '.kmm-gl{border-bottom:1.5px dotted var(--brand,#1a5dc8);cursor:help}',
@@ -575,6 +575,12 @@
         head.style.height = headH + 'px';
         head.innerHTML = '';
         geo.runs.forEach(function (g) { var b = el('div', 'kmm-band ' + cc(g.run.l2) + ((focus && g.run.l2 === focus) ? ' focus' : ''), '<span class="kmm-bl">' + esc(g.run.l2 ? g.run.l2 + ' ' + l2Name(g.run.l2, dd) : OUTSIDE) + '</span>'); b.style.left = g.x0 * zoom + 'px'; b.style.width = (g.x1 - g.x0) * zoom + 'px'; b.setAttribute('data-l2', g.run.l2 || ''); b.title = b.textContent; head.appendChild(b); });
+        /* a band too narrow for its full label shows just the service code (the full name stays in the tooltip); if even that does not fit, nothing is half-drawn */
+        Array.prototype.forEach.call(head.querySelectorAll('.kmm-band'), function (b) {
+          var l = b.firstChild; if (!l || !b.clientWidth) return; l.style.maxWidth = 'none';
+          if (l.offsetWidth > b.clientWidth) { l.textContent = b.getAttribute('data-l2') || 'CO'; if (l.offsetWidth > b.clientWidth) l.textContent = ''; }
+          l.style.maxWidth = '';
+        });
         (geo.phases || []).forEach(function (p) { var b = el('div', 'kmm-phase', '<span class="kmm-bl">' + esc(p.name) + '</span>'); b.style.left = p.x0 * zoom + 'px'; b.style.width = (p.x1 - p.x0) * zoom + 'px'; b.style.top = HEAD_BAND + 'px'; head.appendChild(b); });
         /* lane labels, pinned on the left */
         labels.innerHTML = ''; labels.style.height = headH + geo.height * zoom + 'px';

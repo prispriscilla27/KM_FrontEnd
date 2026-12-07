@@ -234,6 +234,8 @@ Business process maps are drawn from data. Readers can see them on service pages
 
 **The 7 pilot maps** are the Customer Operations flows of the playbook “01_Playbook_Customer_Operations_Chemical_Operations_Introduction_V1.0.xlsx” (92 steps in all), loaded from `reference/co-playbook-process-maps.json`. Text is copied exactly as written in the playbook, typos included (“availiability”, “fornightly”, “Claim will be reject”). Never correct it in the data. If something is wrong, it is fixed in the playbook and the seed file, and then in the data. Every pilot map is **Draft** with RACI **Draft**, detail level 3, and its owner and approver are those of the 1.1.4 service page. Each map has a change-log entry (“Added process map … from the CO playbook (pilot)”, section Process maps, tower 1).
 
+**In short.** *Readers:* open any service page; a “Business process maps” section shows every map that belongs to or passes through that service, as a swimlane from Start to End (a vertical list on a phone). Choose a step to see its details; share a link with `#map-<mapId>/<stepId>`. *Admins:* Admin › Process maps lists the maps, opens them in an editor with a live preview, and starts new ones with the five-step **New map** setup (from scratch, or from an Excel, CSV or text file). *Data:* everything lives in `processMaps` and `processMapSettings` in `km-data.js`. The sections below cover each part in detail: map fields, rules, detail levels, how the draft RACI was made, reading a map, deep links, who can do what in Admin, the New map setup, import rules and the Excel template.
+
 ### Map fields
 
 | Field | Required | What it is |
@@ -289,7 +291,7 @@ Business process maps are drawn from data. Readers can see them on service pages
 
 **The drawing.** One continuous swimlane from Start to End:
 - Lanes are rows in `laneOrder`, with the lane names pinned in a column on the left. Columns come from each step's `col`; row 1 sits under row 0 inside the same lane. Boxes and lanes grow to fit the text, which is shown exactly as stored.
-- A header row has one colour band per run of columns in the same service (“1.1.4 Fulfil Orders”, or “Outside CO”), with faint shading of the same colour behind those columns across all lanes. Each service always has the same colour (light and dark mode). `phases` appear as a second, thinner header row.
+- A header row has one colour band per run of columns in the same service (“1.1.4 Fulfil Orders”, or “Outside CO”), with faint shading of the same colour behind those columns across all lanes. Each service always has the same colour (light and dark mode). A band too narrow for its full name shows just the service code (the full name stays in its tooltip). `phases` appear as a second, thinner header row.
 - A step box has its number (top left), an amber dot when it has notes, the L3 code pill (top right, in the service colour; “Outside CO” when there is no L3), the text (in bold with the sub-text under it when there is a sub-text), and RACI chips. A dashed border means the step has a condition. A decision is a diamond.
 - Arrows: same row = straight; same column = vertical; otherwise horizontal then vertical; `route: "down-then-across"` = vertical then horizontal. Labels (YES, NO, SURVEY DONE) sit near the start of the line. The drawing tries other routes before letting a line pass through a box; the tests check that none does on the 7 maps. The gap between columns widens when an arrow label is long.
 - RACI chips show one chip per letter that has people (“R CSS”, “I Cust, Elite +3”) using `laneAbbreviations`: R blue, A purple, C amber, I grey, always with the letter. The **RACI on boxes** switch hides them. A key under the map lists only the short names used on that map.
@@ -365,6 +367,18 @@ Publishing follows the existing “Who can publish” setting. Settings that onl
 ### Checks
 
 `index.html` checks the maps when it loads and writes any problem to the browser console as a `[km-data]` warning (the same way as the other data). It warns about: a duplicate map id; a duplicate or badly formed step id (`step-N`); an edge that points to a step that does not exist; a step lane that is not in `laneOrder`; an L3 or alsoL3 code that is not in the taxonomy; an unknown home L2; a decision with no outgoing edge; a step with a RACI that does not have exactly one A; and missing required fields or unknown status, type or route values. The 7 pilot maps give no warnings.
+
+### Open questions for CO
+
+These come from reading the playbook Excel and are for Customer Operations to answer. Nothing below blocks the maps; each one is a placement or a reading that is shown as it stands.
+
+- **Manage Pricing:** there is no pricing L2 in the CO taxonomy, so the map is placed under 1.1.2 for now.
+- **Insurance Claim:** should it sit under 1.1.7.4 or 1.1.4.4?
+- **Where 1.1.3 ends and 1.1.4 begins:** sales order creation is tagged 1.1.3.
+- **Bulk vessel flow** sits under a repeated “Local (CPT Term)” title in the Excel, so two maps share one title (the bulk vessel map carries a “Title to be corrected” note).
+- **Manage Pricing, the NO line:** the NO line from “AM Approves Price Discrepancy?” is not attached in the Excel; manual pricing ends at “CSS update price to GSAP Sales Contract or Sales Order”.
+- **Step order** was taken from rows and arrows where the Excel has no connector lines.
+- **All RACI is a draft** from the step wording (see `raciRule`), to be confirmed by CO.
 
 ## Tests
 
