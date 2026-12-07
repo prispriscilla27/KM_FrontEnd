@@ -12,6 +12,7 @@ The CASS Knowledge Centre is an internal website for CASS (Chandra Asri Sentral 
 | `glossary.html` | The Glossary: all acronyms and terms on one separate page, with a tower filter, search and an A to Z jump. |
 | `km-nav.css` | The white tab bar at the top of every reader page (shared by all pages). |
 | `km-maps.js` | Helper functions for process maps (`window.KMMaps`), loaded by every reader page and by `admin.html`. They only read and check the maps; they draw nothing. See “Process maps” below. |
+| `lib/xlsx.full.min.js`, `lib/xlsx.LICENSE.txt` | SheetJS (version 0.18.5, Apache-2.0 licence). Admin only: reads and writes Excel files for the process map setup and the Excel template. Loaded the first time it is needed. Keep the `lib` folder next to `admin.html`; there is no CDN. |
 | `km-data.js` | **All the content**: settings, the service taxonomy with its L3 functions, people, service page details, knowledge items, glossary, search synonyms, Academy content and the change log. Every page reads this one file. |
 | `new-joiner-academy.html` | The New Joiner Academy: pick a tower, then follow its 12-week pathway with a progress circle per week and checkpoint tests. |
 | `academy-week.html` | One week of the Academy (`academy-week.html?week=3&tower=customer-operations`): its goals and materials, which you open and mark as finished. |
@@ -337,7 +338,29 @@ Publishing follows the existing “Who can publish” setting. Settings that onl
 
 **Settings › Process map settings.** AdminPE edits the roles of each tower, the short names and the colour of each service, and reviews **New roles to review** with **Keep** or **Merge into <existing role>** (merging renames that lane and RACI role in every map). Everyone else sees the same information as plain text marked “Set by AdminPE”.
 
+**New optional step fields** (written by the Excel import and shown in the step panel): `system` and `documents` (plain text).
+
 **New optional map fields** written by the editor: `approvedBy`, `approvedByName`, `approvedAt`, `sentBack` (`{note, by, at}`), `raciConfirmed` (`{by, at}`), `extraRoles`, `detailAuto` (`false` when the detail level was set by hand), `stepSeq` (the highest step number ever used), `version` and `versions`. `processMapSettings.l2Colors` holds the colour chosen for a service.
+
+### New map setup, upload and Excel (Admin)
+
+**New map** opens a five-step setup with the live preview under it: 1 Basics, 2 Who is involved, 3 Steps, 4 RACI, 5 Review and publish. Back and Next move between steps; Next checks the current step and shows a short message if something is missing (1: name and home service; 2: at least one role; 3: at least one step, every step with text and a lane). Undo and Redo cover all five steps, and the draft is saved after every change (an unfinished new map can be opened again from the list and resumes at step 1). “Open the full editor instead” skips the setup.
+
+- **Basics.** “Start from scratch” or “Upload an existing workflow”, the map name, the tower (locked text for a tower editor or head; AdminPE picks it) and the home service (L2). The map also appears on other service pages by itself, from the L3 tagged on each step.
+- **Who is involved.** The same role search box as the editor. The chosen roles are the lanes, in this order.
+- **Steps.** Paste steps one per line (“Add these steps”) or add them one by one. Each step has text, lane, type (step or yes/no decision; a decision has “If No, go to”, and Yes goes to the next step) and L3. A lane is guessed from how the step starts (“CSS create …” gives CSS), and a step with no lane shows a red “Pick a lane”. “Start over” clears the steps and can be undone.
+- **RACI.** Drafted with an A (and R) for whoever does each step. It can be skipped; the map keeps `raciStatus: "Draft"`.
+- **Review and publish.** A plain summary, the checks, then “Send for approval” (editor) or “Approve and publish” (approver), and “Save as draft”.
+- The preview is split into parts of six steps so that it stays readable as the map grows. Arrows between parts are not drawn in the preview (the site draws the whole map).
+
+**Upload.** `.xlsx`, `.xls`, `.csv` and `.txt` are read in the browser (Excel and CSV with SheetJS from `lib/`). The header row is found in the first ten rows and columns are matched by name, ignoring case: Step / Step text / Process / Activity / Description (text); Lane / Role / Who / PIC / Owner / Responsible (lane); Step ID; Next step(s); Branch label; Decision; Notes; System; Documents; L3; R, A, C, I. Without a header row the first column is the step text and the second the lane. A text file is one step per line (list numbers and dashes are dropped). With no lane column, or an empty lane cell, the lane is guessed from how the step starts, using the tower’s role list and short names; otherwise the step is left for “Pick a lane”. A lane named in the file that is not on the tower list is kept and added as a new role for AdminPE to review. After reading, the page says “Drafted from <file>: N steps, M roles, K need a lane” with a “Review the steps” button.
+- **PDFs and images are not read.** The page explains that this needs an AI reading service that IT would provide, offers the Excel template, and “See an example”, which loads the Customer Operations packed export map as a clearly labelled “DEMO DRAFT”. Visio (`.vsdx`) files are not read either.
+- **Rules.** An upload is an **import, not an attachment**: there is no option to attach a file as the map, and the file never replaces the drawing. The original file name can be kept as `sourceFile`, and the reader page shows it as a small “Source: <file name>” line under the map (a link only if `sourceFile.link` is filled in; it never goes through `document.html`). Every imported step gets its own permanent step id (`step-N`, never reused). A newer version of a file updates the map; it does not replace it. A map cannot be sent for approval, approved or published unless it has at least one step with text and a lane; publishing leaves such a map out (it stays in the draft, and the Publish dialog says so).
+- **Anything read by a future AI service must land as editable draft steps in this same import path, never be published directly.** It must go through the setup, be reviewed by a person and follow the normal approval, like any other upload.
+
+**Excel template.** “Download Excel template” on the Process maps list gives a workbook with a “Steps” sheet (columns Step ID, Step text, Lane, Next step(s), Branch label, Decision, L3, Notes, System, Documents, R, A, C, I) holding four example rows from the packed export map exactly as written, and a “How to fill this in” sheet (only Step text and Lane are required).
+
+**Export and newer version.** In the editor, “Download this map as Excel” writes the same columns with the Step IDs filled. “Upload a newer version” reads a file and shows “What would change” (steps added, text changed, lane moved, RACI changed when the file has R/A/C/I columns, steps removed, and changes to L3, notes, system and documents). Steps are matched by Step ID, or without one by exact text and then by position. The admin ticks the changes to accept; they are applied as one undoable change, step ids are kept so links never break, and arrows are not changed.
 
 ### Checks
 
@@ -345,7 +368,7 @@ Publishing follows the existing “Who can publish” setting. Settings that onl
 
 ## Tests
 
-`tests/` (next to this folder, not inside it) holds the browser tests. Run them with `bash tests/run-all.sh` (needs Node, Python 3 and the `playwright` npm package). `maps-data.test.js` covers the process map data, the `km-maps.js` helpers and the console checks. `popups.test.js` covers the welcome pop-up, page guides, common questions and card styling; `smoke.test.js` checks the reader pages, search, service pages, Academy, the main Admin flows and publishing. They start their own small web server and do not change any file of the site.
+`tests/` (next to this folder, not inside it) holds the browser tests. Run them with `bash tests/run-all.sh` (needs Node, Python 3 and the `playwright` npm package). `maps-create.test.js` covers the New map setup, upload import, the Excel template, export and “Upload a newer version” (small input files are in `tests/fixtures/`). `maps-data.test.js` covers the process map data, the `km-maps.js` helpers and the console checks. `popups.test.js` covers the welcome pop-up, page guides, common questions and card styling; `smoke.test.js` checks the reader pages, search, service pages, Academy, the main Admin flows and publishing. They start their own small web server and do not change any file of the site.
 
 ## Notes
 

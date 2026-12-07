@@ -1,0 +1,3 @@
+1. Customer sends the order
+2. CSS checks the order
+- CSS books the order

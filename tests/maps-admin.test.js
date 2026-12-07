@@ -208,8 +208,10 @@ run(async browser => {
   ok(await p.evaluate(() => can(ME(), 'map.view') && !can(ME(), 'map.edit', '1') && !can(ME(), 'map.create', '1') && can(ME(), 'map.create', '2')), 'any account can view every map; it can create maps only in its own tower');
 
   console.log('12. New map');
-  await logout(); await login(); await toMaps(); await p.click('[data-pm=new]'); await sleep(300); ok(await p.locator('.modal #pmNT').count() === 1, 'with several towers, “New map” asks which tower'); await p.click('.modal [data-x=ok]'); await sleep(600);
-  ok(/New process map/.test(await txt('#pmHead h1')) && /Add at least one step/.test(await txt('#pmChecks')) && await p.locator('[data-pm=approve]').isDisabled(), 'AdminPE’s “New map” opens an empty editor; the checks say what is missing and block approval');
+  await logout(); await login(); await toMaps(); await p.click('[data-pm=new]'); await sleep(600);
+  ok(await p.locator('.modal').count() === 0 && await p.locator('#pmEditor.pm-wiz .pm-prog li').count() === 5, '“New map” opens the five-step setup (the setup is tested in maps-create.test.js)');
+  await p.click('[data-pm=wizExit]'); await sleep(500);
+  ok(/New process map/.test(await txt('#pmHead h1')) && /Add at least one step/.test(await txt('#pmChecks')) && await p.locator('[data-pm=approve]').isDisabled(), 'the full editor opens the empty map; the checks say what is missing and block approval');
   await p.click('[data-pm=addEnd]'); await sleep(300); ok(await p.locator('#pmList [data-pm=sel]').count() === 1, 'steps can be added to the empty map');
   await p.click('[data-pm=delmap]'); await sleep(250); await p.click('.modal .btn.danger, .modal [data-x=ok]'); await sleep(400); ok(await p.evaluate(() => !DR.processMaps.some(m => /^new-map-/.test(m.id))), 'and AdminPE can delete a map');
   ok(errors.length === 0 && logs.length === 0, 'no page errors or console warnings' + (errors.length ? ': ' + errors.slice(0, 2).join(' | ') : '') + (logs.length ? ': ' + logs.slice(0, 2).join(' | ') : ''));

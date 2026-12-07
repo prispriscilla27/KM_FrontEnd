@@ -1,0 +1,5 @@
+Step,Lane,Next step(s),Decision,L3,Notes,System
+Customer sends the purchase order,Customer,,,,,
+CSS creates the sales order,CSS,,,1.1.3.1,Check the incoterm,SAP
+Is the stock available?,Supply,,Yes,,,
+CSS confirms the order,CSS,,,,,

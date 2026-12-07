@@ -245,6 +245,17 @@ code.pw{font-size:14px;letter-spacing:.06em;background:var(--surface-2);padding:
 .pm-st{display:inline-flex;gap:6px;align-items:center;font-weight:650}.pm-st i{font-style:normal}
 .pm-st.live{color:var(--ok,#1d7f55)}.pm-st.dirty{color:var(--brand,#1a5dc8)}.pm-st.wait{color:var(--warn,#9a6411)}.pm-st.back{color:var(--bad,#b42318)}
 .pm-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0}.pm-sec{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.pm-hint{margin:6px 0 0;color:var(--muted)}
+.pm-prog{list-style:none;margin:0 0 14px;padding:0;display:flex;gap:6px;flex-wrap:wrap}.pm-prog li{flex:1 1 130px}
+.pm-prog button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
+.pm-prog button:disabled{opacity:.55;cursor:default}.pm-prog i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:700;flex:none}
+.pm-prog .on button{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft);font-weight:600}.pm-prog .on i{background:var(--brand);color:#fff}.pm-prog .done i{background:var(--ok-bg);color:var(--ok)}
+.pm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:14px}.pm-card{display:grid;gap:4px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:14px;font:inherit;cursor:pointer}
+.pm-card span{color:var(--muted)}.pm-card.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}.pm-locked{margin:6px 0 0;font-weight:600}
+.pm-red{color:var(--bad);font-weight:600;margin:4px 0 0}.pm-wnav{margin-top:10px}.pm-wbody{min-width:0}.pm-upload{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+.pm-chips2{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}.pm-chips2 li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface)}.pm-chips2 span{flex:1}
+.pm-srows{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.pm-srow{display:grid;grid-template-columns:34px minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface)}
+.pm-srow.bad{border-color:var(--bad)}.pm-srow .pm-n{color:var(--muted);padding-top:26px}.pm-srow .fld{min-width:0}.pm-srow .pm-st-text{grid-column:2}.pm-srow .pm-l3{grid-column:2}.pm-srow-x{grid-column:4;align-self:end;justify-self:end}@media (max-width:760px){.pm-srow{grid-template-columns:1fr}.pm-srow .pm-n{padding-top:0}.pm-srow .pm-st-text,.pm-srow .pm-l3,.pm-srow-x{grid-column:auto}}
+.pm-sum{margin:0 0 12px;padding-left:20px;display:grid;gap:4px}.pm-part{margin-bottom:10px}
 .pm-undo{text-align:right}.pm-fs{border:0;margin:0;padding:12px 0 0;min-width:0}
 .pm-cols{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px}@media (max-width:860px){.pm-cols{grid-template-columns:1fr}}
 .pm-steps{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;max-height:520px;overflow:auto}
@@ -893,10 +904,12 @@ function preparePublish(){
     if(!b){m.version=1;m.versions=[];return}
     if(pmSig(b)===pmSig(m)){m.version=b.version||1;m.versions=b.versions||[];return}
     const snap=clone(b);delete snap.versions;m.version=(+b.version||1)+1;m.versions=[{v:+b.version||1,at:nowJ(),by:me.name,snapshot:snap}].concat(b.versions||[]).slice(0,5)});
+  /* a map without at least one step that has text and a lane is never published: its last live version stays, or it stays off the site */
+  const skipped=[];data.processMaps=(data.processMaps||[]).map(m=>{if(pmComplete(m))return m;skipped.push(m.title);const b=pmBase(m.id);return b?clone(b):null}).filter(Boolean);
   const entry={at:nowJ(),by:me.name,byAccount:me.username,action:'published',section:'Publish',target:'km-data.js',summary:'Published version '+nv+' ('+plural(META.n,'change')+')'};
   data.changeLog.unshift(entry);
   const accChanged=!!(ACC&&ACC.dirty),acc=ACC?clone(ACC):null;if(acc&&accChanged)acc.version=(PUBACC?PUBACC.version:0)+1;
-  return {nv,day,data,entry,acc,accChanged};
+  return {nv,day,data,entry,acc,accChanged,skipped};
 }
 function finalizePublish(P){
   if(DR.settings.version===P.nv&&META.n===0)return;
@@ -916,6 +929,7 @@ async function publishDlg(){
   const m=modal(`<h2>Publish version ${P.nv}</h2>
    <div class="banner warn">${esc(GUARD_NOTE)}</div>
    <p class="sub">These files are published:</p><ul class="ol"><li><code>km-data.js</code> (version ${P.nv})</li>${P.accChanged?'<li><code>km-accounts.js</code> (accounts changed)</li>':'<li class="muted">km-accounts.js is unchanged, so it is not included</li>'}<li>${docs.length?`${plural(docs.length,'file')} in <code>documents/</code>: ${docs.slice(0,6).map(d=>`<code>${esc(d.path.replace('documents/',''))}</code>`).join(', ')}${docs.length>6?' …':''}`:'No new document files'}</li></ul>
+   ${P.skipped.length?`<div class="banner warn"><b>Not published</b>: ${esc(P.skipped.join(', '))} ${P.skipped.length===1?'has':'have'} no step with text and a lane yet. ${P.skipped.length===1?'It stays':'They stay'} in your draft.</div>`:''}
    ${del.length?`<div class="banner info"><b>Files to delete from the folder</b> (no longer used; delete them by hand from <code>documents/</code>):<ul class="ol">${del.map(p=>`<li><code>${esc(p)}</code></li>`).join('')}</ul></div>`:''}
    <p class="hint">${fsOK?'<b>Publish to folder</b> writes the files straight into the site folder (Edge and Chrome). You choose the folder once.':'This browser cannot write to a folder directly. Download the zip and extract it over the site folder.'} The page cannot write into a shared folder by itself any other way: until the files are replaced there, only your browser shows the changes, through Preview.</p>
    <div class="acts"><button type="button" class="btn primary" data-x="claude" id="pubClaude" hidden>Send to Claude to publish (no download)</button>${fsOK?'<button type="button" class="btn primary" data-x="fs">Publish to folder…</button>':''}<button type="button" class="btn ${fsOK?'':'primary'}" data-x="zip">Download .zip</button><button type="button" class="btn" data-x="js" ${docs.length?'title="New documents need the zip or Publish to folder"':''}>Download km-data.js only</button>${P.accChanged?'<button type="button" class="btn" data-x="acc">Download km-accounts.js</button>':''}<button type="button" class="btn" data-x="c">Cancel</button></div>
@@ -1709,7 +1723,7 @@ function l3Action(code,act,fc,rec){
    Maps live in the working draft (DR.processMaps) like everything else: every change is saved to the draft at once, logged in the
    change log (section "Process maps") and published with the rest of km-data.js. Approvals use the same Draft / In review / Approved
    statuses as items. Nothing here asks anyone to set permissions per map: the screen only offers what the account may do. */
-const PMS={id:null,tab:'steps',sel:null,undo:[],redo:[],ses:null,saved:'',ctl:null,laneQ:'',roleQ:'',act:-1,raciOn:true,pt:null};
+const PMS={wiz:null,wmax:1,wmsg:'',paste:'',start:'',imp:null,unsup:null,id:null,tab:'steps',sel:null,undo:[],redo:[],ses:null,saved:'',ctl:null,laneQ:'',roleQ:'',act:-1,raciOn:true,pt:null};
 const pmMaps=()=>Array.isArray(DR.processMaps)?DR.processMaps:(DR.processMaps=[]);
 const pmGet=id=>pmMaps().find(m=>m.id===id);
 const pmCur=()=>PMS.id?pmGet(PMS.id):null;
@@ -1748,7 +1762,7 @@ function pmListHtml(){
   const row=(m,lock)=>{const s=pmStatus(m);return `<tr><td><button type="button" class="linkbtn" data-pm="open" data-id="${esc(m.id)}"><b>${esc(m.title)}</b></button>${lock?' '+LOCK_SVG:''}</td><td>${towerPills([m.tower])}</td><td><span class="pm-st ${s.k}"><i aria-hidden="true">${s.icon}</i> ${esc(s.text)}</span></td><td class="acts"><button type="button" class="btn small" data-pm="open" data-id="${esc(m.id)}">${lock?'View':'Open'}</button></td></tr>`};
   const tbl=(list,lock)=>list.length?`<div class="tablewrap"><table><thead><tr><th>Map</th><th>Tower</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${list.map(m=>row(m,lock)).join('')}</tbody></table></div>`:'<p class="muted">No maps yet.</p>';
   const canNew=towersOf(a).some(t=>can(a,'map.create',t));
-  return `<div class="row between"><div><h1>Process maps</h1><p class="sub">Business process maps shown on the service pages. Open a map to change it. Your changes are saved automatically and only go live when they are approved and published.</p></div>${canNew?'<button type="button" class="btn primary" data-pm="new">New map</button>':''}</div>
+  return `<div class="row between"><div><h1>Process maps</h1><p class="sub">Business process maps shown on the service pages. Open a map to change it. Your changes are saved automatically and only go live when they are approved and published.</p></div><div class="row">${canNew?'<button type="button" class="btn" data-pm="template">Download Excel template</button>':''}${canNew?'<button type="button" class="btn primary" data-pm="new">New map</button>':''}</div></div>
    <section class="panel pad gap" id="pmMine"><h2>${sup?'All towers':'Your tower'}</h2>${tbl(mine,false)}</section>
    ${other.length?`<section class="panel pad gap" id="pmOther"><h2>Other towers ${LOCK_SVG}</h2><p class="sub">You can view these maps. The admins of each tower edit them.</p>${tbl(other,true)}</section>`:''}`;
 }
@@ -1824,7 +1838,7 @@ function pmRoles(m){const out=[];const add=r=>{if(r&&!out.includes(r))out.push(r
 /* ---------- checks, in plain words ---------- */
 function pmChecks(m){
   const out=[],st=m.steps||[],name=id=>{const s=st.find(x=>x.id===id);return s?'Step '+pmNum(m,s):id};
-  if(!st.length)out.push('Add at least one step.');
+  if(!st.length)out.push('Add at least one step.');else if(!pmComplete(m))out.push('At least one step needs both text and a lane.');
   KMMaps.validateMap(m,DR).forEach(p=>{
     if(/exactly one A/.test(p)||/has no steps/.test(p))return;
     let t=p.replace(/^process map [^:]*: /,'').replace(/step-\d+/g,x=>name(x));t=t.charAt(0).toUpperCase()+t.slice(1);
@@ -1874,6 +1888,7 @@ function pmSuggestHref(m){
   return 'mailto:'+((p&&p.email)||'')+'?subject='+encodeURIComponent('Content request: '+m.title)+'&body='+encodeURIComponent(body);
 }
 function pmHeadHtml(m){
+  if(PMS.wiz)return pmWizHeadHtml(m);
   const ro=!pmCanEdit(m),ap=pmCanApprove(m),chk=pmChecks(m),ch=pmChanged(m),s=pmStatus(m),a=ME();
   let main='',hint='';
   if(!ro&&!ap){
@@ -1887,7 +1902,8 @@ function pmHeadHtml(m){
   }
   const sec=[`<a class="btn small" href="index.html?preview=1#map-${esc(m.id)}" target="_blank" rel="noopener" data-pm="preview">Preview on site ↗</a>`];
   if(!ro)sec.push(`<button type="button" class="btn small" data-pm="discard" ${ch?'':'disabled'}>Discard my changes</button>`);
-  sec.push('<button type="button" class="btn small" data-pm="versions">Versions</button>');
+  sec.push('<button type="button" class="btn small" data-pm="versions">Versions</button>','<button type="button" class="btn small" data-pm="export">Download this map as Excel</button>');
+  if(!ro)sec.push('<button type="button" class="btn small" data-pm="newer">Upload a newer version</button><input type="file" id="pmNewer" hidden accept=".xlsx,.xls,.csv,.txt,.vsdx,.pdf,.png,.jpg,.jpeg" data-pmw="newer" aria-label="Upload a newer version of this map">');
   if(can(a,'map.delete',m.tower))sec.push('<button type="button" class="btn small danger" data-pm="delmap">Delete this map</button>');
   const un=pmUndoN(),re=PMS.redo.length;
   const banners=(ro?`<div class="banner info">${LOCK_SVG} <b>You can view this map.</b> ${esc(towerName(m.tower))} admins edit it. <a class="btn small" href="${esc(pmSuggestHref(m))}" data-pm="suggest">Suggest a change</a></div>`:'')+(m.sentBack&&m.status==='Draft'&&!ro?`<div class="banner warn"><b>Sent back by ${esc(m.sentBack.by)}:</b> ${esc(m.sentBack.note)}</div>`:'');
@@ -1990,8 +2006,9 @@ function pmDetailsHtml(m){
    <div class="fld"><label for="pmLvl">Detail level</label><select id="pmLvl" data-pmf="level">${pmOpt('auto','Use the suggestion: level '+sug.level+' of 4',auto)}${[0,1,2,3,4].map(i=>pmOpt(String(i),'Level '+i+' of 4',!auto&&m.detailLevel===i)).join('')}</select><p class="hint">Suggested: level ${sug.level}. ${esc(sug.why)} (1 step list · 2 with decisions · 3 with notes · 4 with confirmed RACI)</p></div></div>`;
 }
 const PM_TABS=[['steps','Steps'],['raci','RACI'],['lanes','Lanes and roles'],['details','Map details']];
-function pmTabHtml(m){const ro=!pmCanEdit(m);if(PMS.tab==='steps'||!PMS.tab)return pmStepsHtml(m);const body=PMS.tab==='raci'?pmRaciHtml(m):PMS.tab==='lanes'?pmLanesHtml(m):pmDetailsHtml(m);return `<fieldset class="pm-fs" ${ro?'disabled':''}>${body}</fieldset>`}
+function pmTabHtml(m){if(PMS.wiz)return pmWizBody(m);const ro=!pmCanEdit(m);if(PMS.tab==='steps'||!PMS.tab)return pmStepsHtml(m);const body=PMS.tab==='raci'?pmRaciHtml(m):PMS.tab==='lanes'?pmLanesHtml(m):pmDetailsHtml(m);return `<fieldset class="pm-fs" ${ro?'disabled':''}>${body}</fieldset>`}
 function pmEditorHtml(m){
+  if(PMS.wiz)return pmWizEditorHtml(m);
   return `<div id="pmEditor"><div id="pmHead">${pmHeadHtml(m)}</div>
    <details class="panel pad" id="pmChanges" ${PMS.chOpen?'open':''}>${pmChangesHtml(m)}</details>
    <section class="panel pad gap"><div class="tabs" role="tablist">${PM_TABS.map(([k,l])=>`<button type="button" role="tab" data-pm="tab" data-t="${k}" aria-selected="${PMS.tab===k}" class="${PMS.tab===k?'on':''}">${l}</button>`).join('')}</div><div id="pmTab" role="tabpanel">${pmTabHtml(m)}</div></section>
@@ -2016,6 +2033,7 @@ function pmTabBox(){const m=pmCur(),e=$('#pmTab');if(m&&e){e.innerHTML=pmTabHtml
 function pmPreviewNow(){
   const host=$('#pmPrev');if(!host)return;const m=pmCur();
   if(PMS.ctl){PMS.ctl.destroy();PMS.ctl=null}
+  if(m&&PMS.wiz)return pmWizPreview(host,m);
   if(!m||!m.steps.length||!m.laneOrder.length){host.innerHTML='<p class="sub">Add a lane and a step to see the map here.</p>';return}
   try{
     PMS.ctl=KMMaps.render(host,m,{data:DR,terms:DR.glossary,mode:'lanes',raci:PMS.raciOn,onRaci:v=>{PMS.raciOn=v},onSelect:id=>{if(PMS.sel!==id){PMS.sel=id;if(PMS.tab==='steps')pmTabBox()}}});
@@ -2024,7 +2042,7 @@ function pmPreviewNow(){
 }
 function pmPreviewSoon(){clearTimeout(PMS.pt);PMS.pt=setTimeout(pmPreviewNow,250)}
 function pmRenderAll(){pmHead();pmChangesBox();pmTabBox();pmChecksBox();pmPreviewNow()}
-function pmAfter(structural){if(structural)pmRenderAll();else{const m=pmCur(),li=$('[data-pm=sel].on',$('#pmList')||document);if(m&&li){const s=m.steps.find(x=>x.id===PMS.sel);if(s)li.closest('li').outerHTML=pmListItem(m,s)}pmHead(true);pmChangesBox();pmChecksBox();pmPreviewSoon()}}
+function pmAfter(structural){if(structural)pmRenderAll();else{const wm=pmCur();if(PMS.wiz&&wm&&PMS.wmsg&&!pmWizCheck(wm,PMS.wiz)){PMS.wmsg='';const e=$('#pmWMsg');if(e)e.textContent=''}const m=pmCur(),li=$('[data-pm=sel].on',$('#pmList')||document);if(m&&li){const s=m.steps.find(x=>x.id===PMS.sel);if(s)li.closest('li').outerHTML=pmListItem(m,s)}pmHead(true);pmChangesBox();pmChecksBox();pmPreviewSoon()}}
 
 /* ---------- field changes (typing = one undo step per field) ---------- */
 const PM_TEXTF=['text','cond','notes','sub','meta','title','mapNote','srcSections','srcName','srcLink','titleNote','yesText','noText','nextLabel'];
@@ -2094,31 +2112,28 @@ function pmRoleKey(e){
   else if(e.key==='Escape'){PMS.act=-1;if(ctx==='lane')PMS.laneQ='';else PMS.roleQ='';el.value='';items.length=0;redraw()}
 }
 /* ---------- actions ---------- */
-function pmOpen(id){const m=pmGet(id);if(!m)return;PMS.id=id;PMS.tab='steps';PMS.sel=(m.steps[0]||{}).id||null;PMS.undo=[];PMS.redo=[];PMS.ses=null;PMS.saved='';PMS.chOpen=false;PMS.laneQ='';PMS.roleQ='';
+function pmOpen(id,wiz){const m=pmGet(id);if(!m)return;PMS.id=id;PMS.wiz=wiz||((!pmBase(id)&&m.status==='Draft'&&!(m.steps||[]).length&&pmCanEdit(m))?1:null);PMS.wmax=PMS.wiz||1;PMS.wmsg='';PMS.paste='';PMS.start='';PMS.imp=null;PMS.unsup=null;PMS.tab='steps';PMS.sel=(m.steps[0]||{}).id||null;PMS.undo=[];PMS.redo=[];PMS.ses=null;PMS.saved='';PMS.chOpen=false;PMS.laneQ='';PMS.roleQ='';
   if(CUR!=='maps'){goto('maps');return}   /* from another screen (the approval pop-up): switch screens first, the editor is drawn there */
   renderView();window.scrollTo({top:0})}
 function pmLeave(toList){pmEnd();clearTimeout(PMS.pt);if(PMS.ctl){PMS.ctl.destroy();PMS.ctl=null}PMS.id=null;PMS.ses=null;if(toList){renderView();window.scrollTo({top:0})}}
 function pmNew(){
   const a=ME(),ts=towersOf(a).filter(t=>can(a,'map.create',t));if(!ts.length)return deny('You can only create maps for your own tower.');
-  const make=t=>{const l2=L2S().find(x=>towerOfL2(x.code)===t),id='new-map-'+rid()+rid();
-    const m={id,title:'New process map',tower:t,homeL2:l2?l2.code:'',status:'Draft',raciStatus:'Draft',detailLevel:0,owner:myPid(a)||'',approver:'',laneOrder:[],steps:[]};
-    pmMaps().push(m);commit('added','Process maps',id,'Added a new process map',{tower:t,title:m.title});pmOpen(id)};
-  if(ts.length===1)return make(ts[0]);
-  const mo=modal(`<h2>New map for which tower?</h2><div class="fld"><label for="pmNT">Tower</label><select id="pmNT">${ts.map(t=>pmOpt(t,towerName(t),false)).join('')}</select></div><div class="acts"><button type="button" class="btn" data-x="c">Cancel</button><button type="button" class="btn primary" data-x="ok">Create map</button></div>`,{label:'New map'});
-  mo.el.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='c')return mo.close();const t=$('#pmNT',mo.el).value;mo.close();make(t)});
+  const t=ts[0],l2=L2S().find(x=>towerOfL2(x.code)===t),id='new-map-'+rid()+rid();
+  const m={id,title:'New process map',tower:t,homeL2:l2?l2.code:'',status:'Draft',raciStatus:'Draft',detailLevel:0,owner:myPid(a)||'',approver:'',laneOrder:[],steps:[]};
+  pmMaps().push(m);commit('added','Process maps',id,'Started a new process map',{tower:t,title:m.title});pmOpen(id,1);
 }
 function pmSend(){
   const m=pmCur();if(!m||!pmCanEdit(m))return;const chk=pmChecks(m);
   if(chk.length)return infoDlg('Fix these first',`<ul class="ol">${chk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
   pmEdit(null,'Sent for approval',mm=>{mm.status='In review';delete mm.sentBack},{rules:false});
-  pmRenderAll();infoDlg('Sent for approval',`<p><b>${esc(pmApproverName(m))}</b> will see this map under “Waiting for approval”. It stays off the site until it is approved and published.</p>`);
+  pmMainDone();infoDlg('Sent for approval',`<p><b>${esc(pmApproverName(m))}</b> will see this map under “Waiting for approval”. It stays off the site until it is approved and published.</p>`);
 }
 function pmApprove(){
   const m=pmCur();if(!m||!need('map.approve',m.tower))return;const chk=pmChecks(m);
   if(chk.length)return infoDlg('Fix these first',`<ul class="ol">${chk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
   const a=ME();
   pmEdit(null,`Approved process map “${m.title}”`,mm=>{mm.status='Approved';mm.approvedBy=myPid(a);mm.approvedByName=myPid(a)?'':a.name;mm.approvedAt=todayJ();delete mm.sentBack},{rules:false,action:'approved'});
-  pmRenderAll();
+  pmMainDone();
   if(can(a,'publish'))publishDlg();else toast('Approved. Someone who may publish needs to publish it so it goes live.');
 }
 function pmBack(){
@@ -2179,12 +2194,12 @@ function pmCol(d){const m=pmCur(),s=m.steps.find(x=>x.id===PMS.sel);if(!s)return
 function pmLane(i,d){const m=pmCur(),j=i+d;if(j<0||j>=m.laneOrder.length)return;const l=m.laneOrder[i];pmEdit(null,`Lane “${l}” moved ${d<0?'up':'down'}`,mm=>{const t=mm.laneOrder[i];mm.laneOrder[i]=mm.laneOrder[j];mm.laneOrder[j]=t});pmAfter(true)}
 function pmCellSet(m,s,r,letters){pmEdit(null,`RACI: step ${pmNum(m,s)}, ${r} set to ${letters||'blank'}`,mm=>pmRaciSet(mm,s.id,r,letters));pmAfter(true);const c=$(`[data-pm=cell][data-s="${s.id}"][data-r="${CSS.escape(r)}"]`);if(c)c.focus()}
 document.addEventListener('click',e=>{
-  if(!PMS.id&&!e.target.closest('[data-pm=open],[data-pm=new]'))return;
+  if(!PMS.id&&!e.target.closest('[data-pm=open],[data-pm=new],[data-pm=template]'))return;
   const b=e.target.closest('[data-pm]');if(!b||b.disabled||!PMA[b.dataset.pm])return;
   if(me)touch();e.preventDefault();PMA[b.dataset.pm](b,e);
 });
-document.addEventListener('input',e=>{if(!PMS.id||!e.target.closest('#pmEditor'))return;const el=e.target;if(el.dataset&&el.dataset.pmf)return pmField(el,true);if(el.name==='owner'||el.name==='approver'){const m=pmCur(),v=el.value;if(m&&pmCanEdit(m)&&(m[el.name]||'')!==v){pmEdit(null,(el.name==='owner'?'Owner':'Approver')+' changed',()=>{if(v)m[el.name]=v;else delete m[el.name]});pmAfter(true)}}});
-document.addEventListener('change',e=>{if(!PMS.id||!e.target.closest('#pmEditor'))return;const el=e.target;if(el.dataset&&el.dataset.pmf)pmField(el,false)});
+document.addEventListener('input',e=>{if(!PMS.id||!e.target.closest('#pmEditor'))return;const el=e.target;if(el.dataset&&el.dataset.pmw)return pmWizField(el,true);if(el.dataset&&el.dataset.pmf)return pmField(el,true);if(el.name==='owner'||el.name==='approver'){const m=pmCur(),v=el.value;if(m&&pmCanEdit(m)&&(m[el.name]||'')!==v){pmEdit(null,(el.name==='owner'?'Owner':'Approver')+' changed',()=>{if(v)m[el.name]=v;else delete m[el.name]});pmAfter(true)}}});
+document.addEventListener('change',e=>{if(!PMS.id||!e.target.closest('#pmEditor'))return;const el=e.target;if(el.dataset&&el.dataset.pmw)return pmWizField(el,false);if(el.dataset&&el.dataset.pmf)pmField(el,false)});
 document.addEventListener('keydown',e=>{
   if(!PMS.id||CUR!=='maps')return;
   if(e.target.dataset&&e.target.dataset.pmf==='roleq')return pmRoleKey(e);
@@ -2197,6 +2212,324 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('focusout',e=>{if(PMS.id&&e.target.closest&&e.target.closest('#pmEditor'))pmEnd()});
 VIEWS.maps={render(){const m=pmCur();return m?pmEditorHtml(m):(PMS.id=null,pmListHtml())},mount(){if(pmCur())pmPreviewNow()}};
+/* ===== 3c. Process maps: new map setup, upload and Excel =====
+   RULE: an upload is an IMPORT, not an attachment. Whatever is read from a file (Excel, CSV, text, and later anything an AI reading service
+   returns) lands as editable draft steps in the map, each with its own permanent step id. It is never published directly, and the original
+   file never replaces the drawing. A map cannot be sent for approval or published without at least one step with text and a lane. */
+let _xl=null;
+function pmLib(){return window.XLSX?Promise.resolve(window.XLSX):(_xl||(_xl=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{_xl=null;no(new Error('The Excel reader (lib/xlsx.full.min.js) could not be loaded. Keep the lib folder next to this page.'))};document.head.appendChild(s)})))}
+const PM_NORM=s=>String(s==null?'':s).toLowerCase().replace(/\s+/g,' ').trim();
+const PM_SYN={id:['step id','id'],text:['step','step text','steps','process','activity','description','task','action'],lane:['lane','role','who','pic','owner','responsible','swimlane'],next:['next step','next steps','next step(s)','next'],label:['branch label','branch','label'],decision:['decision','is decision'],notes:['notes','note','remarks','comments'],system:['system','systems','application','tool'],documents:['documents','document','docs','forms'],l3:['l3','l3 code','function'],R:['r'],A:['a'],C:['c'],I:['i']};
+const PM_HEAD=['Step ID','Step text','Lane','Next step(s)','Branch label','Decision','L3','Notes','System','Documents','R','A','C','I'];
+const pmCell=v=>String(v==null?'':v).replace(/\r\n?/g,'\n').trim();
+const pmSplit=v=>pmCell(v).split(/[;,\n]+/).map(x=>x.trim()).filter(Boolean);
+const pmSplitR=v=>pmCell(v).split(/[;\n]+/).map(x=>x.trim()).filter(Boolean);   /* roles can contain commas, so only ; and line breaks separate them */
+function pmHeader(rows){
+  for(let i=0;i<Math.min(rows.length,10);i++){const cols={};(rows[i]||[]).forEach((c,j)=>{const n=PM_NORM(c);for(const k in PM_SYN){if(PM_SYN[k].includes(n)&&!(k in cols)){cols[k]=j;break}}});if('text' in cols)return {row:i,cols}}
+  return null;
+}
+/* rows (arrays of cells) -> parsed steps. With a header row the columns are found by name; without one the first column is the text and the second the lane. */
+function pmParseRows(rows){
+  const hdr=pmHeader(rows),cols=hdr?hdr.cols:{text:0,lane:1},start=hdr?hdr.row+1:0,P={steps:[],header:!!hdr,hasLane:'lane' in cols,hasIds:'id' in cols,hasRaci:['R','A','C','I'].some(k=>k in cols),hasL3:'l3' in cols,hasNotes:'notes' in cols,hasSystem:'system' in cols,hasDocs:'documents' in cols,cols};
+  for(let r=start;r<rows.length;r++){
+    const row=rows[r]||[],g=k=>k in cols?pmCell(row[cols[k]]):'',text=g('text');if(!text)continue;
+    P.steps.push({row:r+1,id:g('id'),text,lane:g('lane'),next:pmSplit(g('next')),labels:pmSplit(g('label')),decision:/^(y|yes|true|x|1|decision)$/i.test(g('decision')),notes:g('notes').split('\n').map(x=>x.trim()).filter(Boolean),system:g('system'),documents:g('documents'),l3:g('l3'),raci:{R:pmSplitR(g('R')),A:pmSplitR(g('A')),C:pmSplitR(g('C')),I:pmSplitR(g('I'))}});
+  }
+  return P;
+}
+async function pmReadFile(file){
+  const name=file.name,ext=(name.split('.').pop()||'').toLowerCase();
+  if(['pdf','png','jpg','jpeg','gif','webp','bmp','tif','tiff','heic','svg'].includes(ext))return {unsupported:'image',name};
+  if(['vsdx','vsd','vsdm'].includes(ext))return {unsupported:'visio',name};
+  if(ext==='txt'){const t=await file.text();return {name,rows:t.split(/\r?\n/).map(l=>l.replace(/^\s*(?:\d+[.)]|[-*\u2022])\s+/,'').trim()).filter(Boolean).map(l=>[l])}}
+  if(['xlsx','xls','xlsm','csv'].includes(ext)){const X=await pmLib(),buf=await file.arrayBuffer(),wb=ext==='csv'?X.read(new TextDecoder().decode(buf),{type:'string'}):X.read(buf,{type:'array'});
+    const nm=wb.SheetNames.find(n=>/^steps$/i.test(n))||wb.SheetNames[0];return {name,rows:X.utils.sheet_to_json(wb.Sheets[nm],{header:1,defval:'',blankrows:false})}}
+  return {unsupported:'other',name};
+}
+/* roles and lanes */
+function pmRoleLabels(tower){const C=pmCfg(),ab=C.laneAbbreviations||{},out=[];((C.towerRoles||{})[tower]||[]).forEach(r=>{out.push([r,r]);if(ab[r]&&ab[r]!==r)out.push([ab[r],r])});return out.sort((a,b)=>b[0].length-a[0].length)}
+function pmMatchRole(name,tower,extra){const n=PM_NORM(name);if(!n)return '';const x=(extra||[]).find(l=>PM_NORM(l)===n);if(x)return x;const h=pmRoleLabels(tower).find(r=>PM_NORM(r[0])===n);return h?h[1]:''}
+function pmGuessLane(text,tower,only){const t=PM_NORM(text);const list=only?only.map(l=>[l,l]).concat(pmRoleLabels(tower).filter(r=>only.includes(r[1]))).sort((a,b)=>b[0].length-a[0].length):pmRoleLabels(tower);const h=list.find(x=>{const l=PM_NORM(x[0]);return t===l||t.startsWith(l+' ')});return h?h[1]:''}
+const pmL3Ok=(code,tower)=>!!code&&Object.keys(DR.l3).some(k=>towerOfL2(k)===tower&&(DR.l3[k]||[]).some(f=>f.code===code));
+/* parsed steps -> the steps and arrows of a map. Returns the new roles that were not on the tower list. */
+function pmBuild(m,P,base){
+  const tower=m.tower,lanes=(m.laneOrder||[]).slice(),canon=n=>lanes.find(l=>l.toLowerCase()===String(n).toLowerCase())||'',newRoles=[],N=P.steps.length;
+  P.steps.forEach(s=>{let lane='';
+    if(s.lane){lane=canon(s.lane)||pmMatchRole(s.lane,tower)||s.lane;if(!canon(lane)&&!pmMatchRole(lane,tower)&&!newRoles.includes(lane))newRoles.push(lane)}
+    else lane=pmGuessLane(s.text,tower);
+    s._lane=canon(lane)||lane;if(s._lane&&!canon(s._lane))lanes.push(s._lane)});
+  const idOf=i=>'step-'+(base+i+1),byId={},byRow={},byText={};
+  P.steps.forEach((s,i)=>{if(s.id)byId[PM_NORM(s.id)]=i;byRow[String(i+1)]=i;(byText[PM_NORM(s.text)]=byText[PM_NORM(s.text)]||[]).push(i)});
+  const ref=x=>{const r=PM_NORM(x);if(!r)return undefined;if(r==='end'||r==='finish')return 'end';if(byId[r]!=null)return idOf(byId[r]);if(/^\d+$/.test(r)&&byRow[r]!=null)return idOf(byRow[r]);if(byText[r]&&byText[r].length===1)return idOf(byText[r][0]);return undefined};
+  const edges=[],steps=[];let unresolved=0;
+  if(N)edges.push({from:'start',to:idOf(0)});
+  P.steps.forEach((s,i)=>{
+    const nextId=i+1<N?idOf(i+1):'end',tg=s.next.map(ref);unresolved+=tg.filter(x=>x===undefined).length;const ok=tg.map((t,j)=>({to:t,label:s.labels[j]||''})).filter(x=>x.to);
+    if(s.decision){const y=ok[0]||{to:nextId,label:''},no=ok[1]||{to:'end',label:''};edges.push({from:idOf(i),to:y.to,label:(y.label||'YES').toUpperCase()},{from:idOf(i),to:no.to,label:(no.label||'NO').toUpperCase()})}
+    else if(ok.length)ok.forEach(x=>{const e={from:idOf(i),to:x.to};if(x.label)e.label=x.label;edges.push(e)});
+    else edges.push({from:idOf(i),to:nextId});
+    const st={id:idOf(i),n:i+1,type:s.decision?'decision':'step',lane:s._lane,col:i,row:0,text:s.text,notes:s.notes};
+    if(pmL3Ok(s.l3,tower))st.l3=s.l3;else st.l3='';
+    if(s.system)st.system=s.system;if(s.documents)st.documents=s.documents;
+    if(!s.decision){const R=k=>s.raci[k].map(x=>pmMatchRole(x,tower,lanes)||x);st.raci=P.hasRaci?{R:R('R'),A:R('A'),C:R('C'),I:R('I')}:{R:[],A:[],C:[],I:[]}}
+    steps.push(st)});
+  return {steps,edges,lanes,newRoles,unresolved};
+}
+const pmDefaultTitle=t=>!t||t==='New process map';
+/* apply a read file to the map (one undo step). Used by the setup and by the first import of a file. */
+function pmImport(P,fileName){
+  const m=pmCur();if(!m||!pmCanEdit(m))return null;
+  const base=Math.max(m.stepSeq||0,0,...(m.steps||[]).map(s=>+(String(s.id).replace('step-',''))||0)),B=pmBuild(m,P,base);
+  B.newRoles.forEach(r=>pmRegisterRole(m.tower,r));
+  pmEdit(null,`Drafted ${plural(B.steps.length,'step')} from ${fileName}`,mm=>{
+    mm.steps=B.steps;mm.edges=B.edges;mm.laneOrder=B.lanes;mm.stepSeq=base+B.steps.length;
+    mm.sourceFile={name:fileName,link:(mm.sourceFile&&mm.sourceFile.link)||''};
+    if(pmDefaultTitle(mm.title)||!String(mm.title).trim())mm.title=fileName.replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim();
+    pmRenumber(mm)});
+  return {steps:B.steps.length,roles:new Set(B.steps.map(s=>s.lane).filter(Boolean)).size,needLane:B.steps.filter(s=>!s.lane).length,unresolved:B.unresolved};
+}
+function pmDraftRaci(m){m.steps.forEach(s=>{if((s.type||'step')==='step'&&s.lane&&!pmHasRaci(s))s.raci={R:[s.lane],A:[s.lane],C:[],I:[]}})}
+const pmComplete=m=>(m.steps||[]).some(s=>s.text&&s.lane);
+/* ---------- Excel: template, export, newer version ---------- */
+function pmRowsOf(m){
+  const E=KMMaps.edgesOf(m);
+  return (m.steps||[]).map(s=>{const out=E.filter(e=>e.from===s.id),lb=out.map(e=>e.label||''),r=k=>((s.raci||{})[k]||[]).join('; ');
+    return [s.id,s.text,s.lane,out.map(e=>e.to==='end'?'End':e.to).join('; '),lb.some(Boolean)?lb.join('; '):'',s.type==='decision'?'Yes':'',s.l3||'',(s.notes||[]).join('\n'),s.system||'',s.documents||'',r('R'),r('A'),r('C'),r('I')]});
+}
+function pmSheet(X,rows){const ws=X.utils.aoa_to_sheet([PM_HEAD].concat(rows));ws['!cols']=[10,60,22,18,14,10,10,40,18,22,16,16,16,16].map(w=>({wch:w}));return ws}
+async function pmBlob(X,wb){const out=X.write(wb,{type:'array',bookType:'xlsx'});return new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+async function pmTemplate(){
+  const X=await pmLib(),ex=(PUB.processMaps||[]).find(x=>x.id==='co-o2d-packed-cip-cif-cfr')||pmGet('co-o2d-packed-cip-cif-cfr'),wb=X.utils.book_new();
+  const rows=ex?pmRowsOf(Object.assign({},ex,{steps:ex.steps.slice(0,4),edges:KMMaps.edgesOf(ex).filter(e=>e.to!=='end'&&e.from!=='start').filter(e=>ex.steps.slice(0,4).some(s=>s.id===e.from)).map(e=>ex.steps.slice(0,4).some(s=>s.id===e.to)?e:{from:e.from,to:'end'})})):[];
+  X.utils.book_append_sheet(wb,pmSheet(X,rows),'Steps');
+  const how=[['How to fill this in'],[''],['Fill in the Steps sheet: one row per step, in the order the work happens. The four rows already there are examples from the Customer Operations packed export process. Replace or delete them.'],[''],['Only two columns are required: Step text and Lane. Everything else is optional.'],[''],['Column','What to write','Required?'],
+    ['Step ID','A short name for the step, for example S1, S2. Needed only if you use “Next step(s)”. Leave empty and the steps follow each other in order.','No'],
+    ['Step text','What happens, in plain words, as you would say it.','Yes'],
+    ['Lane','Who does the step (a team or role). It becomes a row in the map. Leave it empty and the page guesses from how the step starts; you can fix it afterwards.','Yes'],
+    ['Next step(s)','The Step ID of the step that comes next. For a split, list two IDs separated by ; . Write End when the process ends here.','No'],
+    ['Branch label','A label on the arrow, for example Yes; No. Same order as Next step(s).','No'],
+    ['Decision','Write Yes if the step is a yes/no question. Its first next step is the Yes path, the second is the No path.','No'],
+    ['L3','The function code the step belongs to, for example 1.1.4.2. This is how the map appears on the right service pages.','No'],
+    ['Notes','Extra points about the step. One per line inside the cell.','No'],['System','The system used, for example SAP.','No'],['Documents','Documents, forms or templates used.','No'],
+    ['R, A, C, I','Roles that are Responsible, Accountable, Consulted and Informed. Separate several roles with ; . Leave empty and an Accountable role is drafted from the Lane.','No'],
+    [''],['After you upload the file you review every step on screen. Nothing is published until someone approves it.']];
+  const ws=X.utils.aoa_to_sheet(how);ws['!cols']=[{wch:16},{wch:100},{wch:10}];X.utils.book_append_sheet(wb,ws,'How to fill this in');
+  await saveBlob(await pmBlob(X,wb),'process-map-template.xlsx');
+}
+async function pmExport(m){const X=await pmLib(),wb=X.utils.book_new();X.utils.book_append_sheet(wb,pmSheet(X,pmRowsOf(m)),'Steps');await saveBlob(await pmBlob(X,wb),(slug(m.title||'process-map')||'process-map')+'.xlsx')}
+/* what a newer file would change, matched by Step ID or (without one) by position and text */
+function pmCompare(m,P){
+  const cur=m.steps,used=new Set(),match=new Array(P.steps.length).fill(null),sameSet=(a,b)=>JSON.stringify([...a].sort())===JSON.stringify([...b].sort());
+  P.steps.forEach((s,i)=>{if(s.id){const c=cur.find(x=>x.id.toLowerCase()===s.id.toLowerCase());if(c&&!used.has(c.id)){match[i]=c;used.add(c.id)}}});
+  P.steps.forEach((s,i)=>{if(match[i]||s.id)return;const c=cur.filter(x=>!used.has(x.id)&&PM_NORM(x.text)===PM_NORM(s.text));if(c.length===1){match[i]=c[0];used.add(c[0].id)}});
+  P.steps.forEach((s,i)=>{if(match[i]||s.id)return;const c=cur[i];if(c&&!used.has(c.id)){match[i]=c;used.add(c.id)}});
+  const ch=[],lanes=m.laneOrder||[],canon=n=>lanes.find(l=>l.toLowerCase()===String(n).toLowerCase())||pmMatchRole(n,m.tower)||n;
+  P.steps.forEach((s,i)=>{const c=match[i],num=c?pmNum(m,c):0;
+    if(!c){ch.push({kind:'added',idx:i,text:`New step: “${pmShort(s.text,70)}”${s.lane?' in '+canon(s.lane):''}`});return}
+    if(c.text!==s.text)ch.push({kind:'text',idx:i,id:c.id,text:`Step ${num} text changed: “${pmShort(c.text,50)}” → “${pmShort(s.text,50)}”`});
+    if(P.hasLane&&s.lane&&canon(s.lane)!==c.lane)ch.push({kind:'lane',idx:i,id:c.id,text:`Step ${num} moves from ${c.lane||'no lane'} to ${canon(s.lane)}`});
+    if(P.hasRaci&&(c.type||'step')==='step'){const a=['R','A','C','I'].map(k=>k+':'+[...(c.raci&&c.raci[k]||[])].sort().join('|')).join(' '),b=['R','A','C','I'].map(k=>k+':'+s.raci[k].map(x=>pmMatchRole(x,m.tower,lanes)||x).sort().join('|')).join(' ');if(a!==b)ch.push({kind:'raci',idx:i,id:c.id,text:`Step ${num} RACI changed`})}
+    if(P.hasL3&&s.l3&&pmL3Ok(s.l3,m.tower)&&s.l3!==(c.l3||''))ch.push({kind:'l3',idx:i,id:c.id,text:`Step ${num} function (L3) changed: ${c.l3||'none'} → ${s.l3}`});
+    if(P.hasNotes&&JSON.stringify(s.notes)!==JSON.stringify((c.notes||[]).map(x=>String(x).trim()).filter(Boolean)))ch.push({kind:'notes',idx:i,id:c.id,text:`Step ${num} notes changed`});
+    if((P.hasSystem&&s.system!==(c.system||''))||(P.hasDocs&&s.documents!==(c.documents||'')))ch.push({kind:'detail',idx:i,id:c.id,text:`Step ${num} system or documents changed`});
+  });
+  cur.forEach(c=>{if(!used.has(c.id))ch.push({kind:'removed',id:c.id,text:`Step ${pmNum(m,c)} removed: “${pmShort(c.text,60)}”`})});
+  ch.forEach((c,i)=>{c.n=i});return {changes:ch,match};
+}
+function pmApplyChanges(m,P,cmp,ok){
+  const pick=(kind,idx)=>cmp.changes.find(c=>c.kind===kind&&c.idx===idx&&ok.has(c.n)),tower=m.tower;
+  const roleOf=n=>{const hit=m.laneOrder.find(l=>l.toLowerCase()===String(n).toLowerCase())||pmMatchRole(n,tower,m.laneOrder);if(hit){if(!m.laneOrder.includes(hit))m.laneOrder.push(hit);return hit}pmRegisterRole(tower,n);m.laneOrder.push(n);return n};
+  let prev=null;
+  P.steps.forEach((s,i)=>{const c=cmp.match[i];
+    if(!c){if(pick('added',i)){const ns=pmAddAfter(m,prev);ns.text=s.text;ns.lane=s.lane?roleOf(s.lane):'';ns.notes=s.notes.slice();if(pmL3Ok(s.l3,tower))ns.l3=s.l3;if(s.system)ns.system=s.system;if(s.documents)ns.documents=s.documents;
+      if(s.decision)pmSetType(m,ns,'decision');ns.raci=P.hasRaci&&!s.decision?{R:s.raci.R,A:s.raci.A,C:s.raci.C,I:s.raci.I}:(s.decision?ns.raci:{R:ns.lane?[ns.lane]:[],A:ns.lane?[ns.lane]:[],C:[],I:[]});prev=ns.id}return}
+    const t=m.steps.find(x=>x.id===c.id);prev=t.id;
+    if(pick('text',i))t.text=s.text;if(pick('lane',i))t.lane=roleOf(s.lane);
+    if(pick('raci',i))t.raci={R:s.raci.R.map(x=>pmMatchRole(x,tower,m.laneOrder)||x),A:s.raci.A.map(x=>pmMatchRole(x,tower,m.laneOrder)||x),C:s.raci.C.map(x=>pmMatchRole(x,tower,m.laneOrder)||x),I:s.raci.I.map(x=>pmMatchRole(x,tower,m.laneOrder)||x)};
+    if(pick('l3',i))t.l3=s.l3;if(pick('notes',i))t.notes=s.notes.slice();
+    if(pick('detail',i)){if(P.hasSystem){if(s.system)t.system=s.system;else delete t.system}if(P.hasDocs){if(s.documents)t.documents=s.documents;else delete t.documents}}});
+  cmp.changes.filter(c=>c.kind==='removed'&&ok.has(c.n)).forEach(c=>{if(m.steps.some(x=>x.id===c.id))pmDelStep(m,c.id)});
+}
+async function pmNewerChosen(file){
+  const m=pmCur();if(!m||!pmCanEdit(m)||!file)return;
+  let R;try{R=await pmReadFile(file)}catch(e){return infoDlg('Could not read the file',`<p>${esc(e.message)}</p>`)}
+  if(R.unsupported)return infoDlg('This file cannot be read',`<p>${esc(pmUnsupportedText(R))}</p>`);
+  const P=pmParseRows(R.rows);if(!P.steps.length)return infoDlg('No steps found',`<p>The file has no step text. Use the Excel template, or a file with one step per line.</p>`);
+  const cmp=pmCompare(m,P);
+  const mo=modal(`<h2>What would change</h2><p class="sub">${esc(file.name)} compared with this map. Steps are matched by Step ID${P.hasIds?'':' (this file has none, so by position and text)'}. Tick the changes you accept. Step ids are kept, so links never break.</p>
+   ${cmp.changes.length?`<ul class="ol pm-chg">${cmp.changes.map(c=>`<li><label><input type="checkbox" data-n="${c.n}" checked> <span class="pill p-role">${esc({added:'Added',text:'Text',lane:'Lane',raci:'RACI',l3:'L3',notes:'Notes',detail:'Details',removed:'Removed'}[c.kind])}</span> ${esc(c.text)}</label></li>`).join('')}</ul>`:'<p class="okrow">No differences: this file matches the map.</p>'}
+   <div class="acts"><button type="button" class="btn" data-x="c">Cancel</button>${cmp.changes.length?'<button type="button" class="btn primary" data-x="ok">Apply the ticked changes</button>':''}</div>`,{label:'What would change',wide:true});
+  mo.el.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='c')return mo.close();
+    const ok=new Set($$('input[data-n]:checked',mo.el).map(x=>+x.dataset.n));if(!ok.size)return mo.close();mo.close();
+    pmEdit(null,`Updated from ${file.name}: ${plural(ok.size,'change')}`,mm=>pmApplyChanges(mm,P,cmp,ok));pmAfter(true);toast(`${plural(ok.size,'change')} applied. You can undo this.`)});
+}
+const pmUnsupportedText=R=>R.unsupported==='image'?'Reading flowcharts from PDFs and images needs an AI reading service that IT would provide. For now, use the Excel template or paste the steps.':R.unsupported==='visio'?'Visio files (.vsdx) cannot be read yet. Use the Excel template, or paste the steps.':'This kind of file cannot be read. Use the Excel template, a CSV file, or paste the steps.';
+
+/* ---------- the five-step setup ("New map") ---------- */
+const PM_WSTEPS=['Basics','Who is involved','Steps','RACI','Review and publish'];
+function pmWizCheck(m,n){
+  if(n===1){if(pmDefaultTitle(m.title)||!String(m.title).trim())return 'Give the map a name.';if(!m.homeL2)return 'Choose the home service (L2).'}
+  if(n===2&&!(m.laneOrder||[]).length)return 'Add at least one role.';
+  if(n===3){const st=m.steps||[];if(!st.length)return 'Add at least one step.';if(st.some(s=>!String(s.text||'').trim()))return 'Every step needs some text.';if(st.some(s=>!s.lane||!(m.laneOrder||[]).includes(s.lane)))return 'Pick a lane for every step.'}
+  return '';
+}
+const pmWizDone=(m,n)=>n<PMS.wmax&&n!==PMS.wiz&&(n>3||!pmWizCheck(m,n));
+function pmWizHeadHtml(m){
+  const un=pmUndoN(),re=PMS.redo.length;
+  return `<div class="row between"><div><button type="button" class="linkbtn" data-pm="list">← All process maps</button><div id="pmTop"><h1 style="margin:4px 0">New process map</h1><div class="row">${towerPills([m.tower])} <span class="muted">${esc(pmDefaultTitle(m.title)?'':m.title)}</span></div></div></div>
+   <div class="pm-undo"><button type="button" class="btn small" data-pm="undo" ${un?'':'disabled'} title="Ctrl+Z">Undo (${un})</button> <button type="button" class="btn small" data-pm="redo" ${re?'':'disabled'} title="Ctrl+Y">Redo (${re})</button><div class="muted small" id="pmSaved">${PMS.saved?'Draft saved automatically '+esc(PMS.saved):'Your draft saves automatically'}</div></div></div>
+   <div id="pmBanners"></div><div class="pm-actions"><span class="pm-sec"><button type="button" class="btn small" data-pm="wizExit">Open the full editor instead</button></span></div><p class="pm-hint" id="pmHint"></p>`;
+}
+function pmWizProgress(m){
+  return `<ol class="pm-prog" aria-label="Setup steps">${PM_WSTEPS.map((l,i)=>{const n=i+1,on=n===PMS.wiz,dn=pmWizDone(m,n);return `<li class="${on?'on':''} ${dn?'done':''}"><button type="button" data-pm="wizGo" data-n="${n}" ${n>PMS.wmax?'disabled':''} ${on?'aria-current="step"':''}><i aria-hidden="true">${dn?'✔':n}</i><span>${esc(l)}</span>${dn?'<span class="sr"> (done)</span>':''}</button></li>`}).join('')}</ol>`;
+}
+function pmWizBasics(m){
+  const a=ME(),sup=a.type==='superadmin',ts=towersOf(a).filter(t=>can(a,'map.create',t)),l2s=L2S().filter(x=>towerOfL2(x.code)===m.tower),up=PMS.start==='upload',I=PMS.imp,U=PMS.unsup;
+  let imp='';
+  if(U)imp=`<div class="banner warn" role="status"><p><b>${esc(U.name)}</b></p><p>${esc(pmUnsupportedText({unsupported:U.kind}))}</p><div class="row"><button type="button" class="btn small" data-pm="template">Download Excel template</button> <button type="button" class="btn small" data-pm="wizExample">See an example</button></div></div>`;
+  else if(I&&I.err)imp=`<div class="banner warn" role="alert">${esc(I.err)}</div>`;
+  else if(I&&I.demo)imp=`<div class="banner info" role="status"><p><b>Demo draft.</b> This is the Customer Operations packed export map, loaded as an example so you can see how a finished draft looks. Replace it with your own steps before you send it for approval.</p><button type="button" class="btn small primary" data-pm="wizReview">Review the steps</button></div>`;
+  else if(I)imp=`<div class="banner ok" role="status"><p><b>Drafted from ${esc(I.name)}: ${plural(I.steps,'step')}, ${plural(I.roles,'role')}, ${I.needLane} need a lane.</b></p>${I.unresolved?`<p class="small">${plural(I.unresolved,'“next step” reference')} could not be matched and ${I.unresolved===1?'was':'were'} ignored.</p>`:''}<button type="button" class="btn small primary" data-pm="wizReview">Review the steps</button></div>`;
+  return `<div class="pm-cards" role="radiogroup" aria-label="How do you want to start?">
+    <button type="button" role="radio" aria-checked="${!up}" class="pm-card ${up?'':'on'}" data-pm="wizStart" data-s="scratch"><b>Start from scratch</b><span>Type or paste the steps yourself.</span></button>
+    <button type="button" role="radio" aria-checked="${up}" class="pm-card ${up?'on':''}" data-pm="wizStart" data-s="upload"><b>Upload an existing workflow</b><span>An Excel, CSV or text file with the steps.</span></button></div>
+   ${up?`<div class="pm-upload gap"><div class="fld"><label for="pmFile">Choose your workflow file</label><input id="pmFile" type="file" accept=".xlsx,.xls,.csv,.txt,.vsdx,.pdf,.png,.jpg,.jpeg" data-pmw="file"><p class="hint">Excel (.xlsx, .xls), CSV or a text file with one step per line. The steps are read into this setup as an editable draft. The file is not attached to the map.</p></div><div class="row"><button type="button" class="btn small" data-pm="template">Download Excel template</button></div>${imp}</div>`:''}
+   <div class="g2"><div class="fld"><label for="pmWName">Map name</label><input id="pmWName" type="text" data-pmf="title" value="${esc(pmDefaultTitle(m.title)?'':m.title)}" placeholder="For example: Order to cash, packed export"></div>
+    <div class="fld"><span class="lb" id="pmWTL">Tower</span>${sup&&ts.length>1?`<select aria-labelledby="pmWTL" data-pmw="tower">${ts.map(t=>pmOpt(t,towerName(t),t===m.tower)).join('')}</select>`:`<p class="pm-locked" aria-labelledby="pmWTL">${LOCK_SVG} ${esc(towerName(m.tower))}</p>`}</div></div>
+   <div class="fld"><label for="pmWHome">Home service (L2)</label><select id="pmWHome" data-pmf="homeL2">${l2s.map(x=>pmOpt(x.code,x.code+' '+x.name,x.code===m.homeL2)).join('')}${l2s.some(x=>x.code===m.homeL2)?'':pmOpt('','Choose a service',true)}</select><p class="hint">The map also appears on other service pages automatically, based on the L3 you tag on each step.</p></div>`;
+}
+function pmWizRoles(m){
+  const L=m.laneOrder||[];
+  return `<p class="sub">Who takes part in this process? Each role becomes a lane in the map, in this order from top to bottom.</p>${pmRoleBox('lane','Add a role')}
+   <ol class="pm-chips2" aria-label="Roles in this map">${L.map((l,i)=>`<li><b>${i+1}</b><span>${esc(l)}</span><button type="button" class="btn small" data-pm="laneUp" data-i="${i}" ${i?'':'disabled'} aria-label="Move ${esc(l)} up">Move up</button><button type="button" class="btn small" data-pm="laneDel" data-i="${i}" aria-label="Remove ${esc(l)}">Remove</button></li>`).join('')||'<li class="muted">No roles yet. Type in the box above and press Enter.</li>'}</ol>`;
+}
+function pmWizStepRow(m,s){
+  const dec=s.type==='decision',n=pmNum(m,s),bad=!s.lane||!(m.laneOrder||[]).includes(s.lane),others=m.steps.filter(x=>x.id!==s.id),E=KMMaps.edgesOf(m).filter(e=>e.from===s.id),no=E.find(e=>e.label==='NO')||(E[1]||null);
+  return `<li class="pm-srow ${bad?'bad':''}" data-row="${esc(s.id)}"><b class="pm-n">${n}</b>
+   <div class="fld pm-st-text"><label for="wT-${esc(s.id)}">Step ${n} text</label><textarea id="wT-${esc(s.id)}" rows="2" data-pmw="text" data-id="${esc(s.id)}">${esc(s.text)}</textarea></div>
+   <div class="fld"><label for="wL-${esc(s.id)}">Lane</label><select id="wL-${esc(s.id)}" data-pmw="lane" data-id="${esc(s.id)}" ${bad?`aria-invalid="true" aria-describedby="wLe-${esc(s.id)}"`:''}>${bad?pmOpt('','Pick a lane',true):''}${(m.laneOrder||[]).map(l=>pmOpt(l,l,l===s.lane)).join('')}</select>${bad?`<span class="pm-red" id="wLe-${esc(s.id)}" role="alert">Pick a lane</span>`:''}</div>
+   <div class="fld"><label for="wY-${esc(s.id)}">Type</label><select id="wY-${esc(s.id)}" data-pmw="type" data-id="${esc(s.id)}">${pmOpt('step','Step',!dec)}${pmOpt('decision','Yes/No decision',dec)}</select></div>
+   <div class="fld pm-l3"><label for="wF-${esc(s.id)}">Function (L3)</label><select id="wF-${esc(s.id)}" data-pmw="l3" data-id="${esc(s.id)}">${pmL3Options(m,s.l3,'No function yet')}</select></div>
+   ${dec?`<div class="fld"><label for="wN-${esc(s.id)}">If No, go to</label><select id="wN-${esc(s.id)}" data-pmw="no" data-id="${esc(s.id)}">${pmOpt('end','End',!no||no.to==='end')}${others.map(x=>pmOpt(x.id,`Step ${pmNum(m,x)}: ${pmShort(x.text,40)}`,no&&no.to===x.id)).join('')}</select><p class="hint small">Yes goes to the next step.</p></div>`:''}
+   <div class="pm-srow-x"><button type="button" class="btn small danger" data-pm="wizDel" data-id="${esc(s.id)}" aria-label="Delete step ${n}">Delete</button></div></li>`;
+}
+function pmWizSteps(m){
+  const st=m.steps||[];
+  return `<p class="sub">What happens, in order? Paste the steps one per line, or add them one at a time.</p>
+   <div class="fld"><label for="pmPaste">Paste your steps, one per line</label><textarea id="pmPaste" rows="4" data-pmw="paste" placeholder="One step per line">${esc(PMS.paste)}</textarea></div>
+   <div class="row"><button type="button" class="btn" data-pm="wizPaste">Add these steps</button><button type="button" class="btn" data-pm="wizAdd">Add step</button><button type="button" class="btn danger" data-pm="wizReset" ${st.length?'':'disabled'}>Start over</button></div>
+   ${st.length?`<ol class="pm-srows" aria-label="Steps">${st.map(s=>pmWizStepRow(m,s)).join('')}</ol>`:'<p class="muted">No steps yet.</p>'}`;
+}
+function pmWizRaci(m){
+  return `<p class="sub">Who is Responsible, Accountable, Consulted or Informed for each step? An Accountable (A) is already drafted for whoever does each step. <b>You can skip this step</b>: the map keeps its RACI as a draft until the tower head confirms it.</p>${pmRaciHtml(m)}`;
+}
+function pmWizSummary(m){
+  const st=m.steps||[],dec=st.filter(s=>s.type==='decision').length,home=l2Info(m.homeL2),oth=KMMaps.linkedL2(m).filter(c=>c!==m.homeL2),L=m.laneOrder||[];
+  return `<ul class="pm-sum"><li><b>${esc(m.title)}</b> · ${esc(towerName(m.tower))}</li><li>${plural(L.length,'lane')}: ${esc(L.join(', ')||'none')}</li><li>${plural(st.length,'step')}, of which ${plural(dec,'yes/no decision')}</li>
+   <li>Home service: ${esc(m.homeL2)} ${esc(home?home.name:'')}</li><li>Also appears on: ${oth.length?oth.map(c=>esc(c+' '+((l2Info(c)||{}).name||''))).join(', '):'no other service pages yet. Tag steps with a function (L3) in step 3 to add them.'}</li>
+   <li>RACI: ${m.raciStatus==='Confirmed'?'confirmed':'draft, to be confirmed later'}</li></ul>`;
+}
+function pmWizReview(m){
+  const chk=pmChecks(m),ap=pmCanApprove(m);
+  return `<p class="sub">Check the summary, then send the map on. Nothing goes on the site until it is approved and published.</p>${pmWizSummary(m)}
+   <div aria-live="polite">${pmChecksHtml(m)}</div>
+   <div class="pm-actions">${ap?`<button type="button" class="btn primary" data-pm="approve" ${chk.length?'disabled':''}>Approve and publish</button>`:`<button type="button" class="btn primary" data-pm="send" ${chk.length?'disabled':''}>Send for approval</button>`}<button type="button" class="btn" data-pm="wizDraft">Save as draft</button></div>
+   <p class="pm-hint">${chk.length?'Fix the checks above first. Go back to the step that needs it.':ap?'This marks the map Approved with your name and today’s date, then opens the Publish dialog.':esc(pmApproverName(m))+' will see this map under “Waiting for approval”.'}</p>`;
+}
+function pmWizBody(m){
+  const n=PMS.wiz,body=[null,pmWizBasics,pmWizRoles,pmWizSteps,pmWizRaci,pmWizReview][n](m);
+  return `${pmWizProgress(m)}<h2 id="pmWH" tabindex="-1">${n}. ${esc(PM_WSTEPS[n-1])}</h2><div class="pm-wbody gap">${body}</div>
+   <p class="pm-red" id="pmWMsg" role="alert">${esc(PMS.wmsg||'')}</p>
+   <div class="acts pm-wnav"><button type="button" class="btn" data-pm="wizBack" ${n>1?'':'disabled'}>Back</button>${n<5?'<button type="button" class="btn primary" data-pm="wizNext">Next</button>':''}</div>`;
+}
+function pmWizEditorHtml(m){
+  return `<div id="pmEditor" class="pm-wiz"><div id="pmHead">${pmHeadHtml(m)}</div>
+   <section class="panel pad gap"><div id="pmTab">${pmWizBody(m)}</div></section>
+   <section class="panel pad gap"><h2>Live preview</h2><p class="sub">The map as it is so far. It updates with every change, and long maps are split into readable sections.</p><div id="pmPrev"></div></section></div>`;
+}
+/* preview: split into parts of six steps so that it stays readable as the map grows */
+function pmWizPreview(host,m){
+  const st=m.steps||[];
+  if(!st.length){host.innerHTML='<p class="sub">The map appears here as soon as you add steps.</p>';return}
+  const E=KMMaps.edgesOf(m),SZ=6,parts=[];for(let i=0;i<st.length;i+=SZ)parts.push(st.slice(i,i+SZ));
+  host.innerHTML=parts.map((p,i)=>`${parts.length>1?`<h3>Part ${i+1} of ${parts.length} · steps ${st.indexOf(p[0])+1}–${st.indexOf(p[p.length-1])+1}</h3>`:''}<div class="pm-part" id="pmPart${i}"></div>`).join('');
+  const ctls=[];
+  parts.forEach((p,i)=>{
+    const ids=new Set(p.map(s=>s.id)),used=[];p.forEach(s=>{const l=s.lane||'Pick a lane';if(!used.includes(l))used.push(l)});
+    const lanes=(m.laneOrder||[]).filter(l=>used.includes(l)).concat(used.filter(l=>!(m.laneOrder||[]).includes(l)));
+    const edges=E.filter(e=>(ids.has(e.from)||(e.from==='start'&&i===0&&ids.has(e.to)))&&(ids.has(e.to)||(e.to==='end'&&i===parts.length-1)));
+    const sub={id:m.id+'-part'+(i+1),title:m.title,tower:m.tower,homeL2:m.homeL2,status:'Draft',raciStatus:m.raciStatus||'Draft',detailLevel:m.detailLevel,laneOrder:lanes,
+      steps:p.map((s,j)=>Object.assign({},s,{col:j,row:0,lane:s.lane||'Pick a lane'})),edges};
+    const h=$('#pmPart'+i,host);
+    try{const c=KMMaps.render(h,sub,{data:DR,terms:DR.glossary,mode:'lanes',raci:PMS.raciOn,onRaci:v=>{PMS.raciOn=v}});c.fit();ctls.push(c)}catch(err){h.innerHTML='<p class="sub">This part could not be drawn: '+esc(err.message)+'</p>'}
+  });
+  PMS.ctl={destroy(){ctls.forEach(c=>{try{c.destroy()}catch(e){}})},select(){}};
+}
+/* moving between steps */
+function pmWizGo(n){
+  const m=pmCur();if(!m)return;pmEnd();
+  if(n>PMS.wiz)for(let k=PMS.wiz;k<n;k++){const msg=pmWizCheck(m,k);if(msg){PMS.wmsg=msg;pmTabBox();return}}
+  if(n>=4&&m.steps.some(s=>(s.type||'step')==='step'&&s.lane&&!pmHasRaci(s)))pmEdit(null,'RACI drafted: an A for whoever does each step',mm=>pmDraftRaci(mm),{rules:false});
+  PMS.wiz=n;PMS.wmax=Math.max(PMS.wmax,n);PMS.wmsg='';pmRenderAll();const h=$('#pmWH');if(h)h.focus();
+}
+const pmHasRaci=s=>!!(s.raci&&['R','A','C','I'].some(k=>(s.raci[k]||[]).length));
+function pmWizField(el,isInput){
+  const m=pmCur();if(!m||!pmCanEdit(m))return;const f=el.dataset.pmw,id=el.dataset.id,s=id?m.steps.find(x=>x.id===id):null,v=el.value,n=s?pmNum(m,s):0;
+  if(f==='paste'){PMS.paste=v;return}
+  if(f==='text'){if(!isInput||!s)return;pmEdit('t:wtext:'+id,`Step ${n} text edited`,()=>{s.text=v});return pmAfter(false)}
+  if(isInput)return;
+  const back=()=>{const e=$(`[data-pmw=${f}][data-id="${id}"]`);if(e)e.focus()};
+  switch(f){
+    case 'file':{const file=el.files&&el.files[0];el.value='';return pmWizFile(file)}
+    case 'newer':{const file=el.files&&el.files[0];el.value='';return pmNewerChosen(file)}
+    case 'tower':if(v===m.tower)return;pmEdit(null,`Tower changed to ${towerName(v)}`,mm=>{mm.tower=v;const l2=L2S().find(x=>towerOfL2(x.code)===v);mm.homeL2=l2?l2.code:'';if(!mm.steps.length)mm.laneOrder=[]});return pmAfter(true);
+    case 'lane':if(!s)return;pmEdit(null,`Step ${n} moved to lane ${v||'none'}`,()=>{const old=s.lane,r=s.raci;if(r&&old&&JSON.stringify(r)===JSON.stringify({R:[old],A:[old],C:[],I:[]}))s.raci=v?{R:[v],A:[v],C:[],I:[]}:{R:[],A:[],C:[],I:[]};s.lane=v});pmAfter(true);return back();
+    case 'type':if(!s)return;pmEdit(null,`Step ${n} changed to ${v==='decision'?'a yes/no decision':'a step'}`,()=>pmSetType(m,s,v));pmAfter(true);return back();
+    case 'no':if(!s)return;pmEdit(null,`Step ${n}: if No, go to ${v==='end'?'End':'another step'}`,()=>{const E=KMMaps.edgesOf(m).filter(e=>e.from===s.id),y=E.find(e=>e.label==='YES')||E[0];pmSetNext(m,s.id,[{to:y?y.to:'end',label:'YES'},{to:v,label:'NO'}])});pmAfter(true);return back();
+    case 'l3':if(!s)return;pmEdit(null,`Step ${n} function (L3) changed`,()=>{s.l3=v});pmAfter(true);return back();
+  }
+}
+async function pmWizFile(file){
+  const m=pmCur();if(!file||!m||!pmCanEdit(m))return;PMS.unsup=null;PMS.imp=null;
+  let R;try{R=await pmReadFile(file)}catch(e){PMS.imp={err:e.message};return pmTabBox()}
+  if(R.unsupported){PMS.unsup={kind:R.unsupported,name:file.name};return pmTabBox()}
+  const P=pmParseRows(R.rows);
+  if(!P.steps.length){PMS.imp={err:`No steps were found in ${file.name}. Use the Excel template, or a file with one step per line.`};return pmTabBox()}
+  PMS.imp=Object.assign(pmImport(P,file.name),{name:file.name});PMS.wmsg='';pmAfter(true);
+  const t=$('#pmWH');if(t)t.focus();
+}
+/* "See an example": the Customer Operations packed export map, loaded as a clearly labelled demo draft */
+function pmWizExample(){
+  const m=pmCur(),src=(PUB.processMaps||[]).find(x=>x.id==='co-o2d-packed-cip-cif-cfr')||pmGet('co-o2d-packed-cip-cif-cfr');
+  if(!m||!pmCanEdit(m))return;if(!src)return infoDlg('No example available','<p>The example map is not in this data file.</p>');
+  const base=m.stepSeq||0,map={};src.steps.forEach((s,i)=>{map[s.id]='step-'+(base+i+1)});
+  pmEdit(null,'Loaded the demo draft (packed export example)',mm=>{
+    mm.steps=clone(src.steps).map((s,i)=>Object.assign(s,{id:map[src.steps[i].id],n:i+1}));
+    mm.edges=KMMaps.edgesOf(src).map(e=>{const o=Object.assign({},e);if(map[e.from])o.from=map[e.from];if(map[e.to])o.to=map[e.to];return o});
+    mm.laneOrder=src.laneOrder.slice();mm.stepSeq=base+src.steps.length;mm.title='DEMO DRAFT – '+src.title;mm.raciStatus='Draft';delete mm.sourceFile});
+  PMS.imp={demo:true,name:'',steps:src.steps.length};PMS.unsup=null;pmAfter(true);const t=$('#pmWH');if(t)t.focus();
+}
+
+function pmMainDone(){if(PMS.wiz){PMS.wiz=null;PMS.tab='steps';renderView()}else pmRenderAll()}
+Object.assign(PMA,{
+  template:()=>pmTemplate().catch(e=>infoDlg('Could not make the template',`<p>${esc(e.message)}</p>`)),
+  export:()=>{const m=pmCur();if(m)pmExport(m).catch(e=>infoDlg('Could not make the file',`<p>${esc(e.message)}</p>`))},
+  newer:()=>{const i=$('#pmNewer');if(i)i.click()},
+  wizStart:b=>{PMS.start=b.dataset.s;pmTabBox()},
+  wizGo:b=>pmWizGo(+b.dataset.n),wizNext:()=>pmWizGo(PMS.wiz+1),wizBack:()=>{if(PMS.wiz>1)pmWizGo(PMS.wiz-1)},
+  wizReview:()=>{PMS.wmax=Math.max(PMS.wmax,3);PMS.wiz=3;PMS.wmsg='';pmRenderAll();const h=$('#pmWH');if(h)h.focus()},
+  wizExample:pmWizExample,
+  wizExit:()=>{pmEnd();PMS.wiz=null;PMS.tab='steps';renderView()},
+  wizDraft:()=>{pmEnd();PMS.wiz=null;pmLeave(true);toast('Saved as a draft. Open it from the list to carry on.')},
+  wizPaste:()=>{const m=pmCur(),ta=$('#pmPaste'),lines=(ta?ta.value:'').split(/\r?\n/).map(l=>l.replace(/^\s*(?:\d+[.)]|[-*\u2022])\s+/,'').trim()).filter(Boolean);
+    if(!lines.length){PMS.wmsg='Paste at least one step first, one per line.';pmTabBox();return}
+    pmEdit(null,`${plural(lines.length,'step')} added from pasted text`,mm=>{lines.forEach(t=>{const s=pmAddAfter(mm,null);s.text=t;s.lane=pmGuessLane(t,mm.tower,mm.laneOrder)||'';s.raci={R:[],A:[],C:[],I:[]}})});
+    PMS.paste='';PMS.wmsg='';pmAfter(true)},
+  wizAdd:()=>{pmEdit(null,`Step ${pmCur().steps.length+1} added`,mm=>{const s=pmAddAfter(mm,null);if(!(mm.laneOrder||[]).includes(s.lane))s.lane='';s.raci={R:[],A:[],C:[],I:[]}});pmAfter(true);const t=$$('[data-pmw=text]').pop();if(t)t.focus()},
+  wizDel:b=>{const m=pmCur(),s=m.steps.find(x=>x.id===b.dataset.id);if(!s)return;const n=pmNum(m,s);pmEdit(null,`Step ${n} deleted`,mm=>pmDelStep(mm,s.id));pmAfter(true);toast(`Step ${n} deleted.`,pmUndo)},
+  wizReset:()=>{const m=pmCur();if(!m||!m.steps.length)return;const n=m.steps.length;pmEdit(null,`Start over: ${plural(n,'step')} cleared`,mm=>{mm.stepSeq=Math.max(mm.stepSeq||0,...mm.steps.map(x=>+(String(x.id).replace('step-',''))||0));mm.steps=[];mm.edges=[]});PMS.imp=null;pmAfter(true);toast('All steps cleared. You can undo this.',pmUndo)}
+});
+
 /* ---------- Settings: roles, short names and colours (AdminPE edits; everyone else reads plain text) ---------- */
 function pmMergeRole(from,to,tower){
   let n=0;const swap=a=>Array.isArray(a)?a.map(x=>x===from?to:x).filter((x,i,r)=>r.indexOf(x)===i):a;

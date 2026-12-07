@@ -172,6 +172,7 @@ h3.sec{margin:0 0 10px;font-size:15px}
 .mappills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pill.p-fix{background:var(--warn-bg);color:var(--warn);cursor:help}.pill.p-level{background:var(--brand-soft);color:var(--brand)}
 .mapnote{color:var(--muted);margin:10px 0 0;max-width:80ch}
+.mapsource{color:var(--muted);font-size:.85rem;margin:8px 0 0}
 .mapsrc{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;padding:0 12px}.mapsrc summary{cursor:pointer;padding:9px 0;font-weight:650}.mapsrc p,.mapsrc ul{margin:0 0 10px;color:var(--muted)}.mapsrc ul{padding-left:20px}
 .mapbanner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--brand-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
 #mapHost{margin-top:12px}
@@ -645,6 +646,8 @@ function mapHeader(m){
    ${m.mapNote?`<p class="mapnote">Note in playbook: ${esc(m.mapNote)}</p>`:''}
    ${how.length?`<details class="mapsrc"><summary>How this map was made</summary>${how.join('')}</details>`:''}</div>`;
 }
+/* the file a map was first read from: a small line under the drawing. It never replaces the drawing. */
+function mapSource(m){const f=m.sourceFile;if(!f||!f.name)return '';const l=String(f.link||'').trim();return `<p class="mapsource">Source: ${l&&/^(https?:|\.{0,2}\/|[\w-]+\/)/i.test(l)?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(f.name)}</a>`:esc(f.name)}</p>`}
 function mapsSection(c){
   if(!window.KMMaps)return '';
   const maps=KMMaps.mapsForL2(c,D);if(!maps.length)return '';
@@ -652,7 +655,7 @@ function mapsSection(c){
   const linked=cur.homeL2!==c,nums=linked?KMMaps.stepNumbers(cur,c):[];
   const banner=linked?`<div class="mapbanner" role="status"><span>Opened from ${esc(c)} ${esc(nameOf(c))}. This service covers ${esc(KMMaps.formatSteps(nums))} of the journey, highlighted below. The rest of the flow stays on the same map.</span><button type="button" class="btn" data-mapwhole>Show whole journey</button></div>`:'';
   const tabs=maps.length>1?`<div class="maptabs" role="group" aria-label="Choose a process map">${maps.map(m=>`<button type="button" class="chipbtn" data-mapsel="${esc(m.id)}" aria-pressed="${m.id===cur.id}">${esc(m.title)} <small>${m.steps.length} steps</small></button>`).join('')}</div>`:'';
-  return `<section class="panel pad" id="mapsec" aria-labelledby="mapsH"><h3 class="sec" id="mapsH">Business process maps</h3>${tabs}${mapHeader(cur)}${banner}<div id="mapHost"></div><div id="stepPanel" aria-live="polite"></div></section>`;
+  return `<section class="panel pad" id="mapsec" aria-labelledby="mapsH"><h3 class="sec" id="mapsH">Business process maps</h3>${tabs}${mapHeader(cur)}${banner}<div id="mapHost"></div>${mapSource(cur)}<div id="stepPanel" aria-live="polite"></div></section>`;
 }
 function mountMaps(){
   const host=document.getElementById('mapHost');if(!host||!window.KMMaps)return;
@@ -681,6 +684,8 @@ function renderStepPanel(){
   if(s.condition)row('Applies when',esc(s.condition));
   if(s.sub)row('Role description',gl(s.sub));
   Object.entries(s.meta||{}).forEach(([k,v])=>row(esc(k),esc(v)));
+  if(s.system)row('System',esc(s.system));
+  if(s.documents)row('Documents',esc(s.documents));
   if(s.branches)row('Answers',Object.entries(s.branches).map(([k,v])=>`<b>${esc(k)}:</b> ${esc(v)}`).join('<br>'));
   const raci=s.raci&&['R','A','C','I'].some(k=>(s.raci[k]||[]).length)?`<h5>RACI${m.raciStatus==='Confirmed'?'':' (draft, to be confirmed)'}</h5><dl>${['R','A','C','I'].filter(k=>(s.raci[k]||[]).length).map(k=>`<dt>${k} ${({R:'Responsible',A:'Accountable',C:'Consulted',I:'Informed'})[k]}</dt><dd>${s.raci[k].map(esc).join(', ')}</dd>`).join('')}</dl>`:'';
   const items=ITEMS.filter(i=>vis(i)&&((s.items||[]).includes(i.id)||i.mapStep===m.id+'/'+s.id));
