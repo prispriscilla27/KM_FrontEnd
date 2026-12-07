@@ -227,7 +227,7 @@ Until step 2 is done the page is in **demo mode**: each browser only counts its 
 
 ## Process maps
 
-Business process maps are drawn from data. Readers can see them on service pages (see “Reading a map” below); editing them in Admin is not built yet. Everything a map shows comes from `km-data.js`, never from the HTML.
+Business process maps are drawn from data. Readers can see them on service pages (see “Reading a map” below); editing them is in Admin › Process maps (see “Process maps in Admin” below). Everything a map shows comes from `km-data.js`, never from the HTML.
 
 **Where it is stored.** Two new top-level blocks in `km-data.js`: `processMaps` (a list of maps) and `processMapSettings`. Admin publishes both with the rest of the data, and a draft saved before they existed picks them up from the published file.
 
@@ -303,6 +303,41 @@ Business process maps are drawn from data. Readers can see them on service pages
 **Search.** Every map title (“Process map”) and every step (“Process step”, with the map title and service/function in the line under it) is searchable. A step result opens the map at that step and highlights it. For example “Booking Confirmation” finds packed export step 8.
 
 **Phone width (under 700px).** The map becomes a vertical list: the service bands are section headings and each step is a card (number, lane, text, RACI chips, L3 pill, notes behind a “Notes” toggle). The step panel and the links are the same. Making the window wide again switches back to the swimlane.
+
+### Process maps in Admin
+
+**Menu item “Process maps”** (all accounts). Nobody sets permissions per map: the screen offers only what the account may do.
+
+| Account | What it sees and can do |
+|---|---|
+| **Super admin (AdminPE)** | Every tower under “All towers”. Edit, create, delete, approve and confirm RACI for every map. The only account that changes the shared settings (roles per tower, short names, colours of services) and reviews new roles. |
+| **Tower head** | Own tower under “Your tower”, other towers under “Other towers” with a lock (read only). Edit, create, delete, approve (“Approve and publish”, “Send back with a note”) and confirm RACI for maps of their own tower. Maps waiting for approval appear in the existing “Waiting for approval” pop-up and the bell. |
+| **Tower editor** | Edit and create maps of their own tower as drafts, draft the RACI, and use **Send for approval**. Cannot approve, confirm RACI, delete or change settings. |
+| **Any account, other tower** | Opens the map read only, with “You can view this map. <tower> admins edit it.” and **Suggest a change** (the content-request email to the map owner). Can view versions but not restore them. |
+
+Publishing follows the existing “Who can publish” setting. Settings that only AdminPE can change are shown to everyone else as plain text marked “Set by AdminPE”, not as greyed-out controls.
+
+**The list.** Each row has the map title, its tower and a plain status: “Live on the site”, “Your changes, not live yet”, “Waiting for <approver> to approve”, or “Sent back: <note>”. This maps onto the usual Draft / In review / Approved statuses and the unpublished-changes logic: a map that has not changed since it was published is “Live on the site” whatever its status label. **New map** opens an empty editor.
+
+**The editor.** Tabs on top, a live preview of your working copy underneath (the whole journey, the selected step highlighted), and checks at the bottom.
+- **Steps:** the step list and a form for the selected step: text (kept exactly as typed), lane, step or yes/no decision, next steps (a decision has “Yes goes to” and “No goes to”, where No can be End), L3 and “also relates to” (pickers of the tower's functions), condition, notes (one per line), role description, Role / Job / Frequency, linked knowledge items (the tower's items) and position (column and row, with move left and right). **Add step after**, **Move up**, **Move down** and **Delete step**. Deleting a step re-points the arrows that went into it to its next step. Step ids are never reused, even after a delete.
+- **RACI:** steps × roles (the map's lanes plus any extra role). Click a box to cycle blank → R → A → C → I → “R and A” → blank, or press R, A, C or I on a focused box. **Confirm RACI** (tower head and AdminPE) sets RACI to Confirmed; any RACI change after that puts it back to Draft.
+- **Lanes and roles:** the lane order (move up, move down, remove a lane that has no steps) and a search box to add a lane. Typing filters the tower's role list; the arrow keys and Enter pick; when nothing matches, “Add ‘<text>’ as a new role”. Anyone who can edit the map may add a new role. It is added to the tower's list for everyone and recorded in `processMapSettings.newRoles` (role, tower, who, when).
+- **Map details:** title, home service, playbook note, source sections, an optional source file name and link, title note, owner, approver, last reviewed. The detail level is suggested from what the map has (1 step list, 2 with decisions, 3 with notes, 4 with confirmed RACI) and can be overridden.
+
+**Checks** (always visible at the bottom): the `KMMaps.validateMap` problems in plain words plus: every step needs exactly one Accountable role; no two steps may sit in the same place. “Ready: every step has text, a lane and one Accountable” when all is well. Problems block **Send for approval**, **Approve and publish** and **Confirm RACI**, not saving.
+
+**The main button fits the person.** Tower editor: **Send for approval** (status In review; the approver sees it under “Waiting for approval”). Tower head or AdminPE: **Approve and publish** (sets Approved with their name and today's date, then opens the Publish dialog); for an editor's waiting changes also **Send back with a note** (the map returns to Draft and the editor sees the note). Secondary buttons: **Preview on site**, **Discard my changes** (this map only, back to the live version), **Versions**, and (head and AdminPE) **Delete this map**. Editing an Approved map puts it back to Draft.
+
+**Safety nets.**
+- Every change is saved to the working draft at once (“Saved automatically 10:42”) and logged in the change log: one entry per saved change (for example “Step 6 text edited”), tower and section “Process maps”.
+- **Undo** and **Redo** in the editor header, with the number of steps available, and Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (they also work inside text boxes and always mean the editor's undo). They cover text, lanes, RACI clicks, moves, adds and deletes. Typing in one field counts as one undo step.
+- **What changed** compares your working copy with the live version, step by step (text edited, lane moved, step added or deleted, RACI changed, L3 changed, arrows changed…). The approver sees the same list.
+- **Versions:** when a changed map is published, the previous version is kept in the map (`version`, `versions`, newest five), and **Restore** puts a version back into the working copy as a Draft (it can be undone).
+
+**Settings › Process map settings.** AdminPE edits the roles of each tower, the short names and the colour of each service, and reviews **New roles to review** with **Keep** or **Merge into <existing role>** (merging renames that lane and RACI role in every map). Everyone else sees the same information as plain text marked “Set by AdminPE”.
+
+**New optional map fields** written by the editor: `approvedBy`, `approvedByName`, `approvedAt`, `sentBack` (`{note, by, at}`), `raciConfirmed` (`{by, at}`), `extraRoles`, `detailAuto` (`false` when the detail level was set by hand), `stepSeq` (the highest step number ever used), `version` and `versions`. `processMapSettings.l2Colors` holds the colour chosen for a service.
 
 ### Checks
 

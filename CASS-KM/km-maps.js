@@ -260,8 +260,12 @@
     ['#92400e', '#e0a35e'], ['#4338ca', '#a5b4fc'], ['#0f766e', '#2dd4bf'], ['#a21caf', '#e879f9'], ['#4d7c0f', '#a3e635'], ['#9f1239', '#fda4af']];
   var FIXED = { '1.1.2': 1, '1.1.3': 0, '1.1.4': 2, '1.1.5': 3, '1.1.6': 4, '1.1.7': 5, '1.1.9': 6 };
   /* every L2 keeps the same colour everywhere; "Outside CO" (no L2) is grey */
-  function colorIndex(code) {
+  var curColors = null;
+  var COLOR_NAMES = ['Blue', 'Violet', 'Green', 'Orange', 'Rose', 'Sky blue', 'Brown', 'Indigo', 'Teal', 'Magenta', 'Lime', 'Crimson'];
+  function colorIndex(code, d) {
     if (!code) return -1;
+    var ov = (d && d.processMapSettings && d.processMapSettings.l2Colors) || curColors;
+    if (ov && typeof ov[code] === 'number' && PALETTE[ov[code]]) return ov[code];
     if (FIXED.hasOwnProperty(code)) return FIXED[code];
     var h = 0; for (var i = 0; i < code.length; i++) h = (h * 31 + code.charCodeAt(i)) >>> 0;
     return 7 + (h % (PALETTE.length - 7));
@@ -404,6 +408,7 @@
   function render(container, map, options) {
     var o = options || {}, dd = data(o.data), ctl = { map: map }, listeners = [];
     ensureStyles();
+    curColors = (dd.processMapSettings && dd.processMapSettings.l2Colors) || null;
     var abbr = o.abbreviations || (dd.processMapSettings && dd.processMapSettings.laneAbbreviations) || {};
     var matcher = termMatcher(o.terms || dd.glossary);
     var steps = (map && map.steps) || [], raciOn = o.raci !== false, selected = o.selected || null, zoom = 1, mode = null, curMode = null;
@@ -675,7 +680,7 @@
     getMap: getMap, mapsForL2: mapsForL2, l2Of: l2Of, linkedL2: linkedL2, edgesOf: edgesOf, stepById: stepById, runsByL2: runsByL2, validateMap: validateMap,
     colOf: colOf, rowOf: rowOf,
     l2Name: l2Name, l3Name: l3Name, stepNumbers: stepNumbers, formatSteps: formatSteps, stepNo: stepNo,
-    termMatcher: termMatcher, glossify: glossify, glossaryIn: glossaryIn, raciChips: raciChips, colorClass: cc, colorIndex: colorIndex,
+    termMatcher: termMatcher, glossify: glossify, glossaryIn: glossaryIn, raciChips: raciChips, colorClass: cc, colorIndex: colorIndex, COLOR_NAMES: COLOR_NAMES,
     render: render, routeEdge: routeEdge
   };
 })();

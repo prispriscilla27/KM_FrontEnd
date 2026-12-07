@@ -240,6 +240,24 @@ dl.kv dd{margin:0;overflow-wrap:anywhere}
 code.pw{font-size:14px;letter-spacing:.06em;background:var(--surface-2);padding:2px 6px;border-radius:6px}
 .rolechk{align-items:flex-start}
 @media (max-width:560px){.dlg.big{max-height:calc(100vh - 16px)}.modal{padding:8px}.dlg.big .pbody,.dlg.big>header,.dlg.big>footer{padding-inline:14px}.ptabs{padding:0 14px}}
+
+/* process maps (admin) */
+.pm-st{display:inline-flex;gap:6px;align-items:center;font-weight:650}.pm-st i{font-style:normal}
+.pm-st.live{color:var(--ok,#1d7f55)}.pm-st.dirty{color:var(--brand,#1a5dc8)}.pm-st.wait{color:var(--warn,#9a6411)}.pm-st.back{color:var(--bad,#b42318)}
+.pm-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 0}.pm-sec{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.pm-hint{margin:6px 0 0;color:var(--muted)}
+.pm-undo{text-align:right}.pm-fs{border:0;margin:0;padding:12px 0 0;min-width:0}
+.pm-cols{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px}@media (max-width:860px){.pm-cols{grid-template-columns:1fr}}
+.pm-steps{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;max-height:520px;overflow:auto}
+.pm-step{display:grid;grid-template-columns:28px 1fr;gap:2px 8px;align-items:start;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit}
+.pm-step b{grid-row:span 2;color:var(--muted)}.pm-step small{color:var(--muted)}.pm-step.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.pm-form h3{margin:0}.pm-next{margin-bottom:6px;flex-wrap:wrap}
+.pm-lanes{display:grid;gap:6px;padding-left:20px}.pm-lanes li{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pm-raci{border-collapse:collapse;font-size:12.5px}.pm-raci th,.pm-raci td{border:1px solid var(--line);padding:4px 6px;text-align:center}.pm-raci th[scope=row]{text-align:left;max-width:300px;font-weight:500;text-transform:none;letter-spacing:0;font-size:12.5px}
+.pm-cell{min-width:38px;height:28px;border:1px solid var(--line);background:var(--surface);border-radius:6px;cursor:pointer;font-weight:800;color:var(--brand)}.pm-cell:hover{border-color:var(--brand)}
+.pm-racibar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.pm-combo{position:relative;max-width:420px;margin-top:12px}.pm-opts{list-style:none;margin:2px 0 0;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--surface);max-height:220px;overflow:auto;box-shadow:var(--shadow,0 4px 14px rgba(0,0,0,.12))}
+.pm-opts li{padding:7px 10px;border-radius:7px;cursor:pointer}.pm-opts li:hover,.pm-opts li.on{background:var(--brand-soft);color:var(--brand)}
+.pm-bad li{color:var(--bad,#b42318)}
 </style></head><body>
 <div id="app"></div>
 <div id="layer"></div>
@@ -381,6 +399,10 @@ function can(a,action,t){
     case 'item.owner':return sup||(head&&!!t&&mine(itemTower(t)));
     case 'approve':return sup||(head&&mine(typeof t==='string'?towerOfL2(t):itemTower(t)));
     case 'l2.edit':return sup||(head&&mine(towerOfL2(t)));
+    case 'map.view':return true;
+    case 'map.edit':case 'map.create':return !!t&&mine(String(t));
+    case 'map.delete':case 'map.approve':return !!t&&(sup||(head&&mine(String(t))));
+    case 'map.settings':return sup;
     case 'l3.edit':case 'accounts':case 'glossary':case 'academy':case 'settings':case 'people.delete':return sup;
     case 'people.edit':return sup||head;
     case 'people.roles':{if(sup)return true;const o=acctOfPerson(t);if(!o)return false;if(o.id===a.id)return true;return head&&o.type!=='superadmin'&&towersOf(o).some(x=>(a.towers||[]).includes(x))}
@@ -392,6 +414,7 @@ function can(a,action,t){
   }
 }
 function denyText(action,t){
+  if(/^map\./.test(action)){const n=towerName(String(t||''));return ({'map.edit':`This map belongs to ${n}. ${n} admins edit it.`,'map.create':'You can only create maps for your own tower.','map.delete':`Only the ${n} tower head or AdminPE can delete this map.`,'map.approve':`Only the ${n} tower head or AdminPE can approve this map or confirm its RACI.`,'map.settings':'Only AdminPE can change these settings.'})[action]||'You cannot do that.'}
   const tw=typeof t==='string'?towerOfL2(t):itemTower(t),n=towerName(tw);
   if(/^item\./.test(action))return action==='item.owner'?'Only the tower head or AdminPE can change the owner.':`This item belongs to ${n}. Only ${n} editors, the tower head or AdminPE can change it.`;
   return ({approve:'Only the tower head or AdminPE can approve.','l2.edit':`Only the ${n} tower head or AdminPE can change this service page.`,'l3.edit':'Only AdminPE can change functions.',accounts:'Only AdminPE can manage accounts.',glossary:'Only AdminPE can change the glossary.',academy:'Only AdminPE can change the Academy.',settings:'Only AdminPE can change the settings.','people.edit':'Only tower heads and AdminPE can change the People directory.','people.delete':'Only AdminPE can delete people.','people.roles':'You can change your own roles. Tower heads change roles for their tower and AdminPE for anyone.',publish:'Your account cannot publish. Use “Send my changes” instead.',merge:'Only AdminPE or the tower head of that tower can merge changes.'})[action]||'Your account cannot do this.';
@@ -542,32 +565,34 @@ const editedAfterApproval=it=>{const m=statusMoves(it)[0];return !!m&&m.from==='
 function waitingFor(a){
   const tw=towersOf(a),scope=DR.items.filter(i=>tw.includes(itemTower(i)));
   const byNew=(x,y)=>lastChange(y).localeCompare(lastChange(x));
-  return {review:scope.filter(i=>i.status==='In review').sort(byNew),drafts:scope.filter(i=>i.status==='Draft').sort(byNew),towers:tw};
+  return {review:scope.filter(i=>i.status==='In review').sort(byNew),drafts:scope.filter(i=>i.status==='Draft').sort(byNew),towers:tw,maps:(DR.processMaps||[]).filter(m=>m.status==='In review'&&tw.includes(m.tower))};
 }
-function bellCount(){const a=ME();if(!a||a.type==='editor')return 0;const w=waitingFor(a);return (a.type==='superadmin'?openLockEvents().length:0)+w.review.length+w.drafts.filter(i=>isNewSince(lastChange(i),PREV)).length}
+function bellCount(){const a=ME();if(!a||a.type==='editor')return 0;const w=waitingFor(a);return (a.type==='superadmin'?openLockEvents().length:0)+w.review.length+w.maps.length+w.drafts.filter(i=>isNewSince(lastChange(i),PREV)).length}
 function greet(){const a=ME();if(!a)return false;return a.type==='editor'?editorNote(a,true):reminder(true)}
 function reminder(atLogin){
   const a=ME();if(!a||a.type==='editor')return false;const w=waitingFor(a);
   const lk=a.type==='superadmin'?lockEventsHtml():'';
-  if(atLogin&&!lk&&!w.review.length&&!w.drafts.some(i=>isNewSince(lastChange(i),PREV)))return false;
+  if(atLogin&&!lk&&!w.review.length&&!w.maps.length&&!w.drafts.some(i=>isNewSince(lastChange(i),PREV)))return false;
   const row=i=>{const l=l2Info(i.l2);return `<li><div class="t"><b>${esc(i.title)}</b> ${isNewSince(lastChange(i),PREV)?'<span class="pill p-new">New</span>':''}${editedAfterApproval(i)?' <span class="pill p-draft">Edited after approval</span>':''}<div class="muted small">${esc(i.type)} · ${esc(i.l2)} ${esc(l?l.name:'')} · ${statusPill(i.status)} · ${esc(lastBy(i)||'—')}, ${fmtDT(lastChange(i))}</div></div><button type="button" class="btn small primary" data-rv="${esc(i.id)}">Review</button></li>`};
+  const mrow=x=>`<li><div class="t"><b>${esc(x.title)}</b> <span class="pill p-review">Process map</span><div class="muted small">${esc(towerName(x.tower))} · ${(x.steps||[]).length} steps · waiting for approval</div></div><button type="button" class="btn small primary" data-rm="${esc(x.id)}">Review</button></li>`;
   const nd=w.drafts.filter(i=>isNewSince(lastChange(i),PREV)).length;
   const m=modal(`<div class="row between"><h2 id="remT">Waiting for your approval</h2><span class="muted small">${fmtD(todayJ())}</span></div>
    <div>${a.type==='superadmin'?'<span class="pill p-role">All towers</span>':towerPills(w.towers)}</div>
    <div id="remLk">${lk}</div>
-   <section aria-labelledby="remA"><h3 id="remA">Needs approval · ${w.review.length}</h3>${w.review.length?`<ul class="list">${w.review.map(row).join('')}</ul>`:'<p class="okrow">Nothing is waiting for approval.</p>'}</section>
+   <section aria-labelledby="remA"><h3 id="remA">Needs approval · ${w.review.length+w.maps.length}</h3>${w.review.length||w.maps.length?`<ul class="list">${w.review.map(row).join('')}${w.maps.map(mrow).join('')}</ul>`:'<p class="okrow">Nothing is waiting for approval.</p>'}</section>
    <section aria-labelledby="remD"><div class="row between"><h3 id="remD" style="margin:0">Drafts in your tower · ${w.drafts.length}${nd?` <span class="pill p-new">${nd} new</span>`:''}</h3>${w.drafts.length?'<button type="button" class="btn small" data-x="toggle" aria-expanded="false">Show</button>':''}</div><ul class="list" id="remDrafts" hidden style="margin-top:8px">${w.drafts.map(row).join('')}</ul></section>
    <p class="hint">Items appear here once they are in your data: after publishing or after you merge a changes file.</p>
-   <div class="acts"><button type="button" class="btn" data-x="later">Remind me later</button><button type="button" class="btn" data-x="c">Close</button><button type="button" class="btn primary" data-x="first" ${w.review.length||w.drafts.length?'':'disabled'}>Review first item</button></div>`,{label:'Waiting for your approval',wide:true,focus:'[data-x=c]'});
+   <div class="acts"><button type="button" class="btn" data-x="later">Remind me later</button><button type="button" class="btn" data-x="c">Close</button><button type="button" class="btn primary" data-x="first" ${w.review.length||w.maps.length||w.drafts.length?'':'disabled'}>Review first item</button></div>`,{label:'Waiting for your approval',wide:true,focus:'[data-x=c]'});
   m.el.querySelector('.dlg').setAttribute('aria-labelledby','remT');
   const done=visited=>{m.close();if(visited)markVisited()};
   m.tryClose=()=>done(true);   /* Escape counts as Close; only "Remind me later" keeps the items marked New */
-  m.el.addEventListener('click',e=>{const lb=e.target.closest('[data-lk]');if(lb){lockAct(lb);$('#remLk',m.el).innerHTML=lockEventsHtml();return}const b=e.target.closest('[data-x],[data-rv]');if(!b)return;
+  m.el.addEventListener('click',e=>{const lb=e.target.closest('[data-lk]');if(lb){lockAct(lb);$('#remLk',m.el).innerHTML=lockEventsHtml();return}const b=e.target.closest('[data-x],[data-rv],[data-rm]');if(!b)return;
+    if(b.dataset.rm){done(true);pmOpen(b.dataset.rm);return}
     if(b.dataset.rv){done(true);openItem(b.dataset.rv)}
     else if(b.dataset.x==='toggle'){const l=$('#remDrafts',m.el);l.hidden=!l.hidden;b.textContent=l.hidden?'Show':'Hide';b.setAttribute('aria-expanded',String(!l.hidden))}
     else if(b.dataset.x==='later')m.close();
     else if(b.dataset.x==='c')done(true);
-    else if(b.dataset.x==='first'){const f=w.review[0]||w.drafts[0];done(true);if(f)openItem(f.id)}
+    else if(b.dataset.x==='first'){const f=w.review[0]||(w.maps[0]?null:w.drafts[0]);done(true);if(f)openItem(f.id);else if(w.maps[0])pmOpen(w.maps[0].id)}
   });
   return true;
 }
@@ -770,7 +795,7 @@ function openLinkPicker(cb){
 
 /* ===== Chrome: shell, status strip, nav, router, permissions in the UI, publish / send / merge / import / discard ===== */
 const SECTIONS=[
-  ['dash','Dashboard'],['items','Knowledge items'],['l2','Service pages (L2)'],['people','People directory'],['gloss','Glossary'],['acad','Academy (pathway and tests)'],['views','Views'],['log','Change log'],['help','How to use this page'],['set','Settings']
+  ['dash','Dashboard'],['items','Knowledge items'],['l2','Service pages (L2)'],['maps','Process maps'],['people','People directory'],['gloss','Glossary'],['acad','Academy (pathway and tests)'],['views','Views'],['log','Change log'],['help','How to use this page'],['set','Settings']
 ];
 let CUR='dash';
 const VIEWS={};
@@ -799,7 +824,7 @@ function renderStrip(){
   el.innerHTML=`<div class="st" aria-live="polite">${st}</div><div class="acts"><a class="btn" href="index.html#preview" target="_blank" rel="noopener" data-act="preview">Preview on site ↗</a>${can(a,'publish')?'<button type="button" class="btn primary" data-act="publish">Publish…</button>':'<button type="button" class="btn primary" data-act="sendChanges">Send my changes</button>'}<button type="button" class="btn" data-act="import">Import…</button>${can(a,'merge')?'<button type="button" class="btn" data-act="merge">Merge changes file…</button>':''}<button type="button" class="btn danger" data-act="discard">Discard draft</button></div><input type="file" id="importFile" accept=".js,.json,.txt" hidden><input type="file" id="mergeFile" accept=".zip,.json" multiple hidden>`;
   renderBell();
 }
-function navCount(k){switch(k){case 'items':return DR.items.length;case 'l2':return L2S().filter(x=>coverageOf(x.code)!=='none').length+'/'+L2S().length;case 'people':return DR.people.length;case 'gloss':return DR.glossary.length;case 'log':return DR.changeLog.length;case 'views':{const M=viewMonths();return nfmt(DR.items.reduce((s,i)=>s+vTotal(M,i.id),0))}default:return ''}}
+function navCount(k){switch(k){case 'items':return DR.items.length;case 'maps':return pmMaps().length;case 'l2':return L2S().filter(x=>coverageOf(x.code)!=='none').length+'/'+L2S().length;case 'people':return DR.people.length;case 'gloss':return DR.glossary.length;case 'log':return DR.changeLog.length;case 'views':{const M=viewMonths();return nfmt(DR.items.reduce((s,i)=>s+vTotal(M,i.id),0))}default:return ''}}
 function renderNav(){const mc=$('#menuCur');if(mc)mc.textContent=(SECTIONS.find(x=>x[0]===CUR)||['',''])[1];$('#nav').classList.remove('open');const mb=$('#menuBtn');if(mb)mb.setAttribute('aria-expanded','false');$('#nav').innerHTML=SECTIONS.map(([k,n],i)=>`<a href="#${k}" class="${k===CUR?'on':''}" ${k===CUR?'aria-current="page"':''} data-nav="${k}"><span class="num">${i+1}</span>${esc(n)}<span class="n" data-cnt="${k}">${navCount(k)}</span></a>`).join('')}
 function renderNavCounts(){$$('[data-cnt]').forEach(e=>e.textContent=navCount(e.dataset.cnt));renderBell()}
 function route(){const h=location.hash.slice(1);CUR=VIEWS[h]?h:'dash';renderNav();renderView();window.scrollTo({top:0})}
@@ -811,7 +836,7 @@ function applyRO(){
   $$('[data-on],[data-oninput]',v).forEach(el=>{const n=NEED_ON[el.dataset.on||el.dataset.oninput];if(n&&!can(a,n))el.disabled=true});
   const r=RO_SECTION[CUR];if(r&&!can(a,r[0])){const b=document.createElement('div');b.className='banner info';b.innerHTML=`<b>View only.</b> Only AdminPE can change ${esc(r[1])}. You can look at everything here.`;v.insertBefore(b,v.children[1]||null)}
 }
-function renderView(){const v=VIEWS[CUR];$('#view').innerHTML=v.render();v.mount&&v.mount();applyRO()}
+function renderView(){if(CUR!=='maps')pmLeave();const v=VIEWS[CUR];$('#view').innerHTML=v.render();v.mount&&v.mount();applyRO()}
 function rerender(){const y=window.scrollY;renderView();window.scrollTo({top:y})}
 function goto(k,preset){if(preset&&VIEWS[k].preset)VIEWS[k].preset(preset);if(location.hash==='#'+k)route();else location.hash='#'+k}
 addEventListener('hashchange',()=>{if(me&&$('#view'))route()});
@@ -863,6 +888,11 @@ function buildAccountsFile(acc){const o={version:acc.version,accounts:acc.accoun
 function preparePublish(){
   const nv=Math.max(PUB.settings.version,DR.settings.version)+(META.n>0||DR.settings.version===PUB.settings.version?1:0),day=todayJ();
   const data=clone(DR);data.settings.version=nv;data.settings.lastPublished=day;data.settings.lastPublishedBy=me.name;
+  /* a process map keeps its previous published version each time a changed map is published (the same idea as item versions) */
+  (data.processMaps||[]).forEach(m=>{const b=pmBase(m.id);
+    if(!b){m.version=1;m.versions=[];return}
+    if(pmSig(b)===pmSig(m)){m.version=b.version||1;m.versions=b.versions||[];return}
+    const snap=clone(b);delete snap.versions;m.version=(+b.version||1)+1;m.versions=[{v:+b.version||1,at:nowJ(),by:me.name,snapshot:snap}].concat(b.versions||[]).slice(0,5)});
   const entry={at:nowJ(),by:me.name,byAccount:me.username,action:'published',section:'Publish',target:'km-data.js',summary:'Published version '+nv+' ('+plural(META.n,'change')+')'};
   data.changeLog.unshift(entry);
   const accChanged=!!(ACC&&ACC.dirty),acc=ACC?clone(ACC):null;if(acc&&accChanged)acc.version=(PUBACC?PUBACC.version:0)+1;
@@ -870,7 +900,9 @@ function preparePublish(){
 }
 function finalizePublish(P){
   if(DR.settings.version===P.nv&&META.n===0)return;
-  DR.settings.version=P.nv;DR.settings.lastPublished=P.day;DR.settings.lastPublishedBy=me.name;DR.changeLog.unshift(P.entry);META.n=0;saveDraft();
+  DR.settings.version=P.nv;DR.settings.lastPublished=P.day;DR.settings.lastPublishedBy=me.name;DR.changeLog.unshift(P.entry);META.n=0;
+  (P.data.processMaps||[]).forEach(pm=>{const dm=(DR.processMaps||[]).find(x=>x.id===pm.id);if(dm){dm.version=pm.version;dm.versions=pm.versions}});DR.pmBase=clone(P.data.processMaps||[]);
+  saveDraft();
   if(P.accChanged){ACC.version=P.acc.version;ACC.dirty=false;saveAccounts()}
   renderStrip();renderNavCounts();if(CUR==='dash'||CUR==='log')rerender();
 }
@@ -1673,6 +1705,529 @@ function l3Action(code,act,fc,rec){
     save();
   });
 }
+/* ===== 3b. Process maps (list and editor) =====
+   Maps live in the working draft (DR.processMaps) like everything else: every change is saved to the draft at once, logged in the
+   change log (section "Process maps") and published with the rest of km-data.js. Approvals use the same Draft / In review / Approved
+   statuses as items. Nothing here asks anyone to set permissions per map: the screen only offers what the account may do. */
+const PMS={id:null,tab:'steps',sel:null,undo:[],redo:[],ses:null,saved:'',ctl:null,laneQ:'',roleQ:'',act:-1,raciOn:true,pt:null};
+const pmMaps=()=>Array.isArray(DR.processMaps)?DR.processMaps:(DR.processMaps=[]);
+const pmGet=id=>pmMaps().find(m=>m.id===id);
+const pmCur=()=>PMS.id?pmGet(PMS.id):null;
+const pmCfg=()=>DR.processMapSettings||(DR.processMapSettings={laneAbbreviations:{},towerRoles:{},newRoles:[],raciRule:''});
+const pmSig=m=>{const c=Object.assign({},m);delete c.versions;delete c.version;return JSON.stringify(c)};
+/* what is live: the published file, or (after publishing from this browser, before the files are replaced) the maps as last published here */
+const pmBaseline=()=>(DR.pmBase&&DR.settings.version>PUB.settings.version)?DR.pmBase:(PUB.processMaps||[]);
+const pmBase=id=>pmBaseline().find(x=>x.id===id)||null;
+const pmChanged=m=>{const b=pmBase(m.id);return !b||pmSig(b)!==pmSig(m)};
+const pmCanEdit=m=>can(ME(),'map.edit',m.tower);
+const pmCanApprove=m=>can(ME(),'map.approve',m.tower);
+const pmNum=(m,s)=>{const i=m.steps.indexOf(s);return s&&s.n!=null?s.n:i+1};
+const pmShort=(t,n)=>{t=String(t||'');return t.length>(n||60)?t.slice(0,(n||60)-1)+'…':t};
+function pmApproverName(m){
+  const p=m.approver&&person(m.approver);if(p)return p.name;
+  const h=ACC&&ACC.accounts.find(x=>x.type==='head'&&x.active&&towersOf(x).includes(m.tower));return h?h.name:'the tower head';
+}
+function pmStatus(m){
+  if(m.status==='In review')return {k:'wait',icon:'⏳',text:'Waiting for '+pmApproverName(m)+' to approve'};
+  if(m.sentBack&&m.status==='Draft')return {k:'back',icon:'↩',text:'Sent back: '+m.sentBack.note};
+  if(pmChanged(m))return {k:'dirty',icon:'✎',text:'Your changes, not live yet'};
+  return {k:'live',icon:'✔',text:'Live on the site'};
+}
+/* detail level, suggested from what the map has: 1 step list, 2 with yes/no decisions, 3 with notes, 4 with confirmed RACI */
+function pmSuggest(m){
+  const st=m.steps||[];if(!st.length)return {level:0,why:'The map has no steps yet.'};
+  if(m.raciStatus==='Confirmed')return {level:4,why:'The RACI is confirmed.'};
+  if(st.some(s=>(s.notes&&s.notes.length)||s.sub||s.meta||s.condition))return {level:3,why:'Steps have notes, role descriptions or conditions.'};
+  if(st.some(s=>s.type==='decision'))return {level:2,why:'The map has yes/no decisions.'};
+  return {level:1,why:'The map is a list of steps.'};
+}
+/* ---------- the list ---------- */
+function pmListHtml(){
+  const a=ME(),sup=a.type==='superadmin',mt=towersOf(a),maps=pmMaps();
+  const mine=maps.filter(m=>sup||mt.includes(m.tower)),other=sup?[]:maps.filter(m=>!mt.includes(m.tower));
+  const row=(m,lock)=>{const s=pmStatus(m);return `<tr><td><button type="button" class="linkbtn" data-pm="open" data-id="${esc(m.id)}"><b>${esc(m.title)}</b></button>${lock?' '+LOCK_SVG:''}</td><td>${towerPills([m.tower])}</td><td><span class="pm-st ${s.k}"><i aria-hidden="true">${s.icon}</i> ${esc(s.text)}</span></td><td class="acts"><button type="button" class="btn small" data-pm="open" data-id="${esc(m.id)}">${lock?'View':'Open'}</button></td></tr>`};
+  const tbl=(list,lock)=>list.length?`<div class="tablewrap"><table><thead><tr><th>Map</th><th>Tower</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${list.map(m=>row(m,lock)).join('')}</tbody></table></div>`:'<p class="muted">No maps yet.</p>';
+  const canNew=towersOf(a).some(t=>can(a,'map.create',t));
+  return `<div class="row between"><div><h1>Process maps</h1><p class="sub">Business process maps shown on the service pages. Open a map to change it. Your changes are saved automatically and only go live when they are approved and published.</p></div>${canNew?'<button type="button" class="btn primary" data-pm="new">New map</button>':''}</div>
+   <section class="panel pad gap" id="pmMine"><h2>${sup?'All towers':'Your tower'}</h2>${tbl(mine,false)}</section>
+   ${other.length?`<section class="panel pad gap" id="pmOther"><h2>Other towers ${LOCK_SVG}</h2><p class="sub">You can view these maps. The admins of each tower edit them.</p>${tbl(other,true)}</section>`:''}`;
+}
+/* ---------- editing engine: sessions, undo, redo, log ---------- */
+function pmBegin(key){if(PMS.ses&&PMS.ses.key===key)return;pmEnd();PMS.ses={key,before:JSON.stringify(pmCur()),summary:''}}
+function pmEnd(){
+  const s=PMS.ses;if(!s)return;PMS.ses=null;const m=pmCur();if(!m)return;const after=JSON.stringify(m);if(after===s.before)return;
+  PMS.undo.push({before:s.before,after,summary:s.summary||'Map changed'});if(PMS.undo.length>200)PMS.undo.shift();PMS.redo=[];
+  commit(s.action||'edited','Process maps',m.id,s.summary||'Map changed',{tower:m.tower,title:m.title});
+  PMS.saved=new Date().toTimeString().slice(0,5);pmHead(true);pmChangesBox();
+}
+/* the one way to change the working map. key = a typing session (one undo step per field), or null for a single change. */
+function pmEdit(key,summary,fn,opt){
+  const m=pmCur();if(!m||!pmCanEdit(m))return false;
+  const k=key||('x'+Math.random());pmBegin(k);const pre=JSON.stringify(m);
+  fn(m);
+  if(!opt||opt.rules!==false)pmRules(m,pre);
+  if(summary)PMS.ses.summary=PMS.ses.summary&&key?PMS.ses.summary:summary;
+  if(opt&&opt.action)PMS.ses.action=opt.action;
+  saveDraft();PMS.saved=new Date().toTimeString().slice(0,5);
+  if(!key||(opt&&opt.end))pmEnd();
+  return true;
+}
+/* undo steps available: the finished ones, plus the typing in progress */
+const pmUndoN=()=>PMS.undo.length+((PMS.ses&&pmCur()&&JSON.stringify(pmCur())!==PMS.ses.before)?1:0);
+const pmRaciSig=m=>JSON.stringify((m.steps||[]).map(s=>[s.id,s.raci||null]));
+function pmRules(m,preJson){
+  const pre=JSON.parse(preJson);
+  if(m.status==='Approved'){m.status='Draft';delete m.approvedBy;delete m.approvedByName;delete m.approvedAt}   /* editing an approved map puts it back to Draft */
+  if(m.raciStatus==='Confirmed'&&pmRaciSig(pre)!==pmRaciSig(m)){m.raciStatus='Draft';delete m.raciConfirmed}   /* any RACI change after confirming */
+  if(m.detailAuto!==false){m.detailLevel=pmSuggest(m).level}
+}
+function pmApply(json,label){
+  const m=pmCur();if(!m)return;const o=JSON.parse(json);Object.keys(m).forEach(k=>delete m[k]);Object.assign(m,o);saveDraft();
+  commit('edited','Process maps',m.id,label,{tower:m.tower,title:m.title});PMS.saved=new Date().toTimeString().slice(0,5);
+  if(PMS.sel&&!m.steps.some(s=>s.id===PMS.sel))PMS.sel=(m.steps[0]||{}).id||null;
+  pmRenderAll();
+}
+function pmUndo(){pmEnd();const e=PMS.undo.pop();if(!e)return;PMS.redo.push(e);pmApply(e.before,'Undid: '+e.summary)}
+function pmRedo(){pmEnd();const e=PMS.redo.pop();if(!e)return;PMS.undo.push(e);pmApply(e.after,'Redid: '+e.summary)}
+/* ---------- steps and arrows ---------- */
+function pmMat(m){if(!Array.isArray(m.edges))m.edges=KMMaps.edgesOf(m).map(e=>Object.assign({},e));return m.edges}
+function pmNewId(m){const mx=Math.max(m.stepSeq||0,0,...m.steps.map(s=>+(String(s.id).replace('step-',''))||0))+1;m.stepSeq=mx;return 'step-'+mx}
+function pmNorm(m){m.steps.forEach((s,i)=>{if(typeof s.col!=='number')s.col=i;if(typeof s.row!=='number')s.row=0})}
+function pmRenumber(m){m.steps.forEach((s,i)=>{s.n=i+1})}
+function pmSetNext(m,id,list){
+  const E=pmMat(m),at=E.findIndex(e=>e.from===id),old=E.filter(e=>e.from===id),rest=E.filter(e=>e.from!==id);
+  const nw=list.filter(x=>x.to&&x.to!==id).map(x=>{const p=old.find(o=>o.to===x.to),e={from:id,to:x.to};if(x.label)e.label=x.label;if(p&&p.route)e.route=p.route;return e});
+  const idx=at<0?rest.length:Math.min(at,rest.length);m.edges=rest.slice(0,idx).concat(nw,rest.slice(idx));
+}
+function pmAddAfter(m,afterId){
+  pmNorm(m);const i=afterId?m.steps.findIndex(s=>s.id===afterId):m.steps.length-1,prev=m.steps[i],id=pmNewId(m);
+  const lane=prev?prev.lane:(m.laneOrder[0]||''),col=prev?prev.col+1:0;
+  m.steps.forEach(s=>{if(prev&&s.col>prev.col)s.col++});
+  const s={id,n:0,type:'step',lane,col,row:0,text:'',notes:[],l3:'',raci:lane?{R:[lane],A:[lane],C:[],I:[]}:{R:[],A:[],C:[],I:[]}};
+  m.steps.splice(i+1,0,s);
+  if(prev){const E=pmMat(m),o=E.find(e=>e.from===prev.id);
+    if(o){const t=o.to;o.to=id;E.splice(E.indexOf(o)+1,0,{from:id,to:t})}else E.push({from:prev.id,to:id})}
+  else{const E=pmMat(m);E.push({from:'start',to:id},{from:id,to:'end'})}
+  pmRenumber(m);return s;
+}
+function pmDelStep(m,id){
+  m.stepSeq=Math.max(m.stepSeq||0,...m.steps.map(x=>+(String(x.id).replace('step-',''))||0));   /* the id of a deleted step is never given out again */
+  const E=pmMat(m),ins=E.filter(e=>e.to===id),outs=E.filter(e=>e.from===id),main=outs[0],ne=E.filter(e=>e.from!==id&&e.to!==id);
+  if(main)ins.forEach(i=>{if(i.from===main.to||ne.some(e=>e.from===i.from&&e.to===main.to))return;const e={from:i.from,to:main.to};if(i.label)e.label=i.label;if(i.route)e.route=i.route;ne.push(e)});
+  m.edges=ne;m.steps=m.steps.filter(s=>s.id!==id);pmRenumber(m);
+}
+function pmMove(m,id,d){const i=m.steps.findIndex(s=>s.id===id),j=i+d;if(i<0||j<0||j>=m.steps.length)return false;const t=m.steps[i];m.steps[i]=m.steps[j];m.steps[j]=t;pmRenumber(m);return true}
+const pmLetters=(s,role)=>s&&s.raci?['R','A','C','I'].filter(k=>(s.raci[k]||[]).includes(role)).join(''):'';
+const PM_CYCLE=['','R','A','C','I','RA'];
+function pmRaciSet(m,sid,role,letters){const s=m.steps.find(x=>x.id===sid);if(!s)return;s.raci=s.raci||{R:[],A:[],C:[],I:[]};['R','A','C','I'].forEach(k=>{s.raci[k]=(s.raci[k]||[]).filter(x=>x!==role)});letters.split('').filter(Boolean).forEach(k=>s.raci[k].push(role))}
+function pmRoles(m){const out=[];const add=r=>{if(r&&!out.includes(r))out.push(r)};(m.laneOrder||[]).forEach(add);(m.extraRoles||[]).forEach(add);(m.steps||[]).forEach(s=>s.raci&&['R','A','C','I'].forEach(k=>(s.raci[k]||[]).forEach(add)));return out}
+/* ---------- checks, in plain words ---------- */
+function pmChecks(m){
+  const out=[],st=m.steps||[],name=id=>{const s=st.find(x=>x.id===id);return s?'Step '+pmNum(m,s):id};
+  if(!st.length)out.push('Add at least one step.');
+  KMMaps.validateMap(m,DR).forEach(p=>{
+    if(/exactly one A/.test(p)||/has no steps/.test(p))return;
+    let t=p.replace(/^process map [^:]*: /,'').replace(/step-\d+/g,x=>name(x));t=t.charAt(0).toUpperCase()+t.slice(1);
+    t=t.replace(/ is not in laneOrder/,' is not one of this map’s lanes').replace(/has no text/,'has no text yet').replace(/ is not in the taxonomy L3 list/,' is not a known function');
+    if(!out.includes(t))out.push(t)});
+  st.forEach(s=>{if((s.type||'step')==='step'){const A=(s.raci&&s.raci.A)||[];if(A.length!==1)out.push(`${name(s.id)} needs exactly one Accountable (A) role${A.length>1?' (it has '+A.length+')':''}.`);else if(!((s.raci.R||[]).length||A.length))out.push(`${name(s.id)} needs a Responsible (R) or Accountable (A) role.`)}});
+  const seen={};st.forEach((s,i)=>{const k=(KMMaps.colOf(s,i))+'|'+s.lane+'|'+KMMaps.rowOf(s);if(seen[k])out.push(`${name(s.id)} and ${name(seen[k])} sit in the same place on the map. Change the column or row of one.`);else seen[k]=s.id});
+  return out;
+}
+const pmRaciProblems=m=>(m.steps||[]).filter(s=>(s.type||'step')==='step'&&((s.raci&&s.raci.A)||[]).length!==1).length;
+
+/* ---------- what changed since the live version ---------- */
+function pmDiff(m){
+  const b=pmBase(m.id),out=[];
+  if(!b)return ['This map is new: it has not been published yet.'];
+  const lab={title:'title',homeL2:'home service',mapNote:'playbook note',displayTitleNote:'title note',owner:'owner',approver:'approver',lastReviewed:'review date',detailLevel:'detail level'};
+  Object.keys(lab).forEach(f=>{if(String(b[f]==null?'':b[f])!==String(m[f]==null?'':m[f]))out.push('Map '+lab[f]+' changed')});
+  if(JSON.stringify(b.sourceSections||[])!==JSON.stringify(m.sourceSections||[])||JSON.stringify(b.sourceFile||null)!==JSON.stringify(m.sourceFile||null))out.push('Map source changed');
+  const la=(m.laneOrder||[]).filter(x=>!(b.laneOrder||[]).includes(x)),lr=(b.laneOrder||[]).filter(x=>!(m.laneOrder||[]).includes(x));
+  la.forEach(x=>out.push(`Lane “${x}” added`));lr.forEach(x=>out.push(`Lane “${x}” removed`));
+  if(!la.length&&!lr.length&&JSON.stringify(b.laneOrder)!==JSON.stringify(m.laneOrder))out.push('Lanes reordered');
+  if((b.raciStatus||'Draft')!==(m.raciStatus||'Draft'))out.push('RACI status: '+(b.raciStatus||'Draft')+' → '+(m.raciStatus||'Draft'));
+  const bs={};(b.steps||[]).forEach(s=>bs[s.id]=s);const ms={};m.steps.forEach(s=>ms[s.id]=s);
+  const eb=KMMaps.edgesOf(b),em=KMMaps.edgesOf(m),outs=(E,id)=>JSON.stringify(E.filter(e=>e.from===id).map(e=>[e.to,e.label||'']).sort());
+  m.steps.forEach(s=>{const n='Step '+pmNum(m,s),o=bs[s.id];
+    if(!o){out.push(`${n} added: “${pmShort(s.text,50)}”`);return}
+    if(o.text!==s.text)out.push(`${n} text edited`);
+    if(o.lane!==s.lane)out.push(`${n} moved from lane ${o.lane} to ${s.lane}`);
+    if((o.type||'step')!==(s.type||'step'))out.push(`${n} changed to ${(s.type||'step')==='decision'?'a yes/no decision':'a step'}`);
+    if((o.l3||'')!==(s.l3||''))out.push(`${n} function (L3) changed: ${o.l3||'none'} → ${s.l3||'none'}`);
+    if((o.alsoL3||'')!==(s.alsoL3||''))out.push(`${n} “also relates to” changed`);
+    if((o.condition||'')!==(s.condition||''))out.push(`${n} condition changed`);
+    if(JSON.stringify(o.notes||[])!==JSON.stringify(s.notes||[]))out.push(`${n} notes changed`);
+    if((o.sub||'')!==(s.sub||'')||JSON.stringify(o.meta||null)!==JSON.stringify(s.meta||null))out.push(`${n} role description changed`);
+    if(JSON.stringify(o.items||[])!==JSON.stringify(s.items||[]))out.push(`${n} linked knowledge items changed`);
+    if(o.col!==s.col||o.row!==s.row)out.push(`${n} position changed`);
+    if(JSON.stringify(o.raci||null)!==JSON.stringify(s.raci||null))out.push(`${n} RACI changed`);
+    if(outs(eb,s.id)!==outs(em,s.id))out.push(`${n} arrows changed`);
+  });
+  (b.steps||[]).forEach((s,i)=>{if(!ms[s.id])out.push(`Step ${s.n!=null?s.n:i+1} deleted: “${pmShort(s.text,50)}”`)});
+  return out;
+}
+/* ---------- header, main buttons ---------- */
+function pmSuggestHref(m){
+  const p=person(m.owner)||person(m.approver),first=p?p.name.split(' ')[0]:'there',base=location.href.split('#')[0].replace(/admin\.html.*$/,'');
+  const body=`Hello ${first},\n\nI would like to suggest a change to this process map in the CASS Knowledge Centre:\n${m.title} (${towerName(m.tower)})\nPage: ${base}index.html#map-${m.id}\n\nWhat I would change:\n\n\nThank you.`;
+  return 'mailto:'+((p&&p.email)||'')+'?subject='+encodeURIComponent('Content request: '+m.title)+'&body='+encodeURIComponent(body);
+}
+function pmHeadHtml(m){
+  const ro=!pmCanEdit(m),ap=pmCanApprove(m),chk=pmChecks(m),ch=pmChanged(m),s=pmStatus(m),a=ME();
+  let main='',hint='';
+  if(!ro&&!ap){
+    if(m.status==='In review')hint=`<b>Waiting for ${esc(pmApproverName(m))} to approve.</b> It stays off the site until they approve and publish.`;
+    else{main=`<button type="button" class="btn primary" data-pm="send" ${chk.length||!ch?'disabled':''}>Send for approval</button>`;
+      hint=chk.length?'Fix the checks at the bottom first. You can keep editing and saving.':!ch?'Make a change first.':`${esc(pmApproverName(m))} will see this map under “Waiting for approval”. It stays off the site until it is approved and published.`}
+  }else if(!ro&&ap){
+    if(m.status==='Approved'&&!ch)hint='<b>This map is live on the site.</b> Change something to edit it.';
+    else{main=`${m.status==='In review'?'<button type="button" class="btn" data-pm="back">Send back with a note</button> ':''}<button type="button" class="btn primary" data-pm="approve" ${chk.length?'disabled':''}>Approve and publish</button>`;
+      hint=chk.length?'Fix the checks at the bottom first. You can keep editing and saving.':m.status==='In review'?'These changes are waiting for approval. Approving puts them on the site after you publish.':'This marks the map Approved with your name and today’s date, then opens the Publish dialog.'}
+  }
+  const sec=[`<a class="btn small" href="index.html?preview=1#map-${esc(m.id)}" target="_blank" rel="noopener" data-pm="preview">Preview on site ↗</a>`];
+  if(!ro)sec.push(`<button type="button" class="btn small" data-pm="discard" ${ch?'':'disabled'}>Discard my changes</button>`);
+  sec.push('<button type="button" class="btn small" data-pm="versions">Versions</button>');
+  if(can(a,'map.delete',m.tower))sec.push('<button type="button" class="btn small danger" data-pm="delmap">Delete this map</button>');
+  const un=pmUndoN(),re=PMS.redo.length;
+  const banners=(ro?`<div class="banner info">${LOCK_SVG} <b>You can view this map.</b> ${esc(towerName(m.tower))} admins edit it. <a class="btn small" href="${esc(pmSuggestHref(m))}" data-pm="suggest">Suggest a change</a></div>`:'')+(m.sentBack&&m.status==='Draft'&&!ro?`<div class="banner warn"><b>Sent back by ${esc(m.sentBack.by)}:</b> ${esc(m.sentBack.note)}</div>`:'');
+  return `<div class="row between"><div><button type="button" class="linkbtn" data-pm="list">← All process maps</button><div id="pmTop"><h1 style="margin:4px 0">${esc(m.title)}</h1>
+    <div class="row"><span class="pm-st ${s.k}"><i aria-hidden="true">${s.icon}</i> ${esc(s.text)}</span> ${statusPill(m.status||'Draft')} ${towerPills([m.tower])}</div></div></div>
+    ${ro?'':`<div class="pm-undo"><button type="button" class="btn small" data-pm="undo" ${un?'':'disabled'} title="Ctrl+Z">Undo (${un})</button> <button type="button" class="btn small" data-pm="redo" ${re?'':'disabled'} title="Ctrl+Y">Redo (${re})</button><div class="muted small" id="pmSaved">${PMS.saved?'Saved automatically '+esc(PMS.saved):'Changes save automatically'}</div></div>`}</div>
+   <div id="pmBanners">${banners}</div>
+   <div class="pm-actions">${main}<span class="pm-sec">${sec.join(' ')}</span></div><p class="pm-hint" id="pmHint">${hint}</p>`;
+}
+function pmChangesHtml(m){
+  const d=pmDiff(m);
+  return `<summary><b>What changed</b> compared with the live version · ${d.length||'no'} change${d.length===1?'':'s'}</summary>${d.length?`<ul class="ol">${d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="muted">This map is the same as the live version.</p>'}`;
+}
+function pmChecksHtml(m){
+  const c=pmChecks(m);
+  return c.length?`<h2>To fix before approval</h2><ul class="ol pm-bad">${c.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="hint">These do not stop you from saving. They stop “Send for approval” and “Approve and publish”.</p>`
+   :'<h2>Checks</h2><p class="okrow">Ready: every step has text, a lane and one Accountable.</p>';
+}
+/* ---------- tabs ---------- */
+const pmOpt=(v,label,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(label)}</option>`;
+function pmL3Options(m,cur,blank){
+  const l2s=Object.keys(DR.l3).filter(k=>towerOfL2(k)===m.tower).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+  return `<option value="">${esc(blank)}</option>`+l2s.map(k=>{const i=l2Info(k);return `<optgroup label="${esc(k+' '+(i?i.name:''))}">${(DR.l3[k]||[]).map(f=>pmOpt(f.code,f.code+' '+f.name,f.code===cur)).join('')}</optgroup>`}).join('');
+}
+function pmStepForm(m,s){
+  const dec=s.type==='decision',others=m.steps.filter(x=>x.id!==s.id),n=pmNum(m,s);
+  const tg=sel=>others.map(x=>pmOpt(x.id,`Step ${pmNum(m,x)}: ${pmShort(x.text,40)}`,x.id===sel)).join('')+pmOpt('end','End',sel==='end');
+  const E=KMMaps.edgesOf(m).filter(e=>e.from===s.id);
+  let next='';
+  if(dec){const y=E.find(e=>e.label==='YES')||E[0],no=E.find(e=>e.label==='NO')||(E[1]!==y?E[1]:null);
+    next=`<div class="g2"><div class="fld"><label for="pmYes">Yes goes to</label><select id="pmYes" data-pmf="yes">${tg(y&&y.to)}</select></div><div class="fld"><label for="pmNo">No goes to</label><select id="pmNo" data-pmf="no"><option value="">Nowhere yet</option>${tg(no&&no.to)}</select></div></div>
+     <div class="g2"><div class="fld"><label for="pmYesT">What “Yes” means</label><input id="pmYesT" type="text" data-pmf="yesText" value="${esc((s.branches||{}).YES||'')}"></div><div class="fld"><label for="pmNoT">What “No” means</label><input id="pmNoT" type="text" data-pmf="noText" value="${esc((s.branches||{}).NO||'')}"></div></div>`}
+  else next=`<div class="fld"><span class="lb">Next step</span>${E.map((e,i)=>`<div class="row pm-next"><select aria-label="Next step ${i+1}" data-pmf="nextTo" data-i="${i}">${tg(e.to)}</select><input type="text" aria-label="Label on the arrow (optional)" placeholder="Label on the arrow (optional)" value="${esc(e.label||'')}" data-pmf="nextLabel" data-i="${i}"><button type="button" class="btn small" data-pm="nextDel" data-i="${i}">Remove</button></div>`).join('')||'<p class="muted small">This step has no next step yet.</p>'}<button type="button" class="btn small" data-pm="nextAdd">Add another next step</button></div>`;
+  const items=(DR.items||[]).filter(i=>itemTower(i)===m.tower),linked=s.items||[];
+  const meta=s.meta||{};
+  return `<div class="pm-form gap"><h3>Step ${n}${dec?' · yes/no decision':''}</h3>
+   <div class="fld"><label for="pmText">Text (shown exactly as typed)</label><textarea id="pmText" rows="3" data-pmf="text">${esc(s.text)}</textarea></div>
+   <div class="g2"><div class="fld"><label for="pmLane">Lane</label><select id="pmLane" data-pmf="lane">${(m.laneOrder||[]).map(l=>pmOpt(l,l,l===s.lane)).join('')}${(m.laneOrder||[]).includes(s.lane)?'':pmOpt(s.lane,s.lane,true)}</select></div>
+    <div class="fld"><label for="pmType">Type</label><select id="pmType" data-pmf="type">${pmOpt('step','Step',!dec)}${pmOpt('decision','Yes/No decision',dec)}</select></div></div>
+   ${next}
+   <div class="g2"><div class="fld"><label for="pmL3">Function (L3)</label><select id="pmL3" data-pmf="l3">${pmL3Options(m,s.l3,'Outside CO (no function)')}</select></div>
+    <div class="fld"><label for="pmL3b">Also relates to (L3)</label><select id="pmL3b" data-pmf="alsoL3">${pmL3Options(m,s.alsoL3,'Nothing')}</select></div></div>
+   <div class="fld"><label for="pmCond">Applies when (condition)</label><input id="pmCond" type="text" data-pmf="cond" value="${esc(s.condition||'')}"></div>
+   <div class="fld"><label for="pmNotes">Notes in playbook (one per line)</label><textarea id="pmNotes" rows="3" data-pmf="notes">${esc((s.notes||[]).join('\n'))}</textarea></div>
+   <div class="fld"><label for="pmSub">Role description</label><textarea id="pmSub" rows="2" data-pmf="sub">${esc(s.sub||'')}</textarea></div>
+   <div class="g3">${['Role','Job','Frequency'].map(k=>`<div class="fld"><label for="pmM${k}">${k}</label><input id="pmM${k}" type="text" data-pmf="meta" data-k="${k}" value="${esc(meta[k]||'')}"></div>`).join('')}</div>
+   <div class="fld"><span class="lb">Linked knowledge items</span><div class="chips">${linked.map(id=>{const it=byId(DR.items,id);return `<span class="chip on">${esc(it?it.title:id)} <button type="button" class="linkbtn" style="color:inherit" data-pm="itemDel" data-id="${esc(id)}" aria-label="Remove ${esc(it?it.title:id)}">×</button></span>`}).join('')||'<span class="muted small">None yet</span>'}</div>
+    <select aria-label="Link a knowledge item" data-pmf="itemAdd"><option value="">Link a knowledge item…</option>${items.filter(i=>!linked.includes(i.id)).map(i=>pmOpt(i.id,i.title+' ('+i.l2+')',false)).join('')}</select></div>
+   <div class="fld"><span class="lb">Position on the map</span><div class="row"><label>Column <input type="number" min="0" style="width:80px" data-pmf="col" value="${esc(typeof s.col==='number'?s.col:'')}" placeholder="Auto"></label><label>Row <input type="number" min="0" style="width:80px" data-pmf="row" value="${esc(typeof s.row==='number'?s.row:'')}" placeholder="Auto"></label><button type="button" class="btn small" data-pm="moveL">Move left</button><button type="button" class="btn small" data-pm="moveR">Move right</button><button type="button" class="btn small" data-pm="posAuto">Auto</button></div></div>
+   <div class="acts"><button type="button" class="btn" data-pm="addAfter">Add step after</button><button type="button" class="btn" data-pm="up">Move up</button><button type="button" class="btn" data-pm="down">Move down</button><button type="button" class="btn danger" data-pm="delStep">Delete step</button></div></div>`;
+}
+function pmStepsHtml(m){
+  if(!PMS.sel||!m.steps.some(s=>s.id===PMS.sel))PMS.sel=(m.steps[0]||{}).id||null;
+  const s=m.steps.find(x=>x.id===PMS.sel);
+  const ro=!pmCanEdit(m);   /* anyone can read the steps; only the form and the add button are switched off */
+  return `<div class="pm-cols"><div class="pm-list"><ol id="pmList" class="pm-steps">${m.steps.map(x=>pmListItem(m,x)).join('')}</ol><fieldset class="pm-fs" style="padding:0" ${ro?'disabled':''}><button type="button" class="btn small" data-pm="addEnd">${m.steps.length?'Add step at the end':'Add the first step'}</button></fieldset></div>
+   <fieldset class="pm-fs" id="pmForm" style="padding:0" ${ro?'disabled':''}>${s?pmStepForm(m,s):'<p class="sub">This map has no steps yet. Add the first step.</p>'}</fieldset></div>`;
+}
+const pmListItem=(m,x)=>`<li><button type="button" class="pm-step ${x.id===PMS.sel?'on':''}" data-pm="sel" data-id="${esc(x.id)}" aria-pressed="${x.id===PMS.sel}"><b>${pmNum(m,x)}</b><span>${esc(pmShort(x.text,70)||'(no text yet)')}</span><small>${esc(x.lane)}${x.type==='decision'?' · decision':''}</small></button></li>`;
+function pmRoleBox(ctx,label){
+  const m=pmCur(),q=ctx==='lane'?PMS.laneQ:PMS.roleQ,items=pmRoleCands(ctx,q);const id=ctx==='lane'?'pmLaneQ':'pmRoleQ';
+  return `<div class="pm-combo"><label for="${id}">${label}</label><input id="${id}" type="search" role="combobox" aria-expanded="${items.length?'true':'false'}" aria-controls="${id}List" aria-autocomplete="list" autocomplete="off" placeholder="Type to search the roles of ${esc(towerName(m.tower))}" data-pmf="roleq" data-ctx="${ctx}" value="${esc(q)}">${pmRoleList(ctx,items)}</div>`;
+}
+function pmRoleList(ctx,items){
+  const id=ctx==='lane'?'pmLaneQ':'pmRoleQ';
+  return `<ul id="${id}List" role="listbox" class="pm-opts" ${items.length?'':'hidden'}>${items.map((it,i)=>`<li role="option" tabindex="-1" id="${id}-${i}" class="${i===PMS.act?'on':''}" aria-selected="${i===PMS.act}" data-pm="roleAdd" data-ctx="${ctx}" data-role="${esc(it.role)}" data-new="${it.isNew?1:0}">${it.isNew?`Add “${esc(it.role)}” as a new role`:esc(it.role)}</li>`).join('')}</ul>`;
+}
+function pmRoleCands(ctx,q){
+  const m=pmCur(),all=(pmCfg().towerRoles||{})[m.tower]||[],used=new Set((ctx==='lane'?(m.laneOrder||[]):pmRoles(m)).map(x=>x.toLowerCase())),Q=(q||'').trim().toLowerCase();
+  const items=all.filter(r=>!used.has(r.toLowerCase())&&(!Q||r.toLowerCase().includes(Q))).sort((x,y)=>x.localeCompare(y,'en',{sensitivity:'base'})).map(r=>({role:r}));
+  if(Q&&!items.length&&!all.some(r=>r.toLowerCase()===Q)&&!used.has(Q))items.push({role:(q||'').trim(),isNew:true});   /* only when nothing matches */
+  return items;
+}
+function pmRaciHtml(m){
+  const roles=pmRoles(m),abbr=pmCfg().laneAbbreviations||{},ap=pmCanApprove(m),conf=m.raciStatus==='Confirmed';
+  const bar=`<div class="pm-racibar"><span class="pill ${conf?'p-approved':'p-draft'}">RACI: ${conf?'Confirmed':'Draft, to be confirmed'}</span>${conf&&m.raciConfirmed?` <span class="muted small">by ${esc(m.raciConfirmed.by)} on ${fmtD(m.raciConfirmed.at)}</span>`:''}
+    ${conf?'':ap?`<button type="button" class="btn small primary" data-pm="confirmRaci" ${pmRaciProblems(m)?'disabled':''}>Confirm RACI</button>${pmRaciProblems(m)?' <span class="muted small">Every step needs exactly one Accountable first.</span>':''}`:'<span class="muted small">A tower head or AdminPE confirms the RACI.</span>'}</div>
+    <p class="hint">Click a box to change it: blank → R → A → C → I → R and A → blank. With a box selected you can also press R, A, C or I. R Responsible · A Accountable · C Consulted · I Informed. Changing the RACI of a confirmed map puts it back to Draft.</p>`;
+  const head=roles.map(r=>`<th scope="col" title="${esc(r)}"><span>${esc(abbr[r]||r)}</span></th>`).join('');
+  const rows=m.steps.map(s=>{const dec=s.type==='decision';return `<tr><th scope="row"><b>${pmNum(m,s)}</b> ${esc(pmShort(s.text,48))}</th>${roles.map(r=>dec?'<td class="muted">–</td>':`<td><button type="button" class="pm-cell" data-pm="cell" data-s="${esc(s.id)}" data-r="${esc(r)}" aria-label="Step ${pmNum(m,s)}, ${esc(r)}: ${pmLetters(s,r)||'blank'}">${pmLetters(s,r)||'·'}</button></td>`).join('')}</tr>`}).join('');
+  return `${bar}<div class="tablewrap"><table class="pm-raci"><thead><tr><th scope="col">Step</th>${head}</tr></thead><tbody>${rows||'<tr><td colspan="9" class="muted">Add steps first.</td></tr>'}</tbody></table></div>${pmRoleBox('raci','Add a role to the matrix')}`;
+}
+function pmLanesHtml(m){
+  const abbr=pmCfg().laneAbbreviations||{},used=l=>m.steps.filter(s=>s.lane===l).length,sup=can(ME(),'map.settings');
+  return `<h3>Lanes, from top to bottom</h3><ol class="pm-lanes">${(m.laneOrder||[]).map((l,i)=>`<li><b>${esc(l)}</b> <span class="muted small">${used(l)?plural(used(l),'step'):'no steps'}${abbr[l]&&abbr[l]!==l?' · short name '+esc(abbr[l]):''}</span> <span class="pm-sec"><button type="button" class="btn small" data-pm="laneUp" data-i="${i}" ${i?'':'disabled'}>Move up</button> <button type="button" class="btn small" data-pm="laneDown" data-i="${i}" ${i<m.laneOrder.length-1?'':'disabled'}>Move down</button> <button type="button" class="btn small" data-pm="laneDel" data-i="${i}">Remove</button></span></li>`).join('')||'<li class="muted">No lanes yet. Add the first one below.</li>'}</ol>
+   ${pmRoleBox('lane','Add a lane')}
+   <p class="hint">Type to search the roles of ${esc(towerName(m.tower))}. If the role is not on the list, you can add it as a new role. It is added to the list for everyone, and AdminPE reviews new roles in Settings.</p>
+   <p class="muted small">Short names and the list of roles: <b>Set by AdminPE</b>${sup?' (change them in Settings › Process map settings)':''}.</p>`;
+}
+function pmDetailsHtml(m){
+  const sug=pmSuggest(m),auto=m.detailAuto!==false,l2s=L2S().filter(x=>towerOfL2(x.code)===m.tower),sf=m.sourceFile||{};
+  return `<div class="gap"><div class="g2"><div class="fld"><label for="pmTitle">Title</label><input id="pmTitle" type="text" data-pmf="title" value="${esc(m.title)}"></div>
+    <div class="fld"><label for="pmHome">Home service (L2)</label><select id="pmHome" data-pmf="homeL2">${l2s.map(x=>pmOpt(x.code,x.code+' '+x.name,x.code===m.homeL2)).join('')}${l2s.some(x=>x.code===m.homeL2)?'':pmOpt(m.homeL2||'','Choose a service',true)}</select></div></div>
+   <div class="fld"><label for="pmTNote">Title note (shown as “Title to be corrected”)</label><input id="pmTNote" type="text" data-pmf="titleNote" value="${esc(m.displayTitleNote||'')}"></div>
+   <div class="fld"><label for="pmMNote">Note in playbook</label><textarea id="pmMNote" rows="2" data-pmf="mapNote">${esc(m.mapNote||'')}</textarea></div>
+   <div class="fld"><label for="pmSrc">Source sections (one per line)</label><textarea id="pmSrc" rows="2" data-pmf="srcSections">${esc((m.sourceSections||[]).join('\n'))}</textarea></div>
+   <div class="g2"><div class="fld"><label for="pmSrcN">Source file name (optional)</label><input id="pmSrcN" type="text" data-pmf="srcName" value="${esc(sf.name||'')}"></div><div class="fld"><label for="pmSrcL">Source file link (optional)</label><input id="pmSrcL" type="url" data-pmf="srcLink" value="${esc(sf.link||'')}"></div></div>
+   <div class="g3"><div class="fld" data-f="owner"><label class="lb">Owner</label>${pk('owner',m.owner,{optional:1,label:'Owner',role:'owner'})}</div><div class="fld" data-f="approver"><label class="lb">Approver</label>${pk('approver',m.approver,{optional:1,label:'Approver',role:'approver'})}</div>
+    <div class="fld"><label for="pmRev">Last reviewed</label><input id="pmRev" type="date" data-pmf="lastReviewed" value="${esc(m.lastReviewed||'')}"></div></div>
+   <div class="fld"><label for="pmLvl">Detail level</label><select id="pmLvl" data-pmf="level">${pmOpt('auto','Use the suggestion: level '+sug.level+' of 4',auto)}${[0,1,2,3,4].map(i=>pmOpt(String(i),'Level '+i+' of 4',!auto&&m.detailLevel===i)).join('')}</select><p class="hint">Suggested: level ${sug.level}. ${esc(sug.why)} (1 step list · 2 with decisions · 3 with notes · 4 with confirmed RACI)</p></div></div>`;
+}
+const PM_TABS=[['steps','Steps'],['raci','RACI'],['lanes','Lanes and roles'],['details','Map details']];
+function pmTabHtml(m){const ro=!pmCanEdit(m);if(PMS.tab==='steps'||!PMS.tab)return pmStepsHtml(m);const body=PMS.tab==='raci'?pmRaciHtml(m):PMS.tab==='lanes'?pmLanesHtml(m):pmDetailsHtml(m);return `<fieldset class="pm-fs" ${ro?'disabled':''}>${body}</fieldset>`}
+function pmEditorHtml(m){
+  return `<div id="pmEditor"><div id="pmHead">${pmHeadHtml(m)}</div>
+   <details class="panel pad" id="pmChanges" ${PMS.chOpen?'open':''}>${pmChangesHtml(m)}</details>
+   <section class="panel pad gap"><div class="tabs" role="tablist">${PM_TABS.map(([k,l])=>`<button type="button" role="tab" data-pm="tab" data-t="${k}" aria-selected="${PMS.tab===k}" class="${PMS.tab===k?'on':''}">${l}</button>`).join('')}</div><div id="pmTab" role="tabpanel">${pmTabHtml(m)}</div></section>
+   <section class="panel pad gap"><h2>Preview</h2><p class="sub">The whole journey, drawn from your working copy. The selected step is highlighted.</p><div id="pmPrev"></div></section>
+   <section class="panel pad" id="pmChecks" aria-live="polite">${pmChecksHtml(m)}</section></div>`;
+}
+/* ---------- partial redraws ---------- */
+/* soft = keep the buttons the person may be about to click, and only update their labels and the text around them */
+function pmHead(soft){
+  const m=pmCur(),e=$('#pmHead');if(!m||!e)return;
+  if(!soft||!e.firstChild){e.innerHTML=pmHeadHtml(m);return}
+  const tmp=document.createElement('div');tmp.innerHTML=pmHeadHtml(m);
+  const set=r=>$$('[data-pm]',r).map(x=>x.dataset.pm).join();
+  if(set(tmp)!==set(e)){e.innerHTML=tmp.innerHTML;return}
+  ['#pmTop','#pmBanners','#pmHint'].forEach(sel=>{const o=$(sel,e),n=$(sel,tmp);if(o&&n)o.innerHTML=n.innerHTML});
+  $$('button[data-pm]',tmp).forEach(nb=>{const ob=$$('button[data-pm="'+nb.dataset.pm+'"]',e)[0];if(ob){ob.disabled=nb.disabled;ob.textContent=nb.textContent}});
+  const sv=$('#pmSaved',e),ns=$('#pmSaved',tmp);if(sv&&ns)sv.textContent=ns.textContent;
+}
+function pmChangesBox(){const m=pmCur(),e=$('#pmChanges');if(m&&e){e.innerHTML=pmChangesHtml(m)}}
+function pmChecksBox(){const m=pmCur(),e=$('#pmChecks');if(m&&e)e.innerHTML=pmChecksHtml(m)}
+function pmTabBox(){const m=pmCur(),e=$('#pmTab');if(m&&e){e.innerHTML=pmTabHtml(m);$$('[data-pm=tab]').forEach(b=>{const on=b.dataset.t===PMS.tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))})}}
+function pmPreviewNow(){
+  const host=$('#pmPrev');if(!host)return;const m=pmCur();
+  if(PMS.ctl){PMS.ctl.destroy();PMS.ctl=null}
+  if(!m||!m.steps.length||!m.laneOrder.length){host.innerHTML='<p class="sub">Add a lane and a step to see the map here.</p>';return}
+  try{
+    PMS.ctl=KMMaps.render(host,m,{data:DR,terms:DR.glossary,mode:'lanes',raci:PMS.raciOn,onRaci:v=>{PMS.raciOn=v},onSelect:id=>{if(PMS.sel!==id){PMS.sel=id;if(PMS.tab==='steps')pmTabBox()}}});
+    PMS.ctl.fit();if(PMS.sel&&m.steps.some(s=>s.id===PMS.sel))PMS.ctl.select(PMS.sel,{silent:true,zoomIn:false,center:true});
+  }catch(err){host.innerHTML='<p class="sub">The preview could not be drawn: '+esc(err.message)+'</p>'}
+}
+function pmPreviewSoon(){clearTimeout(PMS.pt);PMS.pt=setTimeout(pmPreviewNow,250)}
+function pmRenderAll(){pmHead();pmChangesBox();pmTabBox();pmChecksBox();pmPreviewNow()}
+function pmAfter(structural){if(structural)pmRenderAll();else{const m=pmCur(),li=$('[data-pm=sel].on',$('#pmList')||document);if(m&&li){const s=m.steps.find(x=>x.id===PMS.sel);if(s)li.closest('li').outerHTML=pmListItem(m,s)}pmHead(true);pmChangesBox();pmChecksBox();pmPreviewSoon()}}
+
+/* ---------- field changes (typing = one undo step per field) ---------- */
+const PM_TEXTF=['text','cond','notes','sub','meta','title','mapNote','srcSections','srcName','srcLink','titleNote','yesText','noText','nextLabel'];
+function pmReadNext(){return $$('.pm-next',$('#pmForm')).map(r=>({to:$('select',r).value,label:$('input',r).value}))}
+function pmSetType(m,s,v){
+  s.type=v;const E=pmMat(m),outs=E.filter(e=>e.from===s.id);
+  if(v==='decision'){if(outs[0])outs[0].label='YES';if(outs.length<2)E.push({from:s.id,to:'end',label:'NO'});else outs[1].label='NO'}
+  else outs.forEach(e=>{if(e.label==='YES'||e.label==='NO')delete e.label});
+}
+function pmField(el,isInput){
+  const f=el.dataset.pmf,m=pmCur();if(!m)return;
+  if(f==='roleq'){const ctx=el.dataset.ctx;if(ctx==='lane')PMS.laneQ=el.value;else PMS.roleQ=el.value;PMS.act=-1;const id=ctx==='lane'?'pmLaneQ':'pmRoleQ',items=pmRoleCands(ctx,el.value),ul=$('#'+id+'List');if(ul)ul.outerHTML=pmRoleList(ctx,items);el.setAttribute('aria-expanded',String(!!items.length));return}
+  if(!pmCanEdit(m))return;
+  const textual=PM_TEXTF.includes(f);if(textual!==!!isInput)return;
+  const s=m.steps.find(x=>x.id===PMS.sel),n=s?pmNum(m,s):0,sid=s?s.id:'',key=isInput?'t:'+f+':'+sid+(f==='nextLabel'?':'+el.dataset.i:''):null,v=el.value;
+  const need_s=['text','lane','type','yes','no','nextTo','nextLabel','l3','alsoL3','cond','notes','sub','meta','itemAdd','col','row','yesText','noText'];
+  if(need_s.includes(f)&&!s)return;
+  switch(f){
+    case 'text':pmEdit(key,`Step ${n} text edited`,()=>{s.text=v});return pmAfter(false);
+    case 'lane':pmEdit(null,`Step ${n} moved to lane ${v}`,()=>{s.lane=v});return pmAfter(true);
+    case 'type':pmEdit(null,`Step ${n} changed to ${v==='decision'?'a yes/no decision':'a step'}`,()=>pmSetType(m,s,v));return pmAfter(true);
+    case 'yes':case 'no':pmEdit(null,`Step ${n} arrows changed`,()=>pmSetNext(m,s.id,[{to:$('#pmYes').value,label:'YES'},{to:$('#pmNo').value,label:'NO'}]));return pmAfter(true);
+    case 'nextTo':pmEdit(null,`Step ${n} next step changed`,()=>pmSetNext(m,s.id,pmReadNext()));return pmAfter(true);
+    case 'nextLabel':pmEdit(key,`Step ${n} arrow label edited`,()=>pmSetNext(m,s.id,pmReadNext()));return pmAfter(false);
+    case 'l3':pmEdit(null,`Step ${n} function (L3) changed`,()=>{s.l3=v});return pmAfter(true);
+    case 'alsoL3':pmEdit(null,`Step ${n} “also relates to” changed`,()=>{if(v)s.alsoL3=v;else delete s.alsoL3});return pmAfter(true);
+    case 'cond':pmEdit(key,`Step ${n} condition edited`,()=>{if(v)s.condition=v;else delete s.condition});return pmAfter(false);
+    case 'notes':pmEdit(key,`Step ${n} notes edited`,()=>{s.notes=v.split('\n').filter(x=>x.length)});return pmAfter(false);
+    case 'sub':pmEdit(key,`Step ${n} role description edited`,()=>{if(v)s.sub=v;else delete s.sub});return pmAfter(false);
+    case 'meta':pmEdit(key,`Step ${n} ${el.dataset.k} edited`,()=>{s.meta=Object.assign({},s.meta||{});if(v)s.meta[el.dataset.k]=v;else delete s.meta[el.dataset.k];if(!Object.keys(s.meta).length)delete s.meta});return pmAfter(false);
+    case 'yesText':case 'noText':pmEdit(key,`Step ${n} “${f==='yesText'?'Yes':'No'}” text edited`,()=>{s.branches=Object.assign({},s.branches||{});const k=f==='yesText'?'YES':'NO';if(v)s.branches[k]=v;else delete s.branches[k];if(!Object.keys(s.branches).length)delete s.branches});return pmAfter(false);
+    case 'itemAdd':if(!v)return;pmEdit(null,`Step ${n} linked to a knowledge item`,()=>{s.items=(s.items||[]).concat(v)});return pmAfter(true);
+    case 'col':case 'row':pmEdit(null,`Step ${n} position changed`,()=>{pmNorm(m);if(v==='')pmAutoPlace(m,s);else s[f]=Math.max(0,Math.floor(+v)||0)});return pmAfter(true);
+    case 'title':pmEdit(key,'Map title edited',()=>{m.title=v});return pmAfter(false);
+    case 'homeL2':pmEdit(null,'Home service changed',()=>{m.homeL2=v});return pmAfter(true);
+    case 'mapNote':pmEdit(key,'Playbook note edited',()=>{if(v)m.mapNote=v;else delete m.mapNote});return pmAfter(false);
+    case 'titleNote':pmEdit(key,'Title note edited',()=>{if(v)m.displayTitleNote=v;else delete m.displayTitleNote});return pmAfter(false);
+    case 'srcSections':pmEdit(key,'Source sections edited',()=>{const a=v.split('\n').filter(x=>x.length);if(a.length)m.sourceSections=a;else delete m.sourceSections});return pmAfter(false);
+    case 'srcName':case 'srcLink':pmEdit(key,'Source file edited',()=>{const sf=Object.assign({},m.sourceFile||{});sf[f==='srcName'?'name':'link']=v;if(!sf.name&&!sf.link)delete m.sourceFile;else m.sourceFile={name:sf.name||'',link:sf.link||''}});return pmAfter(false);
+    case 'lastReviewed':pmEdit(null,'Review date changed',()=>{if(v)m.lastReviewed=v;else delete m.lastReviewed});return pmAfter(true);
+    case 'level':pmEdit(null,'Detail level changed',()=>{if(v==='auto'){delete m.detailAuto;m.detailLevel=pmSuggest(m).level}else{m.detailAuto=false;m.detailLevel=+v}},{rules:false});return pmAfter(true);
+  }
+}
+function pmAutoPlace(m,s){const i=m.steps.indexOf(s),p=m.steps[i-1];s.col=p?p.col+1:0;s.row=0}
+/* ---------- role search box ---------- */
+function pmRegisterRole(tower,name){
+  const C=pmCfg();C.towerRoles=C.towerRoles||{};const list=C.towerRoles[tower]=C.towerRoles[tower]||[];
+  if(list.some(r=>r.toLowerCase()===name.toLowerCase()))return;
+  list.push(name);list.sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+  (C.newRoles=C.newRoles||[]).push({role:name,tower,by:me.name,at:nowJ()});
+  commit('added','Process maps','roles',`New role “${name}” added to the ${towerName(tower)} role list`,{tower});
+}
+function pmRoleAdd(ctx,role){
+  const m=pmCur();if(!m||!pmCanEdit(m)||!String(role).trim())return;
+  const all=(pmCfg().towerRoles||{})[m.tower]||[],ex=all.find(r=>r.toLowerCase()===String(role).trim().toLowerCase()),name=ex||String(role).trim();
+  if(!ex)pmRegisterRole(m.tower,name);
+  if(ctx==='lane'){if((m.laneOrder||[]).some(l=>l.toLowerCase()===name.toLowerCase()))return;pmEdit(null,`Lane “${name}” added${ex?'':' (new role)'}`,mm=>{mm.laneOrder.push(name)});PMS.laneQ=''}
+  else{pmEdit(null,`Role “${name}” added to the RACI matrix`,mm=>{mm.extraRoles=mm.extraRoles||[];if(!pmRoles(mm).includes(name))mm.extraRoles.push(name)});PMS.roleQ=''}
+  PMS.act=-1;pmAfter(true);const inp=$(ctx==='lane'?'#pmLaneQ':'#pmRoleQ');if(inp)inp.focus();
+}
+function pmRoleKey(e){
+  const el=e.target;if(!el.dataset||el.dataset.pmf!=='roleq')return;const ctx=el.dataset.ctx,items=pmRoleCands(ctx,el.value),id=ctx==='lane'?'pmLaneQ':'pmRoleQ';
+  const redraw=()=>{const ul=$('#'+id+'List');if(ul)ul.outerHTML=pmRoleList(ctx,items);el.setAttribute('aria-expanded',String(!!items.length));if(PMS.act>=0)el.setAttribute('aria-activedescendant',id+'-'+PMS.act);else el.removeAttribute('aria-activedescendant')};
+  if(e.key==='ArrowDown'){e.preventDefault();PMS.act=items.length?(PMS.act+1)%items.length:-1;redraw()}
+  else if(e.key==='ArrowUp'){e.preventDefault();PMS.act=items.length?(PMS.act<=0?items.length-1:PMS.act-1):-1;redraw()}
+  else if(e.key==='Enter'){e.preventDefault();const it=items[PMS.act>=0?PMS.act:0];if(it)pmRoleAdd(ctx,it.role)}
+  else if(e.key==='Escape'){PMS.act=-1;if(ctx==='lane')PMS.laneQ='';else PMS.roleQ='';el.value='';items.length=0;redraw()}
+}
+/* ---------- actions ---------- */
+function pmOpen(id){const m=pmGet(id);if(!m)return;PMS.id=id;PMS.tab='steps';PMS.sel=(m.steps[0]||{}).id||null;PMS.undo=[];PMS.redo=[];PMS.ses=null;PMS.saved='';PMS.chOpen=false;PMS.laneQ='';PMS.roleQ='';
+  if(CUR!=='maps'){goto('maps');return}   /* from another screen (the approval pop-up): switch screens first, the editor is drawn there */
+  renderView();window.scrollTo({top:0})}
+function pmLeave(toList){pmEnd();clearTimeout(PMS.pt);if(PMS.ctl){PMS.ctl.destroy();PMS.ctl=null}PMS.id=null;PMS.ses=null;if(toList){renderView();window.scrollTo({top:0})}}
+function pmNew(){
+  const a=ME(),ts=towersOf(a).filter(t=>can(a,'map.create',t));if(!ts.length)return deny('You can only create maps for your own tower.');
+  const make=t=>{const l2=L2S().find(x=>towerOfL2(x.code)===t),id='new-map-'+rid()+rid();
+    const m={id,title:'New process map',tower:t,homeL2:l2?l2.code:'',status:'Draft',raciStatus:'Draft',detailLevel:0,owner:myPid(a)||'',approver:'',laneOrder:[],steps:[]};
+    pmMaps().push(m);commit('added','Process maps',id,'Added a new process map',{tower:t,title:m.title});pmOpen(id)};
+  if(ts.length===1)return make(ts[0]);
+  const mo=modal(`<h2>New map for which tower?</h2><div class="fld"><label for="pmNT">Tower</label><select id="pmNT">${ts.map(t=>pmOpt(t,towerName(t),false)).join('')}</select></div><div class="acts"><button type="button" class="btn" data-x="c">Cancel</button><button type="button" class="btn primary" data-x="ok">Create map</button></div>`,{label:'New map'});
+  mo.el.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='c')return mo.close();const t=$('#pmNT',mo.el).value;mo.close();make(t)});
+}
+function pmSend(){
+  const m=pmCur();if(!m||!pmCanEdit(m))return;const chk=pmChecks(m);
+  if(chk.length)return infoDlg('Fix these first',`<ul class="ol">${chk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+  pmEdit(null,'Sent for approval',mm=>{mm.status='In review';delete mm.sentBack},{rules:false});
+  pmRenderAll();infoDlg('Sent for approval',`<p><b>${esc(pmApproverName(m))}</b> will see this map under “Waiting for approval”. It stays off the site until it is approved and published.</p>`);
+}
+function pmApprove(){
+  const m=pmCur();if(!m||!need('map.approve',m.tower))return;const chk=pmChecks(m);
+  if(chk.length)return infoDlg('Fix these first',`<ul class="ol">${chk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+  const a=ME();
+  pmEdit(null,`Approved process map “${m.title}”`,mm=>{mm.status='Approved';mm.approvedBy=myPid(a);mm.approvedByName=myPid(a)?'':a.name;mm.approvedAt=todayJ();delete mm.sentBack},{rules:false,action:'approved'});
+  pmRenderAll();
+  if(can(a,'publish'))publishDlg();else toast('Approved. Someone who may publish needs to publish it so it goes live.');
+}
+function pmBack(){
+  const m=pmCur();if(!m||!need('map.approve',m.tower))return;
+  const mo=modal(`<h2>Send back with a note</h2><p class="sub">The editor sees your note on the map. The map goes back to Draft.</p><div class="fld"><label for="pmBN">Note</label><textarea id="pmBN" rows="3"></textarea></div><div class="acts"><button type="button" class="btn" data-x="c">Cancel</button><button type="button" class="btn primary" data-x="ok">Send back</button></div>`,{label:'Send back'});
+  mo.el.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='c')return mo.close();const note=$('#pmBN',mo.el).value.trim();if(!note){$('#pmBN',mo.el).focus();return}mo.close();
+    pmEdit(null,'Sent back: '+note,mm=>{mm.status='Draft';mm.sentBack={note,by:me.name,at:nowJ()}},{rules:false});pmRenderAll()});
+}
+function pmConfirmRaci(){
+  const m=pmCur();if(!m||!need('map.approve',m.tower))return;
+  if(pmRaciProblems(m))return infoDlg('Fix the RACI first',`<p>Every step needs exactly one Accountable (A) role before the RACI can be confirmed.</p>`);
+  pmEdit(null,'RACI confirmed',mm=>{mm.raciStatus='Confirmed';mm.raciConfirmed={by:me.name,at:todayJ()};if(mm.detailAuto!==false)mm.detailLevel=pmSuggest(mm).level},{rules:false});pmRenderAll();
+}
+function pmDiscard(){
+  const m=pmCur();if(!m||!need('map.edit',m.tower))return;
+  confirmDlg({title:'Discard your changes to this map?',body:`<p>${pmBase(m.id)?'This map goes back to the version that is live on the site.':'This map has never been published, so it will be removed.'} Other maps are not touched.</p>`,ok:'Discard my changes',danger:true,onOk:()=>{
+    pmEnd();const id=m.id,b=pmBase(id),list=pmMaps(),i=list.findIndex(x=>x.id===id);
+    if(b)list[i]=clone(b);else list.splice(i,1);
+    commit('edited','Process maps',id,'Discarded changes to the map',{tower:m.tower,title:m.title});PMS.undo=[];PMS.redo=[];
+    if(!b){PMS.id=null;renderView()}else{PMS.sel=(list[i].steps[0]||{}).id||null;pmRenderAll()}toast('Your changes to this map were discarded.')}});
+}
+function pmDeleteMap(){
+  const m=pmCur();if(!m||!need('map.delete',m.tower))return;
+  confirmDlg({title:'Delete this map?',body:`<p>“${esc(m.title)}” is removed from the draft and from the site once you publish. The earlier versions go with it.</p>`,ok:'Delete the map',danger:true,onOk:()=>{
+    pmEnd();const list=pmMaps();list.splice(list.findIndex(x=>x.id===m.id),1);commit('deleted','Process maps',m.id,`Deleted process map “${m.title}”`,{tower:m.tower,title:m.title});PMS.id=null;renderView();toast('Map deleted.')}});
+}
+function pmVersions(){
+  const m=pmCur();if(!m)return;const vs=m.versions||[],ro=!pmCanEdit(m);
+  const mo=modal(`<h2>Versions of this map</h2>${vs.length?`<p class="sub">Each time a changed map is published, the previous version is kept. Newest first.</p><div class="tablewrap"><table><thead><tr><th>Version</th><th>Date</th><th>Published by</th><th>Steps</th><th></th></tr></thead><tbody>${vs.map((v,i)=>`<tr><td><b>v${esc(v.v)}</b></td><td>${fmtDT(v.at)}</td><td>${esc(v.by||'—')}</td><td>${(v.snapshot.steps||[]).length}</td><td class="acts"><button type="button" class="btn small" data-v="${i}" data-x="view">View</button>${ro?'':` <button type="button" class="btn small" data-v="${i}" data-x="restore">Restore</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">There are no earlier versions yet. A version is kept each time a changed map is published.</p>'}<div class="acts"><button type="button" class="btn primary" data-x="c">Close</button></div>`,{label:'Versions',wide:true});
+  mo.el.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='c')return mo.close();const v=vs[+b.dataset.v];if(!v)return;
+    if(b.dataset.x==='view')return infoDlg(`Version ${v.v}`,`<p><b>${esc(v.snapshot.title)}</b></p><ol class="ol">${(v.snapshot.steps||[]).map(s=>`<li>${esc(s.lane)}: ${esc(s.text)}</li>`).join('')}</ol>`,true);
+    mo.close();pmEdit(null,`Restored version ${v.v}`,mm=>{const snap=clone(v.snapshot);['id','version','versions'].forEach(k=>{if(k in mm)snap[k]=mm[k];else delete snap[k]});Object.keys(mm).forEach(k=>delete mm[k]);Object.assign(mm,snap);mm.status='Draft'});
+    PMS.sel=(pmCur().steps[0]||{}).id||null;pmRenderAll();toast('Version '+v.v+' restored into your working copy. You can undo this.')});
+}
+const PMA={
+  open:b=>pmOpen(b.dataset.id),list:()=>pmLeave(true),new:pmNew,
+  tab:b=>{pmEnd();PMS.tab=b.dataset.t;pmTabBox()},
+  sel:b=>{pmEnd();PMS.sel=b.dataset.id;pmTabBox();if(PMS.ctl)PMS.ctl.select(PMS.sel,{silent:true,zoomIn:false,center:true})},
+  undo:pmUndo,redo:pmRedo,send:pmSend,approve:pmApprove,back:pmBack,discard:pmDiscard,versions:pmVersions,delmap:pmDeleteMap,confirmRaci:pmConfirmRaci,
+  addAfter:()=>{const m=pmCur(),s=m.steps.find(x=>x.id===PMS.sel);pmEdit(null,`Step ${s?pmNum(m,s)+1:1} added`+(s?` after step ${pmNum(m,s)}`:''),mm=>{PMS.sel=pmAddAfter(mm,PMS.sel).id});pmAfter(true);const t=$('#pmText');if(t)t.focus()},
+  addEnd:()=>{pmEdit(null,`Step ${pmCur().steps.length+1} added at the end`,mm=>{PMS.sel=pmAddAfter(mm,null).id});pmAfter(true);const t=$('#pmText');if(t)t.focus()},
+  up:()=>{const m=pmCur(),s=m.steps.find(x=>x.id===PMS.sel);if(s&&pmEdit(null,`Step ${pmNum(m,s)} moved up`,mm=>{pmMove(mm,PMS.sel,-1)}))pmAfter(true)},
+  down:()=>{const m=pmCur(),s=m.steps.find(x=>x.id===PMS.sel);if(s&&pmEdit(null,`Step ${pmNum(m,s)} moved down`,mm=>{pmMove(mm,PMS.sel,1)}))pmAfter(true)},
+  delStep:()=>{const m=pmCur(),s=m.steps.find(x=>x.id===PMS.sel);if(!s)return;const n=pmNum(m,s),i=m.steps.indexOf(s);
+    pmEdit(null,`Step ${n} deleted`,mm=>{pmDelStep(mm,s.id);PMS.sel=(mm.steps[Math.min(i,mm.steps.length-1)]||{}).id||null});pmAfter(true);toast(`Step ${n} deleted. The arrows that went into it now go to its next step.`,pmUndo)},
+  moveL:()=>pmCol(-1),moveR:()=>pmCol(1),
+  posAuto:()=>{const m=pmCur(),s=m.steps.find(x=>x.id===PMS.sel);if(s){pmEdit(null,`Step ${pmNum(m,s)} placed automatically`,mm=>{pmNorm(mm);pmAutoPlace(mm,mm.steps.find(x=>x.id===PMS.sel))});pmAfter(true)}},
+  nextAdd:()=>{const m=pmCur(),s=m.steps.find(x=>x.id===PMS.sel);if(!s)return;const out=KMMaps.edgesOf(m).filter(e=>e.from===s.id),to=(m.steps.find(x=>x.id!==s.id&&!out.some(e=>e.to===x.id))||{id:'end'}).id;
+    pmEdit(null,`Step ${pmNum(m,s)} arrows changed`,mm=>pmSetNext(mm,s.id,out.map(e=>({to:e.to,label:e.label})).concat({to})));pmAfter(true)},
+  nextDel:b=>{const m=pmCur(),s=m.steps.find(x=>x.id===PMS.sel);if(!s)return;const out=KMMaps.edgesOf(m).filter(e=>e.from===s.id);out.splice(+b.dataset.i,1);pmEdit(null,`Step ${pmNum(m,s)} arrows changed`,mm=>pmSetNext(mm,s.id,out.map(e=>({to:e.to,label:e.label}))));pmAfter(true)},
+  itemDel:b=>{const m=pmCur(),s=m.steps.find(x=>x.id===PMS.sel);if(s){pmEdit(null,`Step ${pmNum(m,s)} knowledge item unlinked`,()=>{s.items=(s.items||[]).filter(x=>x!==b.dataset.id);if(!s.items.length)delete s.items});pmAfter(true)}},
+  cell:b=>{const m=pmCur(),s=m.steps.find(x=>x.id===b.dataset.s),r=b.dataset.r;if(!s||!pmCanEdit(m))return;const cur=pmLetters(s,r),nx=PM_CYCLE[(PM_CYCLE.indexOf(cur)+1)%PM_CYCLE.length];pmCellSet(m,s,r,nx)},
+  laneUp:b=>pmLane(+b.dataset.i,-1),laneDown:b=>pmLane(+b.dataset.i,1),
+  laneDel:b=>{const m=pmCur(),l=m.laneOrder[+b.dataset.i],n=m.steps.filter(s=>s.lane===l).length;if(n)return infoDlg('This lane is in use',`<p>${plural(n,'step')} sit in “${esc(l)}”. Move or delete them first.</p>`);pmEdit(null,`Lane “${l}” removed`,mm=>{mm.laneOrder=mm.laneOrder.filter(x=>x!==l)});pmAfter(true)},
+  roleAdd:b=>pmRoleAdd(b.dataset.ctx,b.dataset.role)
+};
+function pmCol(d){const m=pmCur(),s=m.steps.find(x=>x.id===PMS.sel);if(!s)return;pmEdit(null,`Step ${pmNum(m,s)} moved ${d<0?'left':'right'}`,mm=>{pmNorm(mm);const t=mm.steps.find(x=>x.id===PMS.sel);t.col=Math.max(0,t.col+d)});pmAfter(true)}
+function pmLane(i,d){const m=pmCur(),j=i+d;if(j<0||j>=m.laneOrder.length)return;const l=m.laneOrder[i];pmEdit(null,`Lane “${l}” moved ${d<0?'up':'down'}`,mm=>{const t=mm.laneOrder[i];mm.laneOrder[i]=mm.laneOrder[j];mm.laneOrder[j]=t});pmAfter(true)}
+function pmCellSet(m,s,r,letters){pmEdit(null,`RACI: step ${pmNum(m,s)}, ${r} set to ${letters||'blank'}`,mm=>pmRaciSet(mm,s.id,r,letters));pmAfter(true);const c=$(`[data-pm=cell][data-s="${s.id}"][data-r="${CSS.escape(r)}"]`);if(c)c.focus()}
+document.addEventListener('click',e=>{
+  if(!PMS.id&&!e.target.closest('[data-pm=open],[data-pm=new]'))return;
+  const b=e.target.closest('[data-pm]');if(!b||b.disabled||!PMA[b.dataset.pm])return;
+  if(me)touch();e.preventDefault();PMA[b.dataset.pm](b,e);
+});
+document.addEventListener('input',e=>{if(!PMS.id||!e.target.closest('#pmEditor'))return;const el=e.target;if(el.dataset&&el.dataset.pmf)return pmField(el,true);if(el.name==='owner'||el.name==='approver'){const m=pmCur(),v=el.value;if(m&&pmCanEdit(m)&&(m[el.name]||'')!==v){pmEdit(null,(el.name==='owner'?'Owner':'Approver')+' changed',()=>{if(v)m[el.name]=v;else delete m[el.name]});pmAfter(true)}}});
+document.addEventListener('change',e=>{if(!PMS.id||!e.target.closest('#pmEditor'))return;const el=e.target;if(el.dataset&&el.dataset.pmf)pmField(el,false)});
+document.addEventListener('keydown',e=>{
+  if(!PMS.id||CUR!=='maps')return;
+  if(e.target.dataset&&e.target.dataset.pmf==='roleq')return pmRoleKey(e);
+  const m=pmCur();if(!m)return;
+  if(e.target.classList&&e.target.classList.contains('pm-cell')&&pmCanEdit(m)&&!e.ctrlKey&&!e.metaKey){const k=e.key.toUpperCase(),s=m.steps.find(x=>x.id===e.target.dataset.s),r=e.target.dataset.r;
+    if('RACI'.includes(k)&&k.length===1){e.preventDefault();const cur=pmLetters(s,r).split('').filter(Boolean),nx=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);pmCellSet(m,s,r,['R','A','C','I'].filter(x=>nx.includes(x)).join(''));return}
+    if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();pmCellSet(m,s,r,'');return}}
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&pmCanEdit(m)&&!$('.modal')){const k=e.key.toLowerCase();
+    if(k==='z'&&!e.shiftKey){e.preventDefault();pmUndo()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();pmRedo()}}
+});
+document.addEventListener('focusout',e=>{if(PMS.id&&e.target.closest&&e.target.closest('#pmEditor'))pmEnd()});
+VIEWS.maps={render(){const m=pmCur();return m?pmEditorHtml(m):(PMS.id=null,pmListHtml())},mount(){if(pmCur())pmPreviewNow()}};
+/* ---------- Settings: roles, short names and colours (AdminPE edits; everyone else reads plain text) ---------- */
+function pmMergeRole(from,to,tower){
+  let n=0;const swap=a=>Array.isArray(a)?a.map(x=>x===from?to:x).filter((x,i,r)=>r.indexOf(x)===i):a;
+  pmMaps().forEach(m=>{let hit=false;
+    if((m.laneOrder||[]).includes(from)){m.laneOrder=swap(m.laneOrder);hit=true}
+    if((m.extraRoles||[]).includes(from)){m.extraRoles=swap(m.extraRoles);hit=true}
+    m.steps.forEach(s=>{if(s.lane===from){s.lane=to;hit=true}if(s.raci)['R','A','C','I'].forEach(k=>{if((s.raci[k]||[]).includes(from)){s.raci[k]=swap(s.raci[k]);hit=true}})});
+    if(hit)n++});
+  const C=pmCfg();if(C.towerRoles&&C.towerRoles[tower]){C.towerRoles[tower]=C.towerRoles[tower].filter(r=>r!==from);if(!C.towerRoles[tower].includes(to))C.towerRoles[tower].push(to);C.towerRoles[tower].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}))}
+  C.newRoles=(C.newRoles||[]).filter(x=>x.role!==from);
+  commit('edited','Process maps','roles',`Merged role “${from}” into “${to}” in ${plural(n,'map')}`,{tower});return n;
+}
+function pmSettingsHtml(){
+  const sup=can(ME(),'map.settings'),C=pmCfg(),tw=DR.taxonomy.filter(t=>(C.towerRoles||{})[t.code]&&C.towerRoles[t.code].length),nr=C.newRoles||[],abbr=C.laneAbbreviations||{};
+  const allRoles=[...new Set(tw.flatMap(t=>C.towerRoles[t.code]))].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+  const l2s=[...new Set(pmMaps().flatMap(m=>[m.homeL2].concat(KMMaps.linkedL2(m))))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+  const cn=KMMaps.COLOR_NAMES;
+  const rev=sup&&nr.length?`<div class="banner warn" id="pmNew"><b>New roles to review · ${nr.length}</b><ul class="ol">${nr.map((x,i)=>`<li><b>${esc(x.role)}</b> <span class="muted small">added by ${esc(x.by)} on ${fmtD(x.at)} for ${esc(towerName(x.tower))}</span><div class="row"><button type="button" class="btn small" data-act="pmRoleKeep" data-i="${i}">Keep</button> <select id="pmMerge${i}" aria-label="Merge ${esc(x.role)} into"><option value="">Merge into…</option>${(C.towerRoles[x.tower]||[]).filter(r=>r!==x.role).map(r=>pmOpt(r,r,false)).join('')}</select><button type="button" class="btn small" data-act="pmRoleMerge" data-i="${i}">Merge</button></div></li>`).join('')}</ul></div>`:'';
+  return `<section class="panel pad gap" id="pmSettings"><h2>Process map settings</h2><p class="sub">${sup?'The roles, short names and colours that every process map uses.':'The roles, short names and colours that every process map uses. <b>Set by AdminPE.</b>'}</p>${rev}
+   ${tw.map(t=>`<div><h3>${esc(t.name)} roles${sup?'':' <span class="muted small">Set by AdminPE</span>'}</h3>${sup?`<div class="chips">${C.towerRoles[t.code].map(r=>`<span class="chip on">${esc(r)} <button type="button" class="linkbtn" style="color:inherit" data-act="pmRoleDel" data-t="${esc(t.code)}" data-r="${esc(r)}" aria-label="Remove ${esc(r)}">×</button></span>`).join('')}</div><div class="row"><input type="text" id="pmRN-${esc(t.code)}" placeholder="Add a role" aria-label="Add a role to ${esc(t.name)}"> <button type="button" class="btn small" data-act="pmRoleAdd" data-t="${esc(t.code)}">Add role</button></div>`:`<p>${C.towerRoles[t.code].map(esc).join(', ')}</p>`}</div>`).join('')}
+   <div><h3>Short names${sup?'':' <span class="muted small">Set by AdminPE</span>'}</h3>${sup?`<div class="tablewrap"><table><thead><tr><th>Role</th><th>Short name</th></tr></thead><tbody>${allRoles.map(r=>`<tr><td>${esc(r)}</td><td><input type="text" value="${esc(abbr[r]||'')}" data-on="pmAbbr" data-r="${esc(r)}" aria-label="Short name for ${esc(r)}"></td></tr>`).join('')}</tbody></table></div>`:`<p>${allRoles.filter(r=>abbr[r]&&abbr[r]!==r).map(r=>esc(r)+' = '+esc(abbr[r])).join(' · ')||'None'}</p>`}</div>
+   <div><h3>Colours of services${sup?'':' <span class="muted small">Set by AdminPE</span>'}</h3>${sup?`<div class="tablewrap"><table><thead><tr><th>Service</th><th>Colour</th></tr></thead><tbody>${l2s.map(c=>`<tr><td>${esc(c)} ${esc((l2Info(c)||{}).name||'')}</td><td><select data-on="pmColor" data-c="${esc(c)}" aria-label="Colour for ${esc(c)}">${cn.map((n,i)=>pmOpt(String(i),n,KMMaps.colorIndex(c,DR)===i)).join('')}</select></td></tr>`).join('')}</tbody></table></div>`:`<p>${l2s.map(c=>esc(c)+': '+esc(cn[KMMaps.colorIndex(c,DR)])).join(' · ')}</p>`}</div></section>`;
+}
+Object.assign(NEED,{pmRoleKeep:'map.settings',pmRoleMerge:'map.settings',pmRoleAdd:'map.settings',pmRoleDel:'map.settings'});Object.assign(NEED_ON,{pmAbbr:'map.settings',pmColor:'map.settings'});
+ACTS.pmRoleKeep=el=>{const C=pmCfg(),x=(C.newRoles||[])[+el.dataset.i];if(!x)return;C.newRoles.splice(+el.dataset.i,1);commit('edited','Process maps','roles',`Kept new role “${x.role}”`,{tower:x.tower});rerender()};
+ACTS.pmRoleMerge=el=>{const C=pmCfg(),x=(C.newRoles||[])[+el.dataset.i],to=$('#pmMerge'+el.dataset.i).value;if(!x)return;if(!to){toast('Choose the role to merge it into.');return}const n=pmMergeRole(x.role,to,x.tower);rerender();toast(`Merged “${x.role}” into “${to}” in ${plural(n,'map')}.`)};
+ACTS.pmRoleAdd=el=>{const t=el.dataset.t,inp=$('#pmRN-'+t),v=(inp.value||'').trim();if(!v)return;const C=pmCfg();C.towerRoles=C.towerRoles||{};const l=C.towerRoles[t]=C.towerRoles[t]||[];if(l.some(r=>r.toLowerCase()===v.toLowerCase())){toast('That role is already on the list.');return}l.push(v);l.sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));commit('added','Process maps','roles',`Role “${v}” added to the ${towerName(t)} list`,{tower:t});rerender()};
+ACTS.pmRoleDel=el=>{const t=el.dataset.t,r=el.dataset.r,n=pmMaps().filter(m=>(m.laneOrder||[]).includes(r)||pmRoles(m).includes(r)).length;if(n){infoDlg('This role is in use',`<p>${plural(n,'map')} use “${esc(r)}”. Merge or remove it there first.</p>`);return}const C=pmCfg();C.towerRoles[t]=C.towerRoles[t].filter(x=>x!==r);commit('edited','Process maps','roles',`Role “${r}” removed from the ${towerName(t)} list`,{tower:t});rerender()};
+ON.pmAbbr=el=>{const C=pmCfg();C.laneAbbreviations=C.laneAbbreviations||{};const v=el.value.trim(),r=el.dataset.r;if((C.laneAbbreviations[r]||'')===v)return;if(v)C.laneAbbreviations[r]=v;else delete C.laneAbbreviations[r];commit('edited','Process maps','roles',`Short name of “${r}” ${v?'set to '+v:'cleared'}`,{tower:''});toast('Saved.')};
+ON.pmColor=el=>{const C=pmCfg();C.l2Colors=C.l2Colors||{};C.l2Colors[el.dataset.c]=+el.value;commit('edited','Process maps','colours',`Colour of ${el.dataset.c} changed to ${KMMaps.COLOR_NAMES[+el.value]}`,{tower:''});toast('Saved.')};
+
 /* ===== 4. People directory ===== */
 const usage=id=>peopleRefs().filter(r=>r.id===id);
 /* towers of a person: their account's towers, or the tower named in their team */
@@ -2245,6 +2800,7 @@ VIEWS.set={
     ${can(a,'settings')?svcPageHtml():''}
     ${can(a,'settings')?popupsHtml():''}
     ${can(a,'settings')?requestsHtml():''}
+    ${pmSettingsHtml()}
     <section class="panel pad gap"><h2>Site</h2><div class="g3">
      <div class="fld"><label for="sd">“New” badge period (days)</label><input id="sd" type="number" min="1" max="365" value="${s.newBadgeDays}" data-on="setDays"></div>
      <div class="fld"><label class="lb">Sample banner</label><label class="sw"><input type="checkbox" data-on="setBanner" name="on" ${s.banner.on?'checked':''}> Show banner</label></div></div>
