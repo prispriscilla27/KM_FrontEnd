@@ -19,7 +19,7 @@ run(async browser => {
 
   console.log('1. Where maps appear');
   await go('index.html#l2-1.1.4');
-  ok(await p.locator('#mapsec h3').innerText() === 'Business process maps' && await p.locator('.maptabs button').count() === 5, '1.1.4 shows a “Business process maps” section with 5 maps to switch between');
+  ok(/Business process maps \(5\)$/.test((await p.locator('#mapsec h3').innerText()).trim()) && await p.locator('.maptabs button').count() === 5, '1.1.4 shows a “Business process maps” section with 5 maps to switch between');
   ok(eq(await p.locator('.maptabs button').evaluateAll(b => b.map(x => x.getAttribute('aria-pressed'))), ['true', 'false', 'false', 'false', 'false']) && /Packed Export \(CIP\/CIF\/CFR Term\)/.test(await txt('#mapTitle')), 'the home maps come first and the first one is open');
   ok(await p.locator('.mapbanner').count() === 0, 'on the map’s home service there is no “Opened from” banner');
   ok(await p.locator('.kmm-step').count() === 24 && await p.locator('.kmm-se[data-se=start]').count() === 1 && await p.locator('.kmm-se[data-se=end]').count() === 1, 'the packed export CIP/CIF/CFR map draws 24 step boxes plus Start and End');
@@ -43,20 +43,20 @@ run(async browser => {
   const z = await p.evaluate(() => { const c = document.querySelector('.kmm-canvas'), s = document.querySelector('.kmm-scroll'), i = document.querySelector('.kmm-inner'); return { scale: +/scale\(([\d.]+)\)/.exec(c.style.transform)[1], fits: i.getBoundingClientRect().width <= s.clientWidth + 2 } });
   ok(z.scale < 0.5 && z.fits, '“Show whole journey” fits the whole map on screen (' + Math.round(z.scale * 100) + '%)');
   await go('index.html#l2-1.1.9');
-  ok(/steps 5, 6, 7, 14 of the journey/.test(await txt('.mapbanner')) && /Order-to-Delivery Local \(CPT Term\)/.test(await txt('#mapTitle')) && await p.locator('.pill.p-fix').count() === 1, 'the bulk vessel map from 1.1.9: banner lists steps 5, 6, 7, 14, and the title carries a “Title to be corrected” pill');
+  ok(/steps 5, 6, 7, 14 of the journey/.test(await txt('.mapbanner')) && /Order-to-Delivery Local \(CPT Term\)/.test(await txt('#mapTitle')) && await p.locator('.maphead .pill.p-fix').count() === 1, 'the bulk vessel map from 1.1.9: banner lists steps 5, 6, 7, 14, and the title carries a “Title to be corrected” pill');
   await go('index.html#l2-1.1.2'); ok(/Manage Pricing/.test(await txt('#mapTitle')) && await p.locator('.maptabs button').count() === 4 && await p.locator('.mapbanner').count() === 0, '1.1.2: its own map (Manage Pricing) comes first, then 3 linked maps');
   await p.click('.maptabs button:nth-child(2)'); await sleep(500); ok(/Opened from 1\.1\.2 Contract Management\. This service covers step 1 of the journey/.test(await txt('.mapbanner')), 'a linked map shows the banner (“step 1” when only one step belongs to the service)');
 
   console.log('3. Map header');
   await go('index.html#l2-1.1.4/map-' + BULK);
   const hd = (await txt('.maphead')).replace(/\s+/g, ' ');
-  ok(await txt('#mapTitle') === M(BULK).title && await p.locator('.pill.p-fix').getAttribute('title') === M(BULK).displayTitleNote && /Title to be corrected/.test(hd), 'title exactly as stored; “Title to be corrected” pill with the note as its tooltip');
+  ok(await txt('#mapTitle') === M(BULK).title && await p.locator('.maphead .pill.p-fix').getAttribute('title') === M(BULK).displayTitleNote && /Title to be corrected/.test(hd), 'title exactly as stored; “Title to be corrected” pill with the note as its tooltip');
   ok(/Draft/.test(hd) && /RACI: Draft, to be confirmed/.test(hd) && /Detail level 3 of 4/.test(hd) && /Davin Ashgrove/.test(hd) && /Mirela Tanbury/.test(hd), 'status, RACI status, detail level, owner and approver are shown');
   await p.click('.maphead [data-person]'); await sleep(250); ok(await p.locator('.pop').count() === 1, 'the owner is a person button (opens the usual contact pop-up)'); await p.keyboard.press('Escape');
   await go('index.html#l2-1.1.4/map-co-o2d-packed-fca-fob'); ok(/Note in playbook: \*Customer might change requested load dates/.test(await txt('.mapnote')) && (await txt('.mapnote')).includes(M('co-o2d-packed-fca-fob').mapNote), 'mapNote is shown as “Note in playbook: …” (verbatim)');
   await p.click('.mapsrc summary'); await sleep(100); ok(/Order-to-Delivery Packed Export \(FCA\/FOB Term\) – Order & Scheduling/.test(await txt('.mapsrc')) && (await txt('.mapsrc')).includes(M('co-o2d-packed-fca-fob').sequenceNote), '“How this map was made” holds the source sections and the sequence note');
   await go('index.html#l2-1.1.2/map-' + PRICING); await p.click('.mapsrc summary'); ok((await txt('.mapsrc')).includes(M(PRICING).homeL2Note), '… and the home-service note');
-  await go('index.html#l2-1.1.4/map-' + PACKED); ok(await p.locator('.pill.p-fix').count() === 0, 'no “Title to be corrected” pill on a map with no title note');
+  await go('index.html#l2-1.1.4/map-' + PACKED); ok(await p.locator('.maphead .pill.p-fix').count() === 0, 'no “Title to be corrected” pill on a map with no title note');
 
   console.log('4. The drawing');
   await go('index.html#l2-1.1.4');
@@ -113,8 +113,8 @@ run(async browser => {
   console.log('6. RACI chips');
   await go('index.html#l2-1.1.4/map-' + PACKED);
   const rc = await p.evaluate(() => ({ s3: [...document.querySelector('.kmm-step[data-mstep=step-5] .kmm-raci').children].map(c => c.textContent + '|' + c.className), s2: [...document.querySelector('.kmm-step[data-mstep=step-2] .kmm-raci').children].map(c => c.textContent), n: document.querySelectorAll('.kmm-raci').length }));
-  ok(eq(rc.s3, ['RCSS|kmm-rc r', 'ACSS|kmm-rc a', 'CCust|kmm-rc c']) && eq(rc.s2, ['RCust', 'ACust', 'ICSS']), 'chips show the letter and the short name (“R CSS”, “C Cust”), only for letters that have people');
-  await go('index.html#l2-1.1.4/map-' + BULK); ok(await p.evaluate(() => [...document.querySelector('.kmm-step[data-mstep=step-8] .kmm-raci').children].map(c => c.textContent).join('/')) === 'RCSS/ACSS/ICust, Elite +3', 'a chip that would be too long shows the first names plus “+n” (here “I Cust, Elite +3”)');
+  ok(eq(rc.s3, ['R/A CSS|kmm-rc ra', 'C Cust|kmm-rc c']) && eq(rc.s2, ['R/A Cust', 'I CSS']), 'chips show the letter and the short name (“C Cust”), only for letters that have people; one role that is both R and A gets one chip (“R/A CSS”)');
+  await go('index.html#l2-1.1.4/map-' + BULK); ok(await p.evaluate(() => [...document.querySelector('.kmm-step[data-mstep=step-8] .kmm-raci').children].map(c => c.textContent).join('/')) === 'R/A CSS/I Cust, Elite +3', 'a chip that would be too long shows the first names plus “+n” (here “I Cust, Elite +3”)');
   const sw = async () => p.evaluate(() => [...document.querySelectorAll('.kmm-raci')].filter(e => getComputedStyle(e).display !== 'none').length);
   ok(await sw() > 10 && await p.locator('[data-a=raci]').isChecked(), 'the “RACI on boxes” switch is on by default');
   await p.uncheck('[data-a=raci]'); await sleep(200); ok(await sw() === 0, 'switching it off hides the chips');
@@ -180,7 +180,7 @@ run(async browser => {
   ok(await p.locator('.kmm[data-mode=list]').count() === 1 && await p.locator('.kmm-scroll, .kmm-lanes, .kmm-ov').count() === 0 && await p.locator('.kmm-card').count() === 24, 'under 700px the map is a vertical list of 24 step cards (no wide swimlane)');
   ok(eq(await p.locator('.kmm-lh').allInnerTexts(), ['Outside CO', '1.1.3 Capture & Monitor Orders', '1.1.4 Fulfil Orders', '1.1.5 Billing & Invoicing']), 'the L2 bands are section headings');
   const c3 = await p.evaluate(() => { const c = document.querySelector('.kmm-card[data-mstep=step-3]'); return { n: c.querySelector('.kmm-n').textContent, lane: c.querySelector('.kmm-meta span:nth-child(2)').textContent, text: c.querySelector('.kmm-t').textContent, pill: c.querySelector('.kmm-pill').textContent, chips: c.querySelectorAll('.kmm-rc').length, notes: c.querySelector('ul').hidden, btn: c.querySelector('.kmm-nb').textContent } });
-  ok(c3.n === '3' && c3.lane === 'CSS' && c3.text === 'CSS create manual Sales Order' && c3.pill === '1.1.3.1' && c3.chips === 2 && c3.notes && c3.btn === 'Notes (2)', 'each card has the number, lane, exact text, L3 pill and RACI chips, with notes behind a “Notes” toggle');
+  ok(c3.n === '3' && c3.lane === 'CSS' && c3.text === 'CSS create manual Sales Order' && c3.pill === '1.1.3.1' && c3.chips === 1 && c3.notes && c3.btn === 'Notes (2)', 'each card has the number, lane, exact text, L3 pill and RACI chips (CSS is both R and A, so one “R/A” chip), with notes behind a “Notes” toggle');
   await p.click('.kmm-card[data-mstep=step-3] .kmm-nb'); await sleep(100); ok(await p.evaluate(() => { const c = document.querySelector('.kmm-card[data-mstep=step-3]'); return c.querySelector('.kmm-nb').getAttribute('aria-expanded') === 'true' && !c.querySelector('ul').hidden && c.querySelector('ul').children.length === 2 }), 'the Notes toggle opens the two notes');
   await p.click('.kmm-card[data-mstep=step-3] .kmm-main'); await sleep(150); ok(await txt('.stp h4') === 'CSS create manual Sales Order' && await p.evaluate(() => document.documentElement.scrollWidth <= 390), 'tapping a card fills the same step panel, and the page does not scroll sideways');
   await go('index.html#map-' + PACKED + '/step-8'); ok(await p.locator('.kmm-card.sel').getAttribute('data-mstep') === 'step-8' && /Booking Confirmation/.test(await txt('.stp h4')), 'deep links work on the phone too');
@@ -196,7 +196,7 @@ run(async browser => {
   console.log('11. Band labels are never cut in half (whole journey view)');
   ctx = await newContext(browser, { errors }); p = await ctx.newPage();
   for (const id of ['co-o2d-bulk-vessel', 'co-manage-pricing', 'co-o2d-packed-cip-cif-cfr']) {
-    await p.goto(BASE + 'index.html#map-' + id); await sleep(1000); await p.locator('#mapsec button:has-text("Whole journey")').first().click(); await sleep(500);
+    await p.goto(BASE + 'index.html#map-' + id); await sleep(1000); await p.click('#mapsec [data-a=fit]'); await sleep(500);
     const cut = await p.evaluate(() => [...document.querySelectorAll('.kmm-band .kmm-bl')].filter(l => l.scrollWidth > l.clientWidth + 1 || l.getBoundingClientRect().right > l.closest('.kmm-band').getBoundingClientRect().right + 1).map(l => l.textContent));
     ok(cut.length === 0, id + ': every band label fits its band (a narrow band shows just the service code)' + (cut.length ? ': ' + cut.join(', ') : ''));
   }

@@ -174,6 +174,7 @@ h3.sec{margin:0 0 10px;font-size:15px}
 .mapnote{color:var(--muted);margin:10px 0 0;max-width:80ch}
 .mapsource{color:var(--muted);font-size:.85rem;margin:8px 0 0}
 .mapsrc{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;padding:0 12px}.mapsrc summary{cursor:pointer;padding:9px 0;font-weight:650}.mapsrc p,.mapsrc ul{margin:0 0 10px;color:var(--muted)}.mapsrc ul{padding-left:20px}
+.mapstoggle{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;letter-spacing:inherit;text-transform:inherit}.mapstoggle .chev{display:inline-block;transition:transform .15s;color:var(--brand);font-size:15px;line-height:1}.mapstoggle[aria-expanded=false] .chev{transform:rotate(-90deg)}.mapstoggle:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:6px}.mapsum{margin:6px 0 0 23px;color:var(--muted)}#mapsBody[hidden]{display:none}.maptabs .chipbtn .pill{margin-left:6px;font-size:11px;padding:1px 8px;vertical-align:1px}.mapacts{display:flex;gap:8px;flex-wrap:wrap}
 .mapbanner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--brand-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
 #mapHost{margin-top:12px}
 .stp{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface)}
@@ -520,17 +521,19 @@ let state={view:'home',l2:null,step:null,q:'',fn:null,term:null};
 function viewHash(){
   if(state.view==='l2'){let h='#l2-'+state.l2;
     const pm=state.mapPicked&&state.mapId&&window.KMMaps?KMMaps.getMap(state.mapId,D):null;
-    if(pm&&!state.fn){if(pm.homeL2===state.l2&&state.mapStep)return '#map-'+pm.id+'/'+state.mapStep;return h+'/map-'+pm.id}if(state.fn)h+='/fn-'+state.fn;else if(state.stepPicked&&state.step)h+='/'+state.step;return h}
+    if(pm&&!state.fn){if((state.mapOnly||[]).length)return h+'/map-'+pm.id+'/only-'+state.mapOnly.join('+');if(pm.homeL2===state.l2&&state.mapStep)return '#map-'+pm.id+'/'+state.mapStep;return h+'/map-'+pm.id}if(state.fn)h+='/fn-'+state.fn;else if(state.stepPicked&&state.step)h+='/'+state.step;return h}
   if(state.view==='search')return '#search-'+encodeURIComponent(state.q);
   return '';
 }
 function showHome(){state={view:'home'};setHash('');render()}
 function showSearch(q){state={view:'search',q};setHash(viewHash());render();mainEl.scrollIntoView({block:'start'})}
+/* the process-map section is open every time a service page opens; closing it only lasts until the next page (nothing is remembered) */
+let mapsClosed=false;
 function openMap(id,step){const m=window.KMMaps&&KMMaps.getMap(id,D);if(!m||!L2INDEX[m.homeL2])return;go(m.homeL2,{mapId:id,mapStep:step||null,noScroll:true})}
 function defaultStep(c){const s=stepsOf(c);return s?(s.find(x=>x.km)||s[0]).id:null}
 function go(l2,opt){
-  opt=opt||{};if(!L2INDEX[l2])return;
-  state={view:'l2',l2,step:opt.step||defaultStep(l2),stepPicked:!!opt.step,fn:opt.fn||null,flashFn:opt.fn||null,mapId:opt.mapId||null,mapStep:opt.mapStep||null,mapPicked:!!opt.mapId,mapScroll:!!opt.mapId};
+  opt=opt||{};if(!L2INDEX[l2])return;mapsClosed=false;
+  state={view:'l2',l2,mapOnly:opt.only||[],step:opt.step||defaultStep(l2),stepPicked:!!opt.step,fn:opt.fn||null,flashFn:opt.fn||null,mapId:opt.mapId||null,mapStep:opt.mapStep||null,mapPicked:!!opt.mapId,mapScroll:!!opt.mapId};
   closePop();setHash(viewHash());expandTo(l2);render();
   if(!opt.fn&&!opt.noScroll)document.querySelector('.layout').scrollIntoView({block:'start'});
 }
@@ -540,15 +543,15 @@ function expandTo(l2){
 }
 function route(){
   let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){h=location.hash.slice(1)}
-  let m,openId=null;closePop();closeDrawer(true);closeSuggest();
-  if((m=h.match(/^l2-([0-9.]+?)(?:\/(step-\d+|fn-[0-9.]+|map-[a-z0-9-]+))?$/))&&L2INDEX[m[1]]){
+  let m,openId=null;closePop();closeDrawer(true);closeSuggest();mapsClosed=false;
+  if((m=h.match(/^l2-([0-9.]+?)(?:\/(step-\d+|fn-[0-9.]+|map-[a-z0-9-]+))?(?:\/only-([a-z0-9.+]+))?$/))&&L2INDEX[m[1]]){
     const c=m[1],sub=m[2]||'';const s=stepsOf(c);
     const mid=sub.startsWith('map-')&&window.KMMaps&&KMMaps.mapsForL2(c,D).some(x=>x.id===sub.slice(4))?sub.slice(4):null;
     const st=sub.startsWith('step-')&&s&&s.find(x=>x.id===sub)?sub:null;
     const fn=sub.startsWith('fn-')&&l3Find(c,sub.slice(3))?sub.slice(3):null;
-    state={view:'l2',l2:c,step:st||defaultStep(c),stepPicked:!!st,fn,flashFn:fn,mapId:mid,mapStep:null,mapPicked:!!mid,mapScroll:!!mid};
+    state={view:'l2',l2:c,step:st||defaultStep(c),stepPicked:!!st,fn,flashFn:fn,mapId:mid,mapStep:null,mapPicked:!!mid,mapScroll:!!mid,mapOnly:mid&&m[3]?m[3].split('+'):[]};
   }
-  else if(window.KMMaps&&(m=h.match(/^map-([a-z0-9-]+?)(?:\/(step-\d+))?$/))&&KMMaps.getMap(m[1],D)&&L2INDEX[KMMaps.getMap(m[1],D).homeL2]){const mp=KMMaps.getMap(m[1],D);state={view:'l2',l2:mp.homeL2,step:defaultStep(mp.homeL2),stepPicked:false,fn:null,mapId:mp.id,mapStep:m[2]&&KMMaps.stepById(mp,m[2])?m[2]:null,mapPicked:true,mapScroll:true}}
+  else if(window.KMMaps&&(m=h.match(/^map-([a-z0-9-]+?)(?:\/(step-\d+))?(?:\/only-([a-z0-9.+]+))?$/))&&KMMaps.getMap(m[1],D)&&L2INDEX[KMMaps.getMap(m[1],D).homeL2]){const mp=KMMaps.getMap(m[1],D);state={view:'l2',l2:mp.homeL2,step:defaultStep(mp.homeL2),stepPicked:false,fn:null,mapId:mp.id,mapStep:m[2]&&KMMaps.stepById(mp,m[2])?m[2]:null,mapPicked:true,mapScroll:true,mapOnly:m[3]?m[3].split('+'):[]}}
   else if(h.startsWith('item-')){const it=ITEMS.find(i=>i.id===h.slice(5));if(it&&L2INDEX[it.l2]){const st=(stepsOf(it.l2)||[]).find(x=>x.name===it.step);state={view:'l2',l2:it.l2,step:st?st.id:defaultStep(it.l2),stepPicked:!!st,fn:null};openId=it.id}else state={view:'home'}}
   else if(h==='glossary'){location.replace('glossary.html');return}
   else if(h.startsWith('search-')&&h.length>7){state={view:'search',q:h.slice(7)};qEl.value=state.q}
@@ -653,22 +656,37 @@ function mapsSection(c){
   const maps=KMMaps.mapsForL2(c,D);if(!maps.length)return '';
   const cur=maps.find(m=>m.id===state.mapId)||maps[0];state.mapId=cur.id;
   const linked=cur.homeL2!==c,nums=linked?KMMaps.stepNumbers(cur,c):[];
-  const banner=linked?`<div class="mapbanner" role="status"><span>Opened from ${esc(c)} ${esc(nameOf(c))}. This service covers ${esc(KMMaps.formatSteps(nums))} of the journey, highlighted below. The rest of the flow stays on the same map.</span><button type="button" class="btn" data-mapwhole>Show whole journey</button></div>`:'';
-  const tabs=maps.length>1?`<div class="maptabs" role="group" aria-label="Choose a process map">${maps.map(m=>`<button type="button" class="chipbtn" data-mapsel="${esc(m.id)}" aria-pressed="${m.id===cur.id}">${esc(m.title)} <small>${m.steps.length} steps</small></button>`).join('')}</div>`:'';
-  return `<section class="panel pad" id="mapsec" aria-labelledby="mapsH"><h3 class="sec" id="mapsH">Business process maps</h3>${tabs}${mapHeader(cur)}${banner}<div id="mapHost"></div>${mapSource(cur)}<div id="stepPanel" aria-live="polite"></div></section>`;
+  const banner=linked?`<div class="mapbanner" role="status"><span>Opened from ${esc(c)} ${esc(nameOf(c))}. This service covers ${esc(KMMaps.formatSteps(nums))} of the journey, highlighted below. The rest of the flow stays on the same map.</span><span class="mapacts"><button type="button" class="btn" data-maponly="${esc(c)}">Show only ${esc(c)}</button><button type="button" class="btn" data-mapwhole>Show whole journey</button></span></div>`:'';
+  const tabs=maps.length>1?`<div class="maptabs" role="group" aria-label="Choose a process map">${maps.map(m=>`<button type="button" class="chipbtn" data-mapsel="${esc(m.id)}" aria-pressed="${m.id===cur.id}">${esc(m.title)} <small>${m.steps.length} steps</small>${m.displayTitleNote?`<span class="pill p-fix" title="${esc(m.displayTitleNote)}">Title to be corrected</span>`:''}</button>`).join('')}</div>`:'';
+  const n=maps.length;
+  return `<section class="panel pad" id="mapsec" aria-labelledby="mapsH"><h3 class="sec" id="mapsH"><button type="button" class="mapstoggle" id="mapsToggle" data-mapstoggle aria-expanded="${!mapsClosed}" aria-controls="mapsBody"><span class="chev" aria-hidden="true">▾</span><span>Business process maps (${n})</span></button></h3>
+   <p class="mapsum" id="mapsSum" ${mapsClosed?'':'hidden'}>${n} map${n===1?'':'s'} · ${esc(cur.title)}</p>
+   <div id="mapsBody" ${mapsClosed?'hidden':''}>${tabs}${mapHeader(cur)}${banner}<div id="mapHost"></div>${mapSource(cur)}<div id="stepPanel" aria-live="polite"></div></div></section>`;
 }
 function mountMaps(){
-  const host=document.getElementById('mapHost');if(!host||!window.KMMaps)return;
+  const host=document.getElementById('mapHost');if(!host||!window.KMMaps||mapsClosed)return;   /* a closed section is drawn when it is opened */
   const m=KMMaps.getMap(state.mapId,D);if(!m)return;
   const linked=m.homeL2!==state.l2;
+  state.mapOnly=KMMaps.cleanOnly(m,state.mapOnly||[],D);
+  const explicit=!!state.mapStep;
   let first=state.mapStep||null;
   if(!first&&linked){const s=(m.steps||[]).find(x=>KMMaps.l2Of(x.l3)===state.l2);if(s)first=s.id}
-  mapCtl=KMMaps.render(host,m,{data:D,terms:GLOSSARY,focusL2:linked?state.l2:null,raci:mapRaci,
+  mapCtl=KMMaps.render(host,m,{data:D,terms:GLOSSARY,focusL2:linked?state.l2:null,raci:mapRaci,only:state.mapOnly,
     onRaci:v=>{mapRaci=v},
+    onOnly:list=>{state.mapOnly=list;state.mapPicked=true;setHash(viewHash())},
     onSelect:id=>{state.mapStep=id;state.mapPicked=true;setHash(viewHash());renderStepPanel()}});
-  if(first&&KMMaps.stepById(m,first)){state.mapStep=first;mapCtl.select(first,{silent:true,center:true,flash:!!state.mapScroll||linked});renderStepPanel()}
+  if(first&&KMMaps.stepById(m,first)&&mapCtl.isVisible(first)){state.mapStep=first;
+    mapCtl.select(first,{silent:true,center:explicit||!linked||state.mapOnly.length>0,zoomIn:false,scroll:false,flash:!!state.mapScroll||linked});renderStepPanel()}
   else{state.mapStep=null;renderStepPanel()}
+  /* opened from a linked service page: fit all of that service's steps in view when they stay readable (80% or more), else start at its first step */
+  if(linked&&!explicit&&!state.mapOnly.length)mapCtl.focusView(state.l2);
   if(state.mapScroll){state.mapScroll=false;const sel=host.querySelector('.kmm-step.sel,.kmm-card.sel'),sec=document.getElementById('mapsec');if(sel)sel.scrollIntoView({block:'center',inline:'nearest'});else if(sec)sec.scrollIntoView({block:'start'})}
+}
+/* open or close the "Business process maps" section on this page only */
+function toggleMaps(){
+  const b=document.getElementById('mapsToggle'),body=document.getElementById('mapsBody'),sum=document.getElementById('mapsSum');if(!b||!body)return;
+  mapsClosed=!mapsClosed;b.setAttribute('aria-expanded',String(!mapsClosed));body.hidden=mapsClosed;if(sum)sum.hidden=!mapsClosed;
+  if(!mapsClosed){if(mapCtl)mapCtl.relayout();else mountMaps()}
 }
 function renderStepPanel(){
   const box=document.getElementById('stepPanel');if(!box)return;
@@ -844,8 +862,10 @@ document.addEventListener('click',e=>{
   if(ds.copylink){copyText(pageUrl('#item-'+ds.copylink)).then(()=>toast('Link copied'),()=>toast('Copy this link: '+pageUrl('#item-'+ds.copylink)));return}
   if(t.hasAttribute('data-close')){closeDrawer();return}
   if(ds.nav){navTo(ds.nav);return}
-  if(ds.mapsel){const y=window.scrollY;state.mapId=ds.mapsel;state.mapStep=null;state.mapPicked=true;setHash(viewHash());render();window.scrollTo(0,y);const b=document.querySelector(`[data-mapsel="${CSS.escape(ds.mapsel)}"]`);if(b)b.focus();return}
-  if(ds.mapwhole!==undefined){if(mapCtl)mapCtl.fit();return}
+  if(ds.mapsel){const y=window.scrollY;state.mapId=ds.mapsel;state.mapStep=null;state.mapOnly=[];state.mapPicked=true;setHash(viewHash());render();window.scrollTo(0,y);const b=document.querySelector(`[data-mapsel="${CSS.escape(ds.mapsel)}"]`);if(b)b.focus();return}
+  if(ds.mapstoggle!==undefined){toggleMaps();return}
+  if(ds.maponly){if(mapCtl)mapCtl.setOnly([ds.maponly]);return}
+  if(ds.mapwhole!==undefined){if(mapCtl){mapCtl.setOnly([]);mapCtl.fit()}return}
   if(ds.mapcopy!==undefined){const u=pageUrl('#map-'+state.mapId+'/'+state.mapStep);copyText(u).then(()=>toast('Link to this step copied'),()=>toast('Copy this link: '+u));return}
   if(ds.act){try{runAct(JSON.parse(ds.act))}catch(err){}return}
   if(ds.l2){go(ds.l2);return}

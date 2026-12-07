@@ -1723,9 +1723,11 @@ function l3Action(code,act,fc,rec){
    Maps live in the working draft (DR.processMaps) like everything else: every change is saved to the draft at once, logged in the
    change log (section "Process maps") and published with the rest of km-data.js. Approvals use the same Draft / In review / Approved
    statuses as items. Nothing here asks anyone to set permissions per map: the screen only offers what the account may do. */
-const PMS={wiz:null,wmax:1,wmsg:'',paste:'',start:'',imp:null,unsup:null,id:null,tab:'steps',sel:null,undo:[],redo:[],ses:null,saved:'',ctl:null,laneQ:'',roleQ:'',act:-1,raciOn:true,pt:null};
+const PMS={pending:null,wiz:null,wmax:1,wmsg:'',paste:'',start:'',imp:null,unsup:null,id:null,tab:'steps',sel:null,undo:[],redo:[],ses:null,saved:'',ctl:null,laneQ:'',roleQ:'',act:-1,raciOn:true,pt:null};
 const pmMaps=()=>Array.isArray(DR.processMaps)?DR.processMaps:(DR.processMaps=[]);
-const pmGet=id=>pmMaps().find(m=>m.id===id);
+const pmGet=id=>pmMaps().find(m=>m.id===id)||(PMS.pending&&PMS.pending.id===id?PMS.pending:undefined);
+/* a map started with "New map" is only kept (added to the draft and logged) once the person types a name, uploads a file or adds a step */
+function pmKeep(){const m=PMS.pending;if(!m)return;PMS.pending=null;pmMaps().push(m);commit('added','Process maps',m.id,'Started a new process map',{tower:m.tower,title:m.title})}
 const pmCur=()=>PMS.id?pmGet(PMS.id):null;
 const pmCfg=()=>DR.processMapSettings||(DR.processMapSettings={laneAbbreviations:{},towerRoles:{},newRoles:[],raciRule:''});
 const pmSig=m=>{const c=Object.assign({},m);delete c.versions;delete c.version;return JSON.stringify(c)};
@@ -1759,7 +1761,7 @@ function pmSuggest(m){
 function pmListHtml(){
   const a=ME(),sup=a.type==='superadmin',mt=towersOf(a),maps=pmMaps();
   const mine=maps.filter(m=>sup||mt.includes(m.tower)),other=sup?[]:maps.filter(m=>!mt.includes(m.tower));
-  const row=(m,lock)=>{const s=pmStatus(m);return `<tr><td><button type="button" class="linkbtn" data-pm="open" data-id="${esc(m.id)}"><b>${esc(m.title)}</b></button>${lock?' '+LOCK_SVG:''}</td><td>${towerPills([m.tower])}</td><td><span class="pm-st ${s.k}"><i aria-hidden="true">${s.icon}</i> ${esc(s.text)}</span></td><td class="acts"><button type="button" class="btn small" data-pm="open" data-id="${esc(m.id)}">${lock?'View':'Open'}</button></td></tr>`};
+  const row=(m,lock)=>{const s=pmStatus(m);return `<tr><td><button type="button" class="linkbtn" data-pm="open" data-id="${esc(m.id)}"><b>${esc(m.title)}</b></button>${m.displayTitleNote?` <span class="pill mini p-draft" title="${esc(m.displayTitleNote)}">Title to be corrected</span>`:''}${lock?' '+LOCK_SVG:''}</td><td>${towerPills([m.tower])}</td><td><span class="pm-st ${s.k}"><i aria-hidden="true">${s.icon}</i> ${esc(s.text)}</span></td><td class="acts"><button type="button" class="btn small" data-pm="open" data-id="${esc(m.id)}">${lock?'View':'Open'}</button></td></tr>`};
   const tbl=(list,lock)=>list.length?`<div class="tablewrap"><table><thead><tr><th>Map</th><th>Tower</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${list.map(m=>row(m,lock)).join('')}</tbody></table></div>`:'<p class="muted">No maps yet.</p>';
   const canNew=towersOf(a).some(t=>can(a,'map.create',t));
   return `<div class="row between"><div><h1>Process maps</h1><p class="sub">Business process maps shown on the service pages. Open a map to change it. Your changes are saved automatically and only go live when they are approved and published.</p></div><div class="row">${canNew?'<button type="button" class="btn" data-pm="template">Download Excel template</button>':''}${canNew?'<button type="button" class="btn primary" data-pm="new">New map</button>':''}</div></div>
@@ -1777,6 +1779,7 @@ function pmEnd(){
 /* the one way to change the working map. key = a typing session (one undo step per field), or null for a single change. */
 function pmEdit(key,summary,fn,opt){
   const m=pmCur();if(!m||!pmCanEdit(m))return false;
+  pmKeep();
   const k=key||('x'+Math.random());pmBegin(k);const pre=JSON.stringify(m);
   fn(m);
   if(!opt||opt.rules!==false)pmRules(m,pre);
@@ -2036,7 +2039,7 @@ function pmPreviewNow(){
   if(m&&PMS.wiz)return pmWizPreview(host,m);
   if(!m||!m.steps.length||!m.laneOrder.length){host.innerHTML='<p class="sub">Add a lane and a step to see the map here.</p>';return}
   try{
-    PMS.ctl=KMMaps.render(host,m,{data:DR,terms:DR.glossary,mode:'lanes',raci:PMS.raciOn,onRaci:v=>{PMS.raciOn=v},onSelect:id=>{if(PMS.sel!==id){PMS.sel=id;if(PMS.tab==='steps')pmTabBox()}}});
+    PMS.ctl=KMMaps.render(host,m,{data:DR,terms:DR.glossary,mode:'lanes',chips:false,raci:PMS.raciOn,onRaci:v=>{PMS.raciOn=v},onSelect:id=>{if(PMS.sel!==id){PMS.sel=id;if(PMS.tab==='steps')pmTabBox()}}});
     PMS.ctl.fit();if(PMS.sel&&m.steps.some(s=>s.id===PMS.sel))PMS.ctl.select(PMS.sel,{silent:true,zoomIn:false,center:true});
   }catch(err){host.innerHTML='<p class="sub">The preview could not be drawn: '+esc(err.message)+'</p>'}
 }
@@ -2115,12 +2118,12 @@ function pmRoleKey(e){
 function pmOpen(id,wiz){const m=pmGet(id);if(!m)return;PMS.id=id;PMS.wiz=wiz||((!pmBase(id)&&m.status==='Draft'&&!(m.steps||[]).length&&pmCanEdit(m))?1:null);PMS.wmax=PMS.wiz||1;PMS.wmsg='';PMS.paste='';PMS.start='';PMS.imp=null;PMS.unsup=null;PMS.tab='steps';PMS.sel=(m.steps[0]||{}).id||null;PMS.undo=[];PMS.redo=[];PMS.ses=null;PMS.saved='';PMS.chOpen=false;PMS.laneQ='';PMS.roleQ='';
   if(CUR!=='maps'){goto('maps');return}   /* from another screen (the approval pop-up): switch screens first, the editor is drawn there */
   renderView();window.scrollTo({top:0})}
-function pmLeave(toList){pmEnd();clearTimeout(PMS.pt);if(PMS.ctl){PMS.ctl.destroy();PMS.ctl=null}PMS.id=null;PMS.ses=null;if(toList){renderView();window.scrollTo({top:0})}}
+function pmLeave(toList){pmEnd();clearTimeout(PMS.pt);PMS.pending=null;if(PMS.ctl){PMS.ctl.destroy();PMS.ctl=null}PMS.id=null;PMS.ses=null;if(toList){renderView();window.scrollTo({top:0})}}
 function pmNew(){
   const a=ME(),ts=towersOf(a).filter(t=>can(a,'map.create',t));if(!ts.length)return deny('You can only create maps for your own tower.');
   const t=ts[0],l2=L2S().find(x=>towerOfL2(x.code)===t),id='new-map-'+rid()+rid();
   const m={id,title:'New process map',tower:t,homeL2:l2?l2.code:'',status:'Draft',raciStatus:'Draft',detailLevel:0,owner:myPid(a)||'',approver:'',laneOrder:[],steps:[]};
-  pmMaps().push(m);commit('added','Process maps',id,'Started a new process map',{tower:t,title:m.title});pmOpen(id,1);
+  PMS.pending=m;pmOpen(id,1);
 }
 function pmSend(){
   const m=pmCur();if(!m||!pmCanEdit(m))return;const chk=pmChecks(m);
@@ -2149,6 +2152,7 @@ function pmConfirmRaci(){
 }
 function pmDiscard(){
   const m=pmCur();if(!m||!need('map.edit',m.tower))return;
+  if(PMS.pending&&PMS.pending.id===m.id){pmLeave(true);return}   /* not kept yet: nothing to discard */
   confirmDlg({title:'Discard your changes to this map?',body:`<p>${pmBase(m.id)?'This map goes back to the version that is live on the site.':'This map has never been published, so it will be removed.'} Other maps are not touched.</p>`,ok:'Discard my changes',danger:true,onOk:()=>{
     pmEnd();const id=m.id,b=pmBase(id),list=pmMaps(),i=list.findIndex(x=>x.id===id);
     if(b)list[i]=clone(b);else list.splice(i,1);
@@ -2157,6 +2161,7 @@ function pmDiscard(){
 }
 function pmDeleteMap(){
   const m=pmCur();if(!m||!need('map.delete',m.tower))return;
+  if(PMS.pending&&PMS.pending.id===m.id){pmLeave(true);return}
   confirmDlg({title:'Delete this map?',body:`<p>“${esc(m.title)}” is removed from the draft and from the site once you publish. The earlier versions go with it.</p>`,ok:'Delete the map',danger:true,onOk:()=>{
     pmEnd();const list=pmMaps();list.splice(list.findIndex(x=>x.id===m.id),1);commit('deleted','Process maps',m.id,`Deleted process map “${m.title}”`,{tower:m.tower,title:m.title});PMS.id=null;renderView();toast('Map deleted.')}});
 }
@@ -2278,7 +2283,7 @@ function pmBuild(m,P,base){
 const pmDefaultTitle=t=>!t||t==='New process map';
 /* apply a read file to the map (one undo step). Used by the setup and by the first import of a file. */
 function pmImport(P,fileName){
-  const m=pmCur();if(!m||!pmCanEdit(m))return null;
+  const m=pmCur();if(!m||!pmCanEdit(m))return null;pmKeep();
   const base=Math.max(m.stepSeq||0,0,...(m.steps||[]).map(s=>+(String(s.id).replace('step-',''))||0)),B=pmBuild(m,P,base);
   B.newRoles.forEach(r=>pmRegisterRole(m.tower,r));
   pmEdit(null,`Drafted ${plural(B.steps.length,'step')} from ${fileName}`,mm=>{
@@ -2461,7 +2466,7 @@ function pmWizPreview(host,m){
     const sub={id:m.id+'-part'+(i+1),title:m.title,tower:m.tower,homeL2:m.homeL2,status:'Draft',raciStatus:m.raciStatus||'Draft',detailLevel:m.detailLevel,laneOrder:lanes,
       steps:p.map((s,j)=>Object.assign({},s,{col:j,row:0,lane:s.lane||'Pick a lane'})),edges};
     const h=$('#pmPart'+i,host);
-    try{const c=KMMaps.render(h,sub,{data:DR,terms:DR.glossary,mode:'lanes',raci:PMS.raciOn,onRaci:v=>{PMS.raciOn=v}});c.fit();ctls.push(c)}catch(err){h.innerHTML='<p class="sub">This part could not be drawn: '+esc(err.message)+'</p>'}
+    try{const c=KMMaps.render(h,sub,{data:DR,terms:DR.glossary,mode:'lanes',chips:false,raci:PMS.raciOn,onRaci:v=>{PMS.raciOn=v}});c.fit();ctls.push(c)}catch(err){h.innerHTML='<p class="sub">This part could not be drawn: '+esc(err.message)+'</p>'}
   });
   PMS.ctl={destroy(){ctls.forEach(c=>{try{c.destroy()}catch(e){}})},select(){}};
 }

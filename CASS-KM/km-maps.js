@@ -207,9 +207,11 @@
     var cs = rx(list.filter(function (x) { return !x.ci; }), 'g'), ci = rx(list.filter(function (x) { return x.ci; }), 'gi');
     return { byKey: byKey, cs: cs, ci: ci };
   }
+  /* plain text for a box: escaped, with a soft break allowed after a slash (price/monthly/Quarterly) so long words wrap at the slash instead of mid-word. The words are not changed. */
+  function escSoft(s) { return esc(s).replace(/\//g, '/<wbr>'); }
   function glossify(text, matcher) {
     text = String(text == null ? '' : text);
-    if (!matcher || (!matcher.cs && !matcher.ci)) return esc(text);
+    if (!matcher || (!matcher.cs && !matcher.ci)) return escSoft(text);
     var hits = [];
     [matcher.cs, matcher.ci].forEach(function (re) {
       if (!re) return; re.lastIndex = 0; var m;
@@ -220,10 +222,10 @@
     hits.forEach(function (h) {
       if (h.at < last) return;
       var e = matcher.byKey[h.w] || matcher.byKey[h.w.toLowerCase()]; if (!e) return;
-      out += esc(text.slice(last, h.at)) + '<span class="kmm-gl" data-term="' + esc(e.term) + '" data-meaning="' + esc(e.meaning) + '" title="' + esc(e.term + ': ' + e.meaning) + '">' + esc(h.w) + '</span>';
+      out += escSoft(text.slice(last, h.at)) + '<span class="kmm-gl" data-term="' + esc(e.term) + '" data-meaning="' + esc(e.meaning) + '" title="' + esc(e.term + ': ' + e.meaning) + '">' + esc(h.w) + '</span>';
       last = h.end;
     });
-    return out + esc(text.slice(last));
+    return out + escSoft(text.slice(last));
   }
   /* glossaryIn(texts, matcher): the distinct glossary terms that occur in the given texts, [{term, meaning}] */
   function glossaryIn(texts, matcher) {
@@ -237,20 +239,33 @@
     return out;
   }
 
-  /* RACI chips: one per letter that has people ("R CSS", "I Cust, Elite +2"). Names use the short labels from processMapSettings. */
+  /* RACI chips: one per letter that has people ("R CSS", "I Cust, Elite +2"). Names use the short labels from processMapSettings.
+     When the same role is both Responsible and Accountable on a step, the two chips become one: "R/A CSS". A role that is only R
+     (or only A) keeps its own chip. */
   var RACI_WORD = { R: 'Responsible', A: 'Accountable', C: 'Consulted', I: 'Informed' };
   function raciChips(raci, abbr, limit) {
     var out = [];
     if (!raci || typeof raci !== 'object') return out;
-    ['R', 'A', 'C', 'I'].forEach(function (k) {
-      var people = Array.isArray(raci[k]) ? raci[k].filter(Boolean) : [];
-      if (!people.length) return;
+    var lab = function (p) { return (abbr && abbr[p]) || p; };
+    var sets = {};
+    ['R', 'A', 'C', 'I'].forEach(function (k) { sets[k] = Array.isArray(raci[k]) ? raci[k].filter(Boolean) : []; });
+    var aLabels = sets.A.map(lab);
+    var both = sets.R.filter(function (p) { return aLabels.indexOf(lab(p)) !== -1; });
+    var bothL = both.map(lab);
+    var groups = [];
+    if (both.length) groups.push({ letter: 'R/A', word: 'Responsible and Accountable', people: both.concat(sets.A.filter(function (p) { return bothL.indexOf(lab(p)) !== -1 && both.indexOf(p) === -1; })) });
+    var restR = sets.R.filter(function (p) { return both.indexOf(p) === -1; }), restA = sets.A.filter(function (p) { return bothL.indexOf(lab(p)) === -1; });
+    if (restR.length) groups.push({ letter: 'R', word: RACI_WORD.R, people: restR });
+    if (restA.length) groups.push({ letter: 'A', word: RACI_WORD.A, people: restA });
+    if (sets.C.length) groups.push({ letter: 'C', word: RACI_WORD.C, people: sets.C });
+    if (sets.I.length) groups.push({ letter: 'I', word: RACI_WORD.I, people: sets.I });
+    groups.forEach(function (g) {
       var labels = [], seen = {};
-      people.forEach(function (p) { var l = (abbr && abbr[p]) || p; if (!seen[l]) { seen[l] = 1; labels.push(l); } });
+      g.people.forEach(function (p) { var l = lab(p); if (!seen[l]) { seen[l] = 1; labels.push(l); } });
       var shown = [], len = 0;
       for (var i = 0; i < labels.length; i++) { var add = labels[i].length + (shown.length ? 2 : 0); if (shown.length && len + add > (limit || 16)) break; shown.push(labels[i]); len += add; }
       var more = labels.length - shown.length;
-      out.push({ letter: k, word: RACI_WORD[k], text: shown.join(', ') + (more > 0 ? ' +' + more : ''), full: people });
+      out.push({ letter: g.letter, word: g.word, text: shown.join(', ') + (more > 0 ? ' +' + more : ''), full: g.people });
     });
     return out;
   }
@@ -318,9 +333,11 @@
       '.kmm-raci{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}',
       '.kmm-rc{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:1px 7px 1px 2px;font-size:10px;font-weight:600;white-space:nowrap;background:var(--rc-bg);color:var(--rc-ink)}',
       '.kmm-rc b{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;background:var(--rc-ink);color:var(--rc-bg);font-size:9px}',
+      '.kmm-rc.ra b{width:auto;padding:0 5px;border-radius:999px}.kmm-rc{max-width:100%}',
+      '.kmm-rc.ra{--rc-bg:#dfe4fb;--rc-ink:#2f3fa8}',
       '.kmm-rc.r{--rc-bg:#dbe8fb;--rc-ink:#154fb0}.kmm-rc.a{--rc-bg:#ece4fb;--rc-ink:#5b21b6}.kmm-rc.c{--rc-bg:#fbefd2;--rc-ink:#8a5a06}.kmm-rc.i{--rc-bg:#e6eaf0;--rc-ink:#475569}',
-      '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kmm-rc.r{--rc-bg:#163153;--rc-ink:#8fc0ff}:root:not([data-theme="light"]) .kmm-rc.a{--rc-bg:#2c2147;--rc-ink:#c9b2ff}:root:not([data-theme="light"]) .kmm-rc.c{--rc-bg:#3a3218;--rc-ink:#efd78c}:root:not([data-theme="light"]) .kmm-rc.i{--rc-bg:#1e3142;--rc-ink:#b6c4d3}}',
-      ':root[data-theme="dark"] .kmm-rc.r{--rc-bg:#163153;--rc-ink:#8fc0ff}:root[data-theme="dark"] .kmm-rc.a{--rc-bg:#2c2147;--rc-ink:#c9b2ff}:root[data-theme="dark"] .kmm-rc.c{--rc-bg:#3a3218;--rc-ink:#efd78c}:root[data-theme="dark"] .kmm-rc.i{--rc-bg:#1e3142;--rc-ink:#b6c4d3}',
+      '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kmm-rc.ra{--rc-bg:#1f2a55;--rc-ink:#a9b8ff}:root:not([data-theme="light"]) .kmm-rc.r{--rc-bg:#163153;--rc-ink:#8fc0ff}:root:not([data-theme="light"]) .kmm-rc.a{--rc-bg:#2c2147;--rc-ink:#c9b2ff}:root:not([data-theme="light"]) .kmm-rc.c{--rc-bg:#3a3218;--rc-ink:#efd78c}:root:not([data-theme="light"]) .kmm-rc.i{--rc-bg:#1e3142;--rc-ink:#b6c4d3}}',
+      ':root[data-theme="dark"] .kmm-rc.ra{--rc-bg:#1f2a55;--rc-ink:#a9b8ff}:root[data-theme="dark"] .kmm-rc.r{--rc-bg:#163153;--rc-ink:#8fc0ff}:root[data-theme="dark"] .kmm-rc.a{--rc-bg:#2c2147;--rc-ink:#c9b2ff}:root[data-theme="dark"] .kmm-rc.c{--rc-bg:#3a3218;--rc-ink:#efd78c}:root[data-theme="dark"] .kmm-rc.i{--rc-bg:#1e3142;--rc-ink:#b6c4d3}',
       '.kmm-noraci .kmm-raci{display:none}',
       '.kmm-dec{padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;box-shadow:none}',
       '.kmm-dec .kmm-dia{position:absolute;inset:0;width:100%;height:100%}.kmm-dia polygon{fill:var(--surface,#fff);stroke:var(--line,#d9e3f1);stroke-width:1.5}',
@@ -332,6 +349,17 @@
       '.kmm-ov{position:relative;height:22px;margin-top:8px;border-radius:6px;overflow:hidden;background:var(--surface-2,#e8f0fb);cursor:pointer}',
       '.kmm-ovseg{position:absolute;top:0;bottom:0;background:var(--kc);opacity:.85;border-right:2px solid var(--surface,#fff)}',
       '.kmm-ovframe{position:absolute;top:0;bottom:0;border:2px solid var(--ink,#0f2342);background:rgba(255,255,255,.28);border-radius:4px;pointer-events:none}',
+      '.kmm-only{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.kmm-onlylbl{color:var(--muted,#55657f);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-right:2px}',
+      '.kmm-chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line,#d9e3f1);background:var(--surface,#fff);color:var(--ink,#0f2342);border-radius:999px;padding:5px 12px;font:600 12.5px/1.2 inherit;cursor:pointer;text-align:left}',
+      '.kmm-chip i{width:10px;height:10px;border-radius:50%;background:var(--kc,var(--brand,#1a5dc8));flex:none}.kmm-chip-all i{display:none}',
+      '.kmm-chip:hover{border-color:var(--kc,var(--brand,#1a5dc8))}.kmm-chip[aria-pressed="true"]{background:var(--kc,var(--brand,#1a5dc8));border-color:var(--kc,var(--brand,#1a5dc8));color:var(--kt,var(--on-brand,#fff))}.kmm-chip[aria-pressed="true"] i{background:var(--kt,#fff)}',
+      '.kmm-chip:focus-visible,.kmm-hp:focus-visible,.kmm-link:focus-visible{outline:3px solid var(--brand,#1a5dc8);outline-offset:2px}',
+      '.kmm-showing{margin:0 0 8px;font-size:13px;color:var(--ink,#0f2342)}.kmm-link{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--brand,#1a5dc8);text-decoration:underline;cursor:pointer}',
+      '.kmm-hp{position:absolute;display:flex;align-items:center;justify-content:center;height:26px;padding:0 12px;border-radius:999px;border:1.5px dashed var(--muted,#55657f);background:var(--surface,#fff);color:var(--ink,#0f2342);font:700 11.5px inherit;white-space:nowrap;cursor:pointer}.kmm-hp:hover{border-color:var(--brand,#1a5dc8);color:var(--brand,#1a5dc8)}',
+      '.kmm-div{stroke:var(--muted,#55657f);stroke-width:1.5;stroke-dasharray:5 5}',
+      '.kmm-divl{position:absolute;top:0;height:28px;line-height:28px;text-align:center;font-size:10.5px;font-weight:700;color:var(--muted,#55657f);white-space:nowrap;overflow:hidden}',
+      '.kmm-hidden{margin:0;padding:4px 10px;border:1.5px dashed var(--muted,#55657f);border-radius:8px;color:var(--muted,#55657f);font-weight:700;font-size:12px;text-align:center}',
+      '.kmm-ovseg.off{filter:grayscale(1);opacity:.28}',
       '.kmm-key{margin-top:8px;color:var(--muted,#55657f);font-size:11.5px}.kmm-key b{color:var(--ink,#0f2342)}',
       '.kmm-tip{position:absolute;z-index:20;max-width:260px;background:var(--hdr1,#0b1f3a);color:var(--hdr-ink,#fff);border-radius:9px;padding:7px 10px;font-size:12px;box-shadow:0 8px 22px rgba(5,20,35,.35)}',
       '.kmm-list{display:grid;gap:8px}',
@@ -350,7 +378,7 @@
   }
 
   /* ======================= geometry ======================= */
-  var W = 196, GAP = 64, GAP0 = 64, LANE_PAD = 14, ROW_GAP = 12, HEAD_BAND = 28, HEAD_PHASE = 20, PAD_SE = 104, PAD_END = 104, PAD_BARE = 28, MIN_LANE = 72;
+  var W = 136, GAP = 22, GAP0 = 22, LANE_PAD = 12, ROW_GAP = 10, HEAD_BAND = 28, HEAD_PHASE = 20, DIVW = 120, MIN_LANE = 64, FOCUS_MIN_ZOOM = 0.8;
 
   function pt(x, y) { return { x: x, y: y }; }
   function box(x, y, w, h) { return { x: x, y: y, w: w, h: h, l: x, r: x + w, t: y, b: y + h, cx: x + w / 2, cy: y + h / 2 }; }
@@ -401,18 +429,57 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function svgEl(tag, attrs) { var e = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
 
+  /* ======================= show only part of a map ======================= */
+  var ONLY_ALL = 'outside';   /* the key of the "Outside CO" chip in a selection (links write it as only-outside) */
+  function runKey(r) { return r.l2 || ONLY_ALL; }
+  function numSort(a, b) { return a - b; }
+  /* onlyChips(map): the "show only" choices of a map, built from its own bands (runsByL2): one per L2 and one "Outside CO" when
+     the map has steps with no service, in journey order (first appearance). [{key, l2, label, stepIds}] */
+  function onlyChips(map, d) {
+    var out = [], at = {};
+    runsByL2(map).forEach(function (r) {
+      var k = runKey(r);
+      if (at[k] == null) { at[k] = out.length; out.push({ key: k, l2: r.l2, label: r.l2 ? r.l2 + ' ' + l2Name(r.l2, d) : OUTSIDE, stepIds: [] }); }
+      r.stepIds.forEach(function (id) { out[at[k]].stepIds.push(id); });
+    });
+    return out;
+  }
+  /* cleanOnly(map, list): a selection made of keys the map really has, in journey order. Picking every choice is the same as picking none. */
+  function cleanOnly(map, list, d) {
+    var chips = onlyChips(map, d), want = {};
+    (Array.isArray(list) ? list : []).forEach(function (k) { want[String(k).toLowerCase() === ONLY_ALL ? ONLY_ALL : String(k)] = 1; });
+    var out = chips.filter(function (c) { return want[c.key]; }).map(function (c) { return c.key; });
+    return out.length >= chips.length ? [] : out;
+  }
+  /* rangeText([2,3,4,5,14]) -> "2–5, 14" (en dash) */
+  function rangeText(nums) {
+    var a = nums.slice().sort(numSort), out = [], i = 0;
+    while (i < a.length) { var j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++; out.push(j > i ? a[i] + '–' + a[j] : String(a[i])); i = j + 1; }
+    return out.join(', ');
+  }
+  function stepsWord(nums) { return (nums.length === 1 ? 'Step ' : 'Steps ') + rangeText(nums); }
+
   /* ======================= render ======================= */
   /* KMMaps.render(container, map, options) draws one map and returns a controller.
      options: data (default window.KM), focusL2 (outline this service and fade the rest), selected (step id), raci (default true),
+     only (the L2 codes to show; "outside" is Outside CO; empty = whole journey), onOnly(list), chips (false hides the "Show only" row),
      mode ("auto" | "lanes" | "list"; auto = list under 700px), onSelect(stepId, step), onRaci(bool), terms (glossary terms), abbreviations. */
   function render(container, map, options) {
-    var o = options || {}, dd = data(o.data), ctl = { map: map }, listeners = [];
+    var o = options || {}, dd = data(o.data), ctl = { map: map }, listeners = [], buildListeners = [];
     ensureStyles();
     curColors = (dd.processMapSettings && dd.processMapSettings.l2Colors) || null;
     var abbr = o.abbreviations || (dd.processMapSettings && dd.processMapSettings.laneAbbreviations) || {};
     var matcher = termMatcher(o.terms || dd.glossary);
     var steps = (map && map.steps) || [], raciOn = o.raci !== false, selected = o.selected || null, zoom = 1, mode = null, curMode = null;
+    var idxOf = {}; steps.forEach(function (s, i) { idxOf[s.id] = i; });
+    var allRuns = runsByL2(map), chipList = onlyChips(map, dd), only = cleanOnly(map, o.only, dd), runOf = {};
+    allRuns.forEach(function (r) { r.stepIds.forEach(function (id) { runOf[id] = runKey(r); }); });
+    function isVisible(s) { return !only.length || only.indexOf(runOf[s.id]) !== -1; }
+    function stepOf(id) { var i = idxOf[id]; return i == null ? null : steps[i]; }
+    function numOf(id) { var i = idxOf[id]; return stepNo(steps[i], i); }
     function on(target, ev, fn, opt) { target.addEventListener(ev, fn, opt); listeners.push([target, ev, fn, opt]); }
+    function onB(target, ev, fn, opt) { target.addEventListener(ev, fn, opt); buildListeners.push([target, ev, fn, opt]); }
+    function offB() { buildListeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); }); buildListeners = []; }
     function modeNow() { return o.mode === 'lanes' || o.mode === 'list' ? o.mode : (window.matchMedia && window.matchMedia('(max-width:699px)').matches ? 'list' : 'lanes'); }
     var tip = null;
     function hideTip() { if (tip) { tip.remove(); tip = null; } }
@@ -425,18 +492,38 @@
     }
     function chipsHtml(s) {
       var ch = raciChips(s.raci, abbr);
-      return ch.length ? '<span class="kmm-raci">' + ch.map(function (c) { return '<span class="kmm-rc ' + c.letter.toLowerCase() + '" title="' + esc(c.word + ': ' + c.full.join(', ')) + '"><b>' + c.letter + '</b>' + esc(c.text) + '</span>'; }).join('') + '</span>' : '';
+      return ch.length ? '<span class="kmm-raci">' + ch.map(function (c) { return '<span class="kmm-rc ' + c.letter.toLowerCase().replace('/', '') + '" title="' + esc(c.word + ': ' + c.full.join(', ')) + '"><b>' + c.letter + '</b> ' + esc(c.text) + '</span>'; }).join('') + '</span>' : '';
     }
     function pillHtml(s) { return '<span class="kmm-pill ' + cc(l2Of(s.l3)) + '" style="background:var(--kc);color:var(--kt)">' + (s.l3 ? esc(s.l3) : esc(OUTSIDE)) + '</span>'; }
     function label(s, i) { return 'Step ' + stepNo(s, i) + (s.type === 'decision' ? ' (decision)' : '') + ', ' + s.lane + ': ' + s.text; }
 
+    /* the row of "Show only" chips and the line that says what is shown */
+    function chipsRow() {
+      var row = el('div', 'kmm-only'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Show only part of the journey');
+      var h = '<span class="kmm-onlylbl" aria-hidden="true">Show</span><button type="button" class="kmm-chip kmm-chip-all" data-a="onlyall" aria-pressed="' + (only.length ? 'false' : 'true') + '">Whole journey</button>';
+      chipList.forEach(function (c) {
+        h += '<button type="button" class="kmm-chip ' + cc(c.l2) + '" data-a="only" data-k="' + esc(c.key) + '" aria-pressed="' + (only.indexOf(c.key) !== -1 ? 'true' : 'false') + '" title="' + esc(c.label) + '"><i aria-hidden="true"></i>' + esc(c.label) + '</button>';
+      });
+      row.innerHTML = h; return row;
+    }
+    function showingLine() {
+      var names = chipList.filter(function (c) { return only.indexOf(c.key) !== -1; }).map(function (c) { return c.label; });
+      var nums = steps.filter(isVisible).map(function (s) { return numOf(s.id); });
+      var who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+      var line = el('p', 'kmm-showing'); line.setAttribute('role', 'status');
+      line.innerHTML = 'Showing <b>' + esc(who) + '</b> only: ' + esc(stepsWord(nums).toLowerCase()) + ' of ' + steps.length + ' · <button type="button" class="kmm-link" data-a="onlyall">Show whole journey</button>';
+      return line;
+    }
+
     function build() {
-      container.innerHTML = ''; hideTip();
+      offB(); container.innerHTML = ''; hideTip();
       curMode = mode = modeNow();
       var root = el('div', 'kmm' + (raciOn ? '' : ' kmm-noraci')); root.setAttribute('data-map', map.id || ''); root.setAttribute('data-mode', mode);
       container.appendChild(root); ctl.root = root;
+      if (o.chips !== false && chipList.length > 1) root.appendChild(chipsRow());
+      if (only.length) root.appendChild(showingLine());
       var tools = el('div', 'kmm-tools'); tools.setAttribute('role', 'toolbar'); tools.setAttribute('aria-label', 'Map controls');
-      if (mode === 'lanes') tools.innerHTML = '<button type="button" class="kmm-btn" data-a="left" aria-label="Scroll the map left">◀</button><button type="button" class="kmm-btn" data-a="right" aria-label="Scroll the map right">▶</button><button type="button" class="kmm-btn" data-a="fit">Whole journey</button><button type="button" class="kmm-btn" data-a="read">Read steps</button>';
+      if (mode === 'lanes') tools.innerHTML = '<button type="button" class="kmm-btn" data-a="left" aria-label="Scroll the map left">◀</button><button type="button" class="kmm-btn" data-a="right" aria-label="Scroll the map right">▶</button><button type="button" class="kmm-btn" data-a="fit">Fit to screen</button><button type="button" class="kmm-btn" data-a="read">Read steps</button>';
       tools.innerHTML += '<label class="kmm-sw"><input type="checkbox" data-a="raci" ' + (raciOn ? 'checked' : '') + '> RACI on boxes</label>';
       root.appendChild(tools);
       if (mode === 'list') buildList(root); else buildLanes(root);
@@ -446,14 +533,18 @@
         var b = e.target.closest('[data-a]'); if (!b || !root.contains(b)) return;
         var a = b.getAttribute('data-a');
         if (a === 'left') { if (ctl.nudge) ctl.nudge(-1); } else if (a === 'right') { if (ctl.nudge) ctl.nudge(1); } else if (a === 'fit') ctl.fit(); else if (a === 'read') ctl.readSteps();
+        else if (a === 'only') ctl.toggleOnly(b.getAttribute('data-k'), true);
+        else if (a === 'onlyall') ctl.setOnly([], { refocus: 'all' });
+        else if (a === 'hp') ctl.jumpTo(b.getAttribute('data-hid'));
       });
       on(root, 'change', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-a') === 'raci') ctl.setRaci(e.target.checked); });
       on(root, 'keydown', function (e) { if (e.key === 'Escape') hideTip(); });
     }
     function buildKey() {
-      var used = {}, order = [];
-      steps.forEach(function (s) { if (s.raci) ['R', 'A', 'C', 'I'].forEach(function (k) { (s.raci[k] || []).forEach(function (p) { var l = abbr[p] || p; if (l !== p && !used[l]) { used[l] = p; order.push(l); } }); }); });
+      var used = {}, order = [], ra = false;
+      steps.forEach(function (s) { if (s.raci) { ['R', 'A', 'C', 'I'].forEach(function (k) { (s.raci[k] || []).forEach(function (p) { var l = abbr[p] || p; if (l !== p && !used[l]) { used[l] = p; order.push(l); } }); }); if (raciChips(s.raci, abbr).some(function (c) { return c.letter === 'R/A'; })) ra = true; } });
       var h = '<b>RACI:</b> R Responsible · A Accountable · C Consulted · I Informed';
+      if (ra) h += ' · R/A the same role is both Responsible and Accountable';
       if (order.length) h += ' · <b>Short names:</b> ' + order.map(function (l) { return esc(l) + ' = ' + esc(used[l]); }).join(', ');
       h += '<br>Dashed border: the step applies only in some cases. Amber dot: the step has notes in the playbook. Dotted underline: a glossary term (hover or tap).';
       ctl.key.innerHTML = h;
@@ -461,8 +552,10 @@
 
     /* ---------- the swimlane ---------- */
     function buildLanes(root) {
+      var vsteps = steps.filter(isVisible);
       var lanes = (map.laneOrder || []).slice();
       steps.forEach(function (s) { if (lanes.indexOf(s.lane) === -1) lanes.push(s.lane); });
+      if (only.length) lanes = lanes.filter(function (l) { return vsteps.some(function (s) { return s.lane === l; }); });   /* lanes with nothing to show are hidden */
       var body = el('div', 'kmm-body'), labels = el('div', 'kmm-lanes'), scroller = el('div', 'kmm-scroll');
       scroller.tabIndex = 0; scroller.setAttribute('role', 'region'); scroller.setAttribute('aria-label', 'Process map: ' + (map.title || '') + '. Use the left and right arrow keys to move sideways.');
       var inner = el('div', 'kmm-inner'), head = el('div', 'kmm-head'), zoomWrap = el('div', 'kmm-zoom'), canvas = el('div', 'kmm-canvas');
@@ -471,15 +564,25 @@
       var ov = el('div', 'kmm-ov'); ov.setAttribute('role', 'group'); ov.setAttribute('aria-label', 'Overview of the whole journey. Click to jump.'); root.appendChild(ov);
       var bg = svgEl('svg', { class: 'kmm-svg' }), edgesSvg = svgEl('svg', { class: 'kmm-svg' });
       canvas.appendChild(bg); canvas.appendChild(edgesSvg);
-      var els = {}, seEls = [];
-      var cols = [], colIdx = {};
-      steps.forEach(function (s, i) { var c = colOf(s, i); if (colIdx[c] == null) { colIdx[c] = 0; cols.push(c); } });
-      cols.sort(function (a, b) { return a - b; }); cols.forEach(function (c, i) { colIdx[c] = i; });
-      var edgesAll = edgesOf(map), hasStart = !map.noStartEnd && edgesAll.some(function (e) { return e.from === 'start'; }), hasEnd = !map.noStartEnd && edgesAll.some(function (e) { return e.to === 'end'; });
-      var padL = hasStart ? PAD_SE : PAD_BARE, padR = hasEnd ? PAD_END : PAD_BARE;
+      var els = {}, seEls = [], pillEls = [];
+
+      /* every column of the whole map (cols), and which ones stay (visPos) */
+      var cols = [], colPos = {};
+      steps.forEach(function (s, i) { var c = colOf(s, i); if (colPos[c] == null) { colPos[c] = 0; cols.push(c); } });
+      cols.sort(numSort); cols.forEach(function (c, i) { colPos[c] = i; });
+      var posOf = function (s) { return colPos[colOf(s, idxOf[s.id])]; };
+      var visSet = {}; vsteps.forEach(function (s) { visSet[posOf(s)] = 1; });
+      var visPos = Object.keys(visSet).map(Number).sort(numSort), allPos = cols.map(function (c, i) { return i; });
+      var edgesAll = edgesOf(map);
+      var startEdge = null, endEdge = null, startAll = null, endAll = null;
+      if (!map.noStartEnd) edgesAll.forEach(function (e) {
+        var to = stepOf(e.to), from = stepOf(e.from);
+        if (e.from === 'start' && to) { if (!startAll) startAll = e; if (!startEdge && isVisible(to)) startEdge = e; }
+        if (e.to === 'end' && from) { if (!endAll) endAll = e; if (!endEdge && isVisible(from)) endEdge = e; }
+      });
       var focus = o.focusL2 || '';
-      steps.forEach(function (s, i) {
-        var dec = s.type === 'decision', b = el('button', 'kmm-step' + (dec ? ' kmm-dec' : '') + (s.condition ? ' cond' : '') + ' ' + cc(l2Of(s.l3)));
+      vsteps.forEach(function (s) {
+        var i = idxOf[s.id], dec = s.type === 'decision', b = el('button', 'kmm-step' + (dec ? ' kmm-dec' : '') + (s.condition ? ' cond' : '') + ' ' + cc(l2Of(s.l3)));
         b.type = 'button'; b.setAttribute('data-mstep', s.id); b.setAttribute('aria-label', label(s, i)); b.setAttribute('aria-pressed', 'false');
         if (s.condition) b.title = 'Applies when: ' + s.condition;
         var dot = (s.notes && s.notes.length) ? '<i class="kmm-dot" title="Has notes in the playbook" aria-hidden="true"></i>' : '';
@@ -488,83 +591,180 @@
         if (focus) { if (l2Of(s.l3) === focus) b.classList.add('hi'); else b.classList.add('dim'); }
         canvas.appendChild(b); els[s.id] = b;
       });
-      var geo = { boxes: [], byId: {}, edges: [], width: 0, height: 0, lanes: [], head: 0 };
+      /* where the flow comes in from, or goes out to, a step that is hidden: a dashed pill in the lane of the visible step */
+      var pillDefs = [], pillKey = {};
+      if (only.length) edgesAll.forEach(function (e) {
+        var a = stepOf(e.from), b = stepOf(e.to); if (!a || !b || isVisible(a) === isVisible(b)) return;
+        var dir = isVisible(b) ? 'in' : 'out', vis = dir === 'in' ? b : a, hid = dir === 'in' ? a : b, k = dir + ':' + vis.id + ':' + hid.id;
+        if (pillKey[k]) return;
+        var n = numOf(hid.id), d = { id: 'hp-' + pillDefs.length, dir: dir, vis: vis.id, hid: hid.id, label: e.label || '', text: dir === 'in' ? '‹ Step ' + n : 'Step ' + n + ' ›', n: n };
+        var p = el('button', 'kmm-hp', esc(d.text)); p.type = 'button'; p.setAttribute('data-a', 'hp'); p.setAttribute('data-hid', hid.id); p.setAttribute('data-dir', dir);
+        p.setAttribute('aria-label', 'Step ' + n + ' is hidden (' + (dir === 'in' ? 'the flow comes in from it' : 'the flow goes on to it') + '). Show the whole journey at step ' + n + '.');
+        p.title = 'Show the whole journey at step ' + n; canvas.appendChild(p); d.el = p; pillEls.push(p); pillKey[k] = d; pillDefs.push(d);
+      });
+      var geo = { boxes: [], byId: {}, edges: [], width: 0, height: 0, lanes: [], head: 0, pills: [], dividers: [] };
       var headH = HEAD_BAND + (map.phases && map.phases.length ? HEAD_PHASE : 0);
       var markers = svgEl('defs'); var mid = 'kmm-ar-' + (++uid); var mk = svgEl('marker', { id: mid, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto' });
       mk.appendChild(svgEl('path', { d: 'M0,0 L10,5 L0,10 z', class: 'kmm-arrow' })); markers.appendChild(mk); edgesSvg.appendChild(markers);
+      var startEl = startAll ? el('span', 'kmm-se', 'Start') : null, endEl = endAll ? el('span', 'kmm-se', esc(map.endLabel || 'End')) : null;
+      [startEl, endEl].forEach(function (p, k) { if (p) { p.setAttribute('data-se', k ? 'end' : 'start'); canvas.appendChild(p); seEls.push(p); } });
+
+      /* the gap after a column grows when an arrow label (SURVEY DONE) is wider than the gap */
+      var gapAfter = cols.map(function () { return GAP0; });
+      edgesAll.forEach(function (e) {
+        if (!e.label) return; var a = stepOf(e.from), b = stepOf(e.to); if (!a || !b) return;
+        var pa = posOf(a), pb = posOf(b); if (pa === pb) return;
+        var k = pb > pa ? pa : pa - 1; if (k >= 0 && k < gapAfter.length) gapAfter[k] = Math.max(gapAfter[k], Math.ceil(String(e.label).length * 6.8 + 26));
+      });
+      var labelNeed = function (t) { return t ? Math.ceil(String(t).length * 6.8 + 26) : 0; };
+
+      /* x positions: the visible columns in groups ("segments") of neighbouring columns; a hidden stretch between two groups becomes a divider */
+      function xlayout(vp, ex) {
+        var segs = [], x = 0, colX = {}, divs = [], segOf = {};
+        vp.forEach(function (p) { var s = segs[segs.length - 1]; if (s && p === s.pos[s.pos.length - 1] + 1) s.pos.push(p); else segs.push({ pos: [p] }); });
+        var sw = startEl ? Math.max(54, startEl.offsetWidth) : 54, ew = endEl ? Math.max(54, endEl.offsetWidth) : 54;
+        segs.forEach(function (sg, si) {
+          var prev = segs[si - 1];
+          if (prev) {
+            var hid = []; for (var q = prev.pos[prev.pos.length - 1] + 1; q < sg.pos[0]; q++) hid.push(q);
+            var nums = []; steps.forEach(function (s) { if (hid.indexOf(posOf(s)) !== -1) nums.push(numOf(s.id)); });
+            var text = stepsWord(nums) + ' hidden', dw = Math.max(DIVW, Math.ceil(text.length * 5.9 + 30));
+            divs.push({ x: x + dw / 2, w: dw, text: text }); x += dw;
+          }
+          sg.x0 = x; sg.hasStart = ex.startPos != null && sg.pos.indexOf(ex.startPos) !== -1; sg.hasEnd = ex.endPos != null && sg.pos.indexOf(ex.endPos) !== -1;
+          var inW = 0, outW = 0, inG = 0, outG = 0;
+          sg.pos.forEach(function (p) { inW = Math.max(inW, (ex.inW && ex.inW[p]) || 0); outW = Math.max(outW, (ex.outW && ex.outW[p]) || 0); inG = Math.max(inG, (ex.inG && ex.inG[p]) || 0); outG = Math.max(outG, (ex.outG && ex.outG[p]) || 0); });
+          var cur = x + 28;
+          if (sg.hasStart) { sg.startX = x + 20; cur = sg.startX + sw + 26; }
+          if (inW) { sg.inX0 = cur; sg.inX1 = cur + inW; cur = sg.inX1 + Math.max(26, inG); }
+          sg.pos.forEach(function (p, k) { segOf[p] = sg; colX[p] = cur; cur += W; if (k < sg.pos.length - 1) cur += gapAfter[p]; });
+          if (outW) { sg.outX0 = cur + Math.max(26, outG); cur = sg.outX0 + outW; }
+          if (sg.hasEnd) { sg.endX = cur + (outW ? 24 : 30); cur = sg.endX + ew; }
+          sg.x1 = cur + ((outW || sg.hasEnd) ? 20 : 28); x = sg.x1;
+        });
+        return { segs: segs, colX: colX, segOf: segOf, total: x, dividers: divs,
+          left: function (p) { var s = segOf[p]; return s.pos[0] === p ? s.x0 : colX[p] - gapAfter[p - 1] / 2; },
+          right: function (p) { var s = segOf[p]; return s.pos[s.pos.length - 1] === p ? s.x1 : colX[p] + W + gapAfter[p] / 2; } };
+      }
+      var X = null, XF = null;
+      function toFull(xf) {
+        if (!only.length) return xf;
+        var A = []; visPos.forEach(function (p) { A.push([X.colX[p], XF.colX[p]], [X.colX[p] + W, XF.colX[p] + W]); });
+        if (!A.length) return 0; if (xf <= A[0][0]) return Math.max(0, A[0][1] - (A[0][0] - xf)); if (xf >= A[A.length - 1][0]) return Math.min(XF.total, A[A.length - 1][1] + (xf - A[A.length - 1][0]));
+        for (var i = 0; i < A.length - 1; i++) if (xf <= A[i + 1][0]) { var d = A[i + 1][0] - A[i][0] || 1; return A[i][1] + (xf - A[i][0]) / d * (A[i + 1][1] - A[i][1]); }
+        return xf;
+      }
+      function toFiltered(xu) {
+        if (!only.length) return xu;
+        var A = []; visPos.forEach(function (p) { A.push([X.colX[p], XF.colX[p]], [X.colX[p] + W, XF.colX[p] + W]); });
+        if (!A.length) return 0; if (xu <= A[0][1]) return Math.max(0, A[0][0] - (A[0][1] - xu)); if (xu >= A[A.length - 1][1]) return Math.min(X.total, A[A.length - 1][0] + (xu - A[A.length - 1][1]));
+        for (var i = 0; i < A.length - 1; i++) if (xu <= A[i + 1][1]) { var d = A[i + 1][1] - A[i][1] || 1; return A[i][0] + (xu - A[i][1]) / d * (A[i + 1][0] - A[i][0]); }
+        return xu;
+      }
 
       function layout() {
         root.classList.toggle('kmm-noraci', !raciOn);
-        /* the gap between columns grows when an arrow label (SURVEY DONE) is wider than the gap */
-        var longest = 0; edgesAll.forEach(function (e) { if (e.label) longest = Math.max(longest, String(e.label).length); });
-        GAP = Math.max(GAP0, Math.ceil(longest * 6.8 + 30));
-        var colW = W + GAP, total = padL + cols.length * W + Math.max(0, cols.length - 1) * GAP + padR;
         /* 1. natural box heights */
         var hts = {};
-        steps.forEach(function (s) {
+        vsteps.forEach(function (s) {
           var b = els[s.id]; b.style.width = W + 'px'; b.style.height = 'auto';
           if (s.type === 'decision') { var t = b.querySelector('.kmm-dtext'); var th = t.offsetHeight; var H = Math.max(96, Math.ceil(th / 0.44) + 30); hts[s.id] = H; b.style.height = H + 'px'; }
           else hts[s.id] = b.offsetHeight;
         });
-        /* 2. rows and lanes */
+        /* 2. columns across */
+        var ex = { startPos: startEdge ? posOf(stepOf(startEdge.to)) : null, endPos: endEdge ? posOf(stepOf(endEdge.from)) : null, inW: {}, outW: {}, inG: {}, outG: {} };
+        pillDefs.forEach(function (d) { var p = posOf(stepOf(d.vis)), k = d.dir === 'in' ? 'in' : 'out'; d.w = d.el.offsetWidth; ex[k + 'W'][p] = Math.max(ex[k + 'W'][p] || 0, d.w); ex[k + 'G'][p] = Math.max(ex[k + 'G'][p] || 0, labelNeed(d.label)); });
+        X = xlayout(visPos, ex);
+        XF = only.length ? xlayout(allPos, { startPos: startAll ? posOf(stepOf(startAll.to)) : null, endPos: endAll ? posOf(stepOf(endAll.from)) : null }) : X;
+        var total = X.total;
+        /* 3. rows and lanes */
         var rowH = {}; lanes.forEach(function (l) { rowH[l] = {}; });
-        steps.forEach(function (s) { var r = rowOf(s); rowH[s.lane][r] = Math.max(rowH[s.lane][r] || 0, hts[s.id]); });
+        vsteps.forEach(function (s) { var r = rowOf(s); rowH[s.lane][r] = Math.max(rowH[s.lane][r] || 0, hts[s.id]); });
         var y = 0, laneGeo = [];
         lanes.forEach(function (l) {
-          var rs = Object.keys(rowH[l]).map(Number).sort(function (a, b) { return a - b; }), top = y, yy = LANE_PAD, rowTop = {};
+          var rs = Object.keys(rowH[l]).map(Number).sort(numSort), top = y, yy = LANE_PAD, rowTop = {};
           rs.forEach(function (r) { rowTop[r] = top + yy; yy += rowH[l][r] + ROW_GAP; });
           var h = rs.length ? yy - ROW_GAP + LANE_PAD : MIN_LANE; h = Math.max(h, MIN_LANE);
           laneGeo.push({ name: l, top: top, h: h, rowTop: rowTop, rowH: rowH[l] }); y += h;
         });
         var totalH = y; geo.width = total; geo.height = totalH; geo.lanes = laneGeo; geo.boxes = []; geo.byId = {}; geo.head = headH;
         var laneOf = {}; laneGeo.forEach(function (lg) { laneOf[lg.name] = lg; });
-        steps.forEach(function (s, i) {
-          var lg = laneOf[s.lane], r = rowOf(s), h = hts[s.id], x = padL + colIdx[colOf(s, i)] * colW, yb = lg.rowTop[r] + (lg.rowH[r] - h) / 2;
+        vsteps.forEach(function (s) {
+          var lg = laneOf[s.lane], r = rowOf(s), h = hts[s.id], x = X.colX[posOf(s)], yb = lg.rowTop[r] + (lg.rowH[r] - h) / 2;
           var b = box(x, yb, W, h); b.id = s.id; geo.boxes.push(b); geo.byId[s.id] = b;
           var e = els[s.id]; e.style.left = x + 'px'; e.style.top = yb + 'px'; e.style.height = h + 'px';
         });
-        /* 3. bands, shading, lanes */
+        /* 4. bands, shading, lanes, dividers */
         canvas.style.width = total + 'px'; canvas.style.height = totalH + 'px';
         [bg, edgesSvg].forEach(function (sv) { sv.setAttribute('width', total); sv.setAttribute('height', totalH); sv.setAttribute('viewBox', '0 0 ' + total + ' ' + totalH); });
         Array.prototype.slice.call(bg.childNodes).forEach(function (n) { n.remove(); });
         laneGeo.forEach(function (lg, i) { if (i % 2) bg.appendChild(svgEl('rect', { x: 0, y: lg.top, width: total, height: lg.h, class: 'kmm-lanealt' })); if (i) bg.appendChild(svgEl('line', { x1: 0, x2: total, y1: lg.top, y2: lg.top, class: 'kmm-laneline' })); });
-        var runs = runsByL2(map); geo.runs = [];
-        runs.forEach(function (r, i) {
-          var a = colIdx[r.fromCol], z = colIdx[r.toCol];
-          var x0 = i === 0 ? 0 : padL + a * colW - GAP / 2, x1 = i === runs.length - 1 ? total : padL + z * colW + W + GAP / 2;
+        geo.runs = [];
+        allRuns.forEach(function (r) {
+          if (only.length && only.indexOf(runKey(r)) === -1) return;
+          var x0 = X.left(colPos[r.fromCol]), x1 = X.right(colPos[r.toCol]);
           geo.runs.push({ run: r, x0: x0, x1: x1 });
           var g = svgEl('g', { class: cc(r.l2) });
           g.appendChild(svgEl('rect', { x: x0, y: 0, width: x1 - x0, height: totalH, class: 'kmm-shade' }));
           if (focus && r.l2 === focus) g.appendChild(svgEl('rect', { x: x0 + 2, y: 2, width: x1 - x0 - 4, height: totalH - 4, class: 'kmm-outline', rx: 8 }));
           bg.appendChild(g);
         });
+        geo.dividers = X.dividers.map(function (d) { return { x: d.x, w: d.w, text: d.text }; });
+        X.dividers.forEach(function (d) { bg.appendChild(svgEl('line', { x1: d.x, x2: d.x, y1: 0, y2: totalH, class: 'kmm-div' })); });
         var phaseX = [];
-        (map.phases || []).forEach(function (ph) { var a = colIdx[ph.fromCol], z = colIdx[ph.toCol]; if (a == null || z == null) return; phaseX.push({ name: ph.name, x0: padL + a * colW - GAP / 2, x1: padL + z * colW + W + GAP / 2 }); });
-        if (phaseX.length) { phaseX[0].x0 = 0; phaseX[phaseX.length - 1].x1 = total; }
-        geo.phases = phaseX;
-        /* 4. start and end pills */
-        seEls.forEach(function (p) { p.remove(); }); seEls = []; geo.se = {};
-        function addSE(kind, text, x, cy) { var p = el('span', 'kmm-se', esc(text)); p.style.left = x + 'px'; p.style.top = (cy - 13) + 'px'; p.setAttribute('data-se', kind); canvas.appendChild(p); seEls.push(p); var bx = box(x, cy - 13, Math.max(54, p.offsetWidth), 26); bx.id = kind; geo.byId[kind] = bx; return bx; }
-        var se = null, ee = null;
-        edgesAll.forEach(function (e) {
-          if (map.noStartEnd) return;
-          if (e.from === 'start' && !se && geo.byId[e.to]) se = addSE('start', 'Start', 20, geo.byId[e.to].cy);
-          if (e.to === 'end' && !ee && geo.byId[e.from]) { var lastR = padL + (cols.length - 1) * colW + W; ee = addSE('end', map.endLabel || 'End', lastR + GAP * 0.6, geo.byId[e.from].cy); }
+        (map.phases || []).forEach(function (ph) {
+          var a = colPos[ph.fromCol], z = colPos[ph.toCol]; if (a == null || z == null) return;
+          X.segs.forEach(function (sg) { var ps = sg.pos.filter(function (p) { return p >= a && p <= z; }); if (ps.length) phaseX.push({ name: ph.name, x0: X.left(ps[0]), x1: X.right(ps[ps.length - 1]) }); });
         });
-        /* 5. arrows */
+        if (phaseX.length && !only.length) { phaseX[0].x0 = 0; phaseX[phaseX.length - 1].x1 = total; }
+        geo.phases = phaseX;
+        /* 5. start and end pills, and the pills for hidden steps */
+        geo.se = {};
+        function placeSE(kind, p, x, cy) { p.style.left = x + 'px'; p.style.top = (cy - 13) + 'px'; var bx = box(x, cy - 13, Math.max(54, p.offsetWidth), 26); bx.id = kind; geo.byId[kind] = bx; return bx; }
+        var sSeg = null, eSeg = null;
+        if (startEl) { if (startEdge) { sSeg = X.segOf[ex.startPos]; placeSE('start', startEl, sSeg.startX, geo.byId[startEdge.to].cy); startEl.style.display = ''; } else startEl.style.display = 'none'; }
+        if (endEl) { if (endEdge) { eSeg = X.segOf[ex.endPos]; placeSE('end', endEl, eSeg.endX, geo.byId[endEdge.from].cy); endEl.style.display = ''; } else endEl.style.display = 'none'; }
+        var used = {};
+        geo.pills = [];
+        pillDefs.forEach(function (d) {
+          var B = geo.byId[d.vis], sg = X.segOf[posOf(stepOf(d.vis))], x = d.dir === 'in' ? sg.inX1 - d.w : sg.outX0, cy = B.cy, k = d.dir + sg.x0, arr = used[k] = used[k] || [];
+          for (var tries = 0; tries < 8 && arr.some(function (v) { return Math.abs(v - cy) < 30; }); tries++) cy += 30;
+          arr.push(cy); var bx = placeSE(d.id, d.el, x, cy); d.box = bx; geo.pills.push({ id: d.id, dir: d.dir, step: d.hid, vis: d.vis, text: d.text, box: bx });
+        });
+        /* 6. arrows */
         Array.prototype.slice.call(edgesSvg.childNodes).forEach(function (n) { if (n !== markers) n.remove(); });
         geo.edges = [];
         edgesAll.forEach(function (e) {
-          var A = geo.byId[e.from], B = geo.byId[e.to]; if (!A || !B) return;
-          var r = routeEdge(A, B, e.route, geo.boxes), pts = r.points, dim = focus && !(l2Of((steps.filter(function (s) { return s.id === e.from; })[0] || {}).l3) === focus || l2Of((steps.filter(function (s) { return s.id === e.to; })[0] || {}).l3) === focus);
+          var a = stepOf(e.from), b = stepOf(e.to), from = e.from, to = e.to;
+          if (e.from === 'start') { if (!b || !isVisible(b) || !sSeg || X.segOf[posOf(b)] !== sSeg || !geo.byId.start) return; }
+          else if (e.to === 'end') { if (!a || !isVisible(a) || !eSeg || X.segOf[posOf(a)] !== eSeg || !geo.byId.end) return; }
+          else {
+            if (!a || !b) return;
+            var va = isVisible(a), vb = isVisible(b);
+            if (!va && !vb) return;
+            if (va !== vb) { var d = pillKey[(vb ? 'in:' + b.id + ':' + a.id : 'out:' + a.id + ':' + b.id)]; if (!d) return; if (vb) from = d.id; else to = d.id; }
+          }
+          var A = geo.byId[from], B = geo.byId[to]; if (!A || !B) return;
+          var r = routeEdge(A, B, e.route, geo.boxes);
+          /* an arrow to or from a "hidden step" pill that would cross other boxes goes along the foot (or top) of the lane instead, where there are no boxes */
+          if (r.hits && (A.id.indexOf('hp-') === 0 || B.id.indexOf('hp-') === 0)) {
+            var vb = A.id.indexOf('hp-') === 0 ? B : A, lg = laneGeo.filter(function (g) { return vb.cy >= g.top && vb.cy <= g.top + g.h; })[0];
+            if (lg) [lg.top + lg.h - 6, lg.top + 6].forEach(function (yy) {
+              var below = yy > vb.cy, alt = [pt(A.cx, below ? A.b : A.t), pt(A.cx, yy), pt(B.cx, yy), pt(B.cx, below ? B.b : B.t)], n = pathHits(alt, geo.boxes, [A.id, B.id]);
+              if (n < r.hits) r = { points: alt, hits: n };
+            });
+          }
+          var pts = r.points, dim = focus && !(l2Of((a || {}).l3) === focus || l2Of((b || {}).l3) === focus);
           var p = svgEl('path', { d: roundedPath(pts, 8), class: 'kmm-edge' + (dim ? ' dim' : ''), 'marker-end': 'url(#' + mid + ')' }); edgesSvg.appendChild(p);
           if (e.label) {
             var a0 = pts[0], a1 = pts[1], dx = a1.x - a0.x, dy = a1.y - a0.y, L = Math.hypot(dx, dy) || 1, off = 15;
             var tx = a0.x + dx / L * off + (dy !== 0 && dx === 0 ? 7 : 0), ty = a0.y + dy / L * off + (dx !== 0 && dy === 0 ? -6 : 3);
             var t = svgEl('text', { x: tx, y: ty, class: 'kmm-elabel' }); t.textContent = e.label; edgesSvg.appendChild(t);
           }
-          geo.edges.push({ from: e.from, to: e.to, label: e.label || '', points: pts, hits: r.hits });
+          geo.edges.push({ from: from, to: to, label: e.label || '', points: pts, hits: r.hits });
         });
+        /* 7. the whole journey for the overview strip: every band, the hidden ones greyed out */
+        geo.full = { width: XF.total, runs: allRuns.map(function (r) { return { run: r, x0: XF.left(colPos[r.fromCol]), x1: XF.right(colPos[r.toCol]), off: !!(only.length && only.indexOf(runKey(r)) === -1) }; }) };
         ctl.layout = geo; applyZoom(zoom, true);
       }
 
@@ -582,6 +782,7 @@
           l.style.maxWidth = '';
         });
         (geo.phases || []).forEach(function (p) { var b = el('div', 'kmm-phase', '<span class="kmm-bl">' + esc(p.name) + '</span>'); b.style.left = p.x0 * zoom + 'px'; b.style.width = (p.x1 - p.x0) * zoom + 'px'; b.style.top = HEAD_BAND + 'px'; head.appendChild(b); });
+        (geo.dividers || []).forEach(function (d) { var b = el('div', 'kmm-divl', esc(d.text)); b.setAttribute('data-divider', ''); b.style.left = (d.x - d.w / 2) * zoom + 'px'; b.style.width = d.w * zoom + 'px'; head.appendChild(b); });
         /* lane labels, pinned on the left */
         labels.innerHTML = ''; labels.style.height = headH + geo.height * zoom + 'px';
         var hd = el('div', 'kmm-lanehd', 'Lane'); hd.style.height = headH + 'px'; labels.appendChild(hd);
@@ -590,13 +791,14 @@
         buildOverview(); updateFrame();
       }
       function buildOverview() {
-        ov.innerHTML = '';
-        geo.runs.forEach(function (g) { var s = el('div', 'kmm-ovseg ' + cc(g.run.l2)); s.style.left = g.x0 / geo.width * 100 + '%'; s.style.width = (g.x1 - g.x0) / geo.width * 100 + '%'; s.title = g.run.l2 ? g.run.l2 + ' ' + l2Name(g.run.l2, dd) : OUTSIDE; ov.appendChild(s); });
+        ov.innerHTML = ''; var fw = geo.full.width || 1;
+        geo.full.runs.forEach(function (g) { var s = el('div', 'kmm-ovseg ' + cc(g.run.l2) + (g.off ? ' off' : '')); s.style.left = g.x0 / fw * 100 + '%'; s.style.width = (g.x1 - g.x0) / fw * 100 + '%'; s.title = (g.run.l2 ? g.run.l2 + ' ' + l2Name(g.run.l2, dd) : OUTSIDE) + (g.off ? ' (hidden)' : ''); ov.appendChild(s); });
         var f = el('div', 'kmm-ovframe'); ov.appendChild(f); ov._f = f;
       }
       function updateFrame() {
-        var f = ov._f; if (!f) return; var tw = geo.width * zoom || 1, vw = scroller.clientWidth, sl = scroller.scrollLeft;
-        f.style.left = Math.min(100, sl / tw * 100) + '%'; f.style.width = Math.min(100, vw / tw * 100) + '%';
+        var f = ov._f; if (!f) return; var fw = geo.full.width || 1, vw = scroller.clientWidth, sl = scroller.scrollLeft;
+        var a = toFull(sl / zoom), z = toFull((sl + vw) / zoom);
+        f.style.left = Math.max(0, Math.min(100, a / fw * 100)) + '%'; f.style.width = Math.max(0, Math.min(100 - a / fw * 100, (z - a) / fw * 100)) + '%';
       }
       function nudge(dir) { scroller.scrollBy({ left: dir * Math.max(160, scroller.clientWidth * 0.8), behavior: 'smooth' }); }
       function centerOn(id, smooth) {
@@ -610,6 +812,18 @@
       ctl.nudge = nudge;
       ctl.fit = function () { var cw = scroller.clientWidth || 600; applyZoom(Math.min(1, cw / geo.width)); scroller.scrollLeft = 0; };
       ctl.readSteps = function () { var keep = selected && geo.byId[selected] ? selected : null; applyZoom(1); if (keep) centerOn(keep); else scroller.scrollLeft = 0; };
+      /* focusView(l2): open on one service. If its steps fit the window at 80% or more, show them all together (at 100% when they fit that way);
+         otherwise show it at full size from its first step. Returns true when all of the service's steps are in view. */
+      ctl.focusView = function (l2) {
+        var rs = geo.runs.filter(function (g) { return g.run.l2 === l2; });
+        if (!rs.length) return false;
+        var x0 = Math.min.apply(null, rs.map(function (g) { return g.x0; })), x1 = Math.max.apply(null, rs.map(function (g) { return g.x1; })), cw = scroller.clientWidth || 600, z = Math.min(1, cw / (x1 - x0));
+        if (z >= FOCUS_MIN_ZOOM) { applyZoom(z); scroller.scrollLeft = Math.max(0, x0 * zoom); return true; }
+        applyZoom(1);
+        var ids = []; rs.forEach(function (g) { g.run.stepIds.forEach(function (id) { ids.push(id); }); });
+        var firstBox = ids.map(function (id) { return geo.byId[id]; }).filter(Boolean).sort(function (a, b) { return a.l - b.l; })[0];
+        scroller.scrollLeft = firstBox ? Math.max(0, firstBox.l - 24) : 0; return false;
+      };
       ctl.zoom = function () { return zoom; };
       ctl.scrollToStart = function () { scroller.scrollLeft = 0; };
       ctl.relayout = function () { layout(); };
@@ -617,33 +831,38 @@
       ctl.fitZoom = function () { return Math.min(1, (scroller.clientWidth || 600) / geo.width); };
       ctl.scroller = scroller;
       ctl.select = function (id, opt) {
-        opt = opt || {}; var s = steps.filter(function (x) { return x.id === id; })[0]; if (!s) return;
+        opt = opt || {}; var s = stepOf(id); if (!s) return;
+        if (!els[id]) { ctl.setOnly([], { silent: opt.silent }); return ctl.select(id, opt); }   /* a hidden step: show the whole journey first */
         selected = id; Object.keys(els).forEach(function (k) { var on = k === id; els[k].classList.toggle('sel', on); els[k].setAttribute('aria-pressed', on ? 'true' : 'false'); });
         if (opt.zoomIn !== false && zoom < 1) { applyZoom(1); centerOn(id); } else if (opt.center) centerOn(id); else if (opt.scroll !== false) ensureVisible(id);
         if (opt.focus) els[id].focus({ preventScroll: true });
         if (opt.flash) { els[id].classList.add('flash'); setTimeout(function () { if (els[id]) els[id].classList.remove('flash'); }, 2200); }
         if (!opt.silent && o.onSelect) o.onSelect(id, s);
       };
-      on(canvas, 'click', function (e) { if (scroller._moved) { e.stopPropagation(); e.preventDefault(); scroller._moved = false; return; } var b = e.target.closest('.kmm-step'); if (b) ctl.select(b.getAttribute('data-mstep'), { zoomIn: true }); }, true);
-      on(canvas, 'focusin', function (e) { var b = e.target.closest && e.target.closest('.kmm-step'); if (b) ensureVisible(b.getAttribute('data-mstep')); });
-      on(scroller, 'scroll', updateFrame);
-      on(scroller, 'keydown', function (e) { if (e.target !== scroller) return; if (e.key === 'ArrowRight') { scroller.scrollLeft += 120; e.preventDefault(); } else if (e.key === 'ArrowLeft') { scroller.scrollLeft -= 120; e.preventDefault(); } else if (e.key === 'Home') { scroller.scrollLeft = 0; e.preventDefault(); } else if (e.key === 'End') { scroller.scrollLeft = scroller.scrollWidth; e.preventDefault(); } });
+      onB(canvas, 'click', function (e) { if (scroller._moved) { e.stopPropagation(); e.preventDefault(); scroller._moved = false; return; } var b = e.target.closest('.kmm-step'); if (b) ctl.select(b.getAttribute('data-mstep'), { zoomIn: true }); }, true);
+      onB(canvas, 'focusin', function (e) { var b = e.target.closest && e.target.closest('.kmm-step'); if (b) ensureVisible(b.getAttribute('data-mstep')); });
+      onB(scroller, 'scroll', updateFrame);
+      onB(scroller, 'keydown', function (e) { if (e.target !== scroller) return; if (e.key === 'ArrowRight') { scroller.scrollLeft += 120; e.preventDefault(); } else if (e.key === 'ArrowLeft') { scroller.scrollLeft -= 120; e.preventDefault(); } else if (e.key === 'Home') { scroller.scrollLeft = 0; e.preventDefault(); } else if (e.key === 'End') { scroller.scrollLeft = scroller.scrollWidth; e.preventDefault(); } });
       /* drag to pan (mouse); touch uses the browser's own scrolling */
       var down = null;
-      on(scroller, 'pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button !== 0) return; down = { x: e.clientX, sl: scroller.scrollLeft, moved: false }; scroller._moved = false; });
-      on(window, 'pointermove', function (e) { if (!down) return; var dx = e.clientX - down.x; if (!down.moved && Math.abs(dx) > 5) { down.moved = true; scroller.classList.add('drag'); } if (down.moved) { scroller.scrollLeft = down.sl - dx; scroller._moved = true; } });
-      on(window, 'pointerup', function () { if (down) { scroller.classList.remove('drag'); var m = down.moved; down = null; if (m) setTimeout(function () { scroller._moved = false; }, 0); } });
-      on(ov, 'click', function (e) { var r = ov.getBoundingClientRect(), f = (e.clientX - r.left) / r.width; scroller.scrollTo({ left: Math.max(0, f * geo.width * zoom - scroller.clientWidth / 2), behavior: 'smooth' }); });
+      onB(scroller, 'pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.kmm-hp')) return; down = { x: e.clientX, sl: scroller.scrollLeft, moved: false }; scroller._moved = false; });
+      onB(window, 'pointermove', function (e) { if (!down) return; var dx = e.clientX - down.x; if (!down.moved && Math.abs(dx) > 5) { down.moved = true; scroller.classList.add('drag'); } if (down.moved) { scroller.scrollLeft = down.sl - dx; scroller._moved = true; } });
+      onB(window, 'pointerup', function () { if (down) { scroller.classList.remove('drag'); var m = down.moved; down = null; if (m) setTimeout(function () { scroller._moved = false; }, 0); } });
+      onB(ov, 'click', function (e) { var r = ov.getBoundingClientRect(), f = (e.clientX - r.left) / r.width; scroller.scrollTo({ left: Math.max(0, toFiltered(f * (geo.full.width || 1)) * zoom - scroller.clientWidth / 2), behavior: 'smooth' }); });
       ctl.setRaci = function (v) { raciOn = !!v; var cb = root.querySelector('[data-a=raci]'); if (cb) cb.checked = raciOn; layout(); if (o.onRaci) o.onRaci(raciOn); };
       layout();
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (ctl.root && ctl.root.isConnected) layout(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (ctl.root && ctl.root.isConnected && ctl.root === root) layout(); });
     }
 
     /* ---------- phone: a vertical list ---------- */
     function buildList(root) {
       var wrap = el('div', 'kmm-list'), els = {}; root.appendChild(wrap);
-      var runs = runsByL2(map), byId = {}; steps.forEach(function (s, i) { byId[s.id] = { s: s, i: i }; });
-      runs.forEach(function (r) {
+      var byId = {}; steps.forEach(function (s, i) { byId[s.id] = { s: s, i: i }; });
+      var hiddenNums = [];
+      function flushHidden() { if (hiddenNums.length) { var p = el('p', 'kmm-hidden', esc(stepsWord(hiddenNums) + ' hidden')); wrap.appendChild(p); hiddenNums = []; } }
+      allRuns.forEach(function (r) {
+        if (only.length && only.indexOf(runKey(r)) === -1) { r.stepIds.forEach(function (id) { hiddenNums.push(numOf(id)); }); return; }
+        flushHidden();
         var h = el('h4', 'kmm-lh ' + cc(r.l2), esc(r.l2 ? r.l2 + ' ' + l2Name(r.l2, dd) : OUTSIDE)); wrap.appendChild(h);
         r.stepIds.slice().sort(function (a, b) { return steps.indexOf(byId[a].s) - steps.indexOf(byId[b].s); }).forEach(function (id) {
           var s = byId[id].s, i = byId[id].i, card = el('div', 'kmm-card' + (s.condition ? ' cond' : '') + ' ' + cc(l2Of(s.l3)));
@@ -654,21 +873,51 @@
           wrap.appendChild(card); els[s.id] = card;
         });
       });
+      flushHidden();
       on(wrap, 'click', function (e) {
         var nb = e.target.closest('.kmm-nb'); if (nb) { var u = document.getElementById(nb.getAttribute('aria-controls')); var open = nb.getAttribute('aria-expanded') === 'true'; nb.setAttribute('aria-expanded', open ? 'false' : 'true'); u.hidden = open; return; }
         var b = e.target.closest('.kmm-main'); if (b) ctl.select(b.getAttribute('data-mstep'));
       });
       ctl.select = function (id, opt) {
-        opt = opt || {}; var s = steps.filter(function (x) { return x.id === id; })[0]; if (!s) return; selected = id;
+        opt = opt || {}; var s = stepOf(id); if (!s) return;
+        if (!els[id]) { ctl.setOnly([], { silent: opt.silent }); return ctl.select(id, opt); }
+        selected = id;
         Object.keys(els).forEach(function (k) { var on = k === id; els[k].classList.toggle('sel', on); els[k].querySelector('.kmm-main').setAttribute('aria-pressed', on ? 'true' : 'false'); });
         if (opt.scroll) els[id].scrollIntoView({ block: 'center' });
         if (opt.flash) { els[id].classList.add('flash'); setTimeout(function () { if (els[id]) els[id].classList.remove('flash'); }, 2200); }
         if (!opt.silent && o.onSelect) o.onSelect(id, s);
       };
       ctl.fit = ctl.readSteps = ctl.scrollToStart = ctl.centerOn = function () {};
+      ctl.focusView = function () { return false; };
       ctl.relayout = function () {}; ctl.zoom = function () { return 1; }; ctl.layout = null;
       ctl.setRaci = function (v) { raciOn = !!v; root.classList.toggle('kmm-noraci', !raciOn); var cb = root.querySelector('[data-a=raci]'); if (cb) cb.checked = raciOn; if (o.onRaci) o.onRaci(raciOn); };
     }
+
+    /* ---------- "Show only": choose parts of the journey ---------- */
+    ctl.setOnly = function (list, opt) {
+      opt = opt || {}; var n = cleanOnly(map, list, dd);
+      if (n.join('+') === only.join('+')) return false;
+      only = n; zoom = 1; var keep = selected;
+      build();
+      if (keep) { var s = stepOf(keep); if (s && isVisible(s)) ctl.select(keep, { silent: true, zoomIn: false, scroll: false }); }
+      if (opt.refocus && ctl.root) { var q = opt.refocus === 'all' ? '[data-a=onlyall]' : '[data-a=only][data-k="' + opt.refocus + '"]'; var b = ctl.root.querySelector(q); if (b) b.focus({ preventScroll: true }); }
+      if (!opt.silent && o.onOnly) o.onOnly(only.slice());
+      return true;
+    };
+    ctl.toggleOnly = function (key, user) {
+      var cur = only.length ? only.slice() : [], at = cur.indexOf(key);
+      if (at === -1) cur.push(key); else cur.splice(at, 1);
+      ctl.setOnly(cur, { refocus: user ? key : null });
+    };
+    /* jumpTo(stepId): back to the whole journey with that step selected and in view (what the dashed pills do) */
+    ctl.jumpTo = function (id) {
+      var s = stepOf(id); if (!s) return;
+      ctl.setOnly([], {});
+      ctl.select(id, { zoomIn: true, center: true, flash: true });
+    };
+    ctl.isVisible = function (id) { var s = stepOf(id); return !!s && isVisible(s); };
+    Object.defineProperty(ctl, 'only', { get: function () { return only.slice(); } });
+    ctl.chips = function () { return chipList.map(function (c) { return { key: c.key, l2: c.l2, label: c.label, stepIds: c.stepIds.slice() }; }); };
 
     build();
     Object.defineProperty(ctl, 'mode', { get: function () { return curMode; } });
@@ -676,15 +925,15 @@
     Object.defineProperty(ctl, 'raciOn', { get: function () { return raciOn; } });
     var rz = null;
     on(window, 'resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (!ctl.root || !ctl.root.isConnected) return; if (modeNow() !== curMode) { var keep = selected; build(); if (keep) ctl.select(keep, { silent: true }); } }, 150); });
-    ctl.destroy = function () { listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); }); listeners = []; hideTip(); if (container) container.innerHTML = ''; ctl.root = null; };
-    if (selected) ctl.select(selected, { silent: true, zoomIn: false, scroll: false });
+    ctl.destroy = function () { listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); }); listeners = []; offB(); hideTip(); if (container) container.innerHTML = ''; ctl.root = null; };
+    if (selected) { var s0 = stepOf(selected); if (s0 && isVisible(s0)) ctl.select(selected, { silent: true, zoomIn: false, scroll: false }); }
     return ctl;
   }
 
   window.KMMaps = {
     OUTSIDE: OUTSIDE, STATUSES: STATUSES.slice(), RACI_STATUSES: RACI_STATUSES.slice(),
     getMap: getMap, mapsForL2: mapsForL2, l2Of: l2Of, linkedL2: linkedL2, edgesOf: edgesOf, stepById: stepById, runsByL2: runsByL2, validateMap: validateMap,
-    colOf: colOf, rowOf: rowOf,
+    colOf: colOf, rowOf: rowOf, onlyChips: onlyChips, cleanOnly: cleanOnly, rangeText: rangeText,
     l2Name: l2Name, l3Name: l3Name, stepNumbers: stepNumbers, formatSteps: formatSteps, stepNo: stepNo,
     termMatcher: termMatcher, glossify: glossify, glossaryIn: glossaryIn, raciChips: raciChips, colorClass: cc, colorIndex: colorIndex, COLOR_NAMES: COLOR_NAMES,
     render: render, routeEdge: routeEdge
