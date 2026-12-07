@@ -190,7 +190,7 @@ run(async browser => {
   await ctx.close();
 
   console.log('10. Dark mode and errors');
-  ctx = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1280, height: 800 } }); await ctx.addInitScript("try{localStorage.setItem('cassKM.welcomeSeen','1');localStorage.setItem('cassKM.guideSeen',JSON.stringify({service:1}))}catch(e){}"); p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message));
+  ctx = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1280, height: 800 } }); await ctx.addInitScript("try{new MutationObserver(()=>{document.querySelectorAll('.kmw').forEach(n=>{n.remove();document.documentElement.style.overflow=''})}).observe(document,{childList:true,subtree:true});localStorage.setItem('cassKM.guideSeen',JSON.stringify({service:1}))}catch(e){}"); p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message));
   await go('index.html#l2-1.1.4'); const dk = await p.evaluate(() => ({ band: getComputedStyle(document.querySelector('.kmm-band')).backgroundColor, box: getComputedStyle(document.querySelector('.kmm-step')).backgroundColor, body: getComputedStyle(document.body).backgroundColor }));
   ok(dk.box !== 'rgb(255, 255, 255)' && dk.band !== 'rgb(100, 116, 139)', 'dark mode: boxes and bands use the dark colours (' + dk.box + ')');
   await ctx.close();

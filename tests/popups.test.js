@@ -8,7 +8,7 @@ run(async browser => {
   console.log('1. Welcome pop-up');
   let ctx = await newContext(browser, { popups: true, errors }); let p = await ctx.newPage();
   await p.goto(BASE + 'index.html'); await sleep(500);
-  ok(await p.locator('.kmw').count() === 1, 'first visit: the welcome pop-up shows');
+  ok(await p.locator('.kmw').count() === 1, 'the welcome pop-up shows when the home page opens');
   ok(await p.locator('#startBox').count() === 0, 'the “Start here” box is gone from the sidebar');
   const logo = await p.evaluate(() => { const i = document.querySelector('.kmw .kmlogo img'), b = document.querySelector('.kmw .kmlogo'), cs = getComputedStyle(b); return { loaded: i.complete && i.naturalWidth > 0, src: i.getAttribute('src'), alt: i.alt, ratio: b.offsetWidth / b.offsetHeight, bg: cs.backgroundImage } });
   ok(logo.loaded && /cass-logo\.png$/.test(logo.src) && /Chandra Asri Sentral Solusi/.test(logo.alt), 'the CASS logo is shown (' + logo.src + ')');
@@ -20,7 +20,11 @@ run(async browser => {
   await p.click('.kmw-go'); await sleep(150);
   ok(await p.locator('.kmw').count() === 0, 'the button closes it');
   await p.reload(); await sleep(400);
-  ok(await p.locator('.kmw').count() === 0, 'it does not show again after a reload');
+  ok(await p.locator('.kmw').count() === 1, 'a returning visitor sees it again after a reload (no “already seen” rule)');
+  await p.click('.kmw-x'); await sleep(100); ok(await p.locator('.kmw').count() === 0, 'the × closes it');
+  for (let i = 0; i < 3; i++) { await p.goto('about:blank'); await p.goto(BASE + 'index.html'); await sleep(350); if (await p.locator('.kmw').count() !== 1) break }
+  ok(await p.locator('.kmw').count() === 1 && await p.evaluate(() => !localStorage.getItem('cassKM.welcomeSeen')), 'it shows on every visit and nothing is remembered about having seen it');
+  await p.click('.kmw-go'); await sleep(100);
   ok(await p.locator('.kmhelp').isVisible(), 'the “?” button is in the top bar');
   await p.click('.kmhelp'); await sleep(150); ok(await p.locator('.kmw').count() === 1, '“?” opens the welcome again');
   await p.keyboard.press('Escape'); await sleep(100); ok(await p.locator('.kmw').count() === 0, 'Esc closes it');
@@ -51,7 +55,7 @@ run(async browser => {
   await p.goto(BASE + 'glossary.html'); await sleep(500);
   ok(/Look up an abbreviation/.test(await p.locator('.kmg').innerText().catch(() => '')), 'glossary has its own guide, shown on first visit');
   await p.keyboard.press('Escape'); await sleep(100); ok(await p.locator('.kmg').count() === 0, 'Esc closes a guide');
-  await p.goto(BASE + 'index.html'); await sleep(400);
+  await p.goto(BASE + 'index.html'); await sleep(400); await p.click('.kmw-x'); await sleep(100);
   await p.fill('#q', 'letter of credit'); await p.press('#q', 'Enter'); await sleep(500);
   ok(/Results are grouped by type/.test(await p.locator('.kmg').innerText().catch(() => '')), 'search results have their own guide');
   await p.goto('about:blank'); await p.goto(BASE + 'index.html#l2-3.1.1'); await sleep(400);
@@ -126,7 +130,8 @@ run(async browser => {
   ok(await p.locator('.kmprev').count() === 0 && await p.locator('#kmExit, button:has-text("Show published version"), button:has-text("Show my unpublished")').count() === 0, 'a saved old draft is NOT shown: no orange bar and no switch between versions');
   ok(await p.evaluate(() => window.KM === window.KM_PUBLISHED && !window.KM_PREVIEW), 'the page uses the published data');
   ok(await p.locator('.kmw').count() === 1 && await p.locator('.kmfaq-i').count() === 3, 'the welcome pop-up and the common questions show');
-  await p.goto('about:blank'); await p.goto(BASE + 'index.html?preview=1'); await sleep(600);
+  await p.click('.kmw-x'); await sleep(100);
+  await p.goto('about:blank'); await p.goto(BASE + 'index.html?preview=1'); await sleep(600); if (await p.locator('.kmw').count()) { await p.click('.kmw-x'); await sleep(100) }
   ok(await p.locator('.kmprev').count() === 1 && /Admin preview/.test(await p.locator('.kmprev').innerText()) && await p.locator('#kmExit').innerText() === 'Exit preview', 'only the Admin “Preview on site” address shows the draft, with an orange bar and “Exit preview”');
   await p.click('#kmExit'); await sleep(600); ok(await p.locator('.kmprev').count() === 0, 'Exit preview returns to the published version');
   await ctx.close();

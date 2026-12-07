@@ -190,7 +190,7 @@ The site uses four colours: **navy** (header, text), **blue** (buttons, links, t
 
 **Admin › Settings › Pop-ups and common questions** (AdminPE / Super admin only). Readers see changes after you publish.
 
-- **Welcome pop-up.** Shown once per browser to a first-time visitor on the Knowledge Centre home (not when they arrive through a link to a service page). Title, introduction, three steps and the button label can be edited, or the whole pop-up switched off. It replaces the old “Start here” box.
+- **Welcome pop-up.** Shown **every time** someone opens the Knowledge Centre home page, to everyone, whether or not they have visited before (not when they arrive through a link to a service page). Visitors close it with the × button (or the main button, Esc, or a click outside it); nothing is remembered, so it shows again on the next visit. Title, introduction, three steps and the button label can be edited, or the whole pop-up switched off. It replaces the old “Start here” box.
 - **Page guides.** One sentence in a closable pop-up (× at the top right, or Esc) with the CASS logo. Pages: service page, search results, glossary, People directory, Academy (choose tower and area), Academy learning path, Academy week, Academy test and the document viewer. Each can be edited or switched off; an empty text means no guide.
   - A guide shows **once per page**. It can show again after a visitor has had **no activity on the site for 12 hours**.
   - The **“?”** button in the top bar shows the welcome (home) or the guide of the current page again; it is hidden when that guide is off.

@@ -58,11 +58,12 @@
   window.kmEyeSvg='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>';
   window.kmEye=function(id){var n=window.kmViews(id);return '<span class="kmviews" title="'+n.toLocaleString('en-GB')+(n===1?' view':' views')+'" aria-label="'+n.toLocaleString('en-GB')+(n===1?' view':' views')+'">'+window.kmEyeSvg+' '+window.kmViewsFmt(n)+'</span>'};
   /* ---- Welcome pop-up, page guides and common questions (texts: Admin > Settings, Super Admin only) ----
-     The welcome pop-up shows once per browser, on the home page. A page guide shows once per page; all guides can show again after
-     12 hours without any activity on the site. Both can be closed (x, Esc, or clicking outside the welcome). The "?" button in the top
+     The welcome pop-up shows every time someone opens the Knowledge Centre home page (no "already seen" memory); they close it with the x, the
+     button, Esc, or by clicking outside. A page guide shows once per page; all guides can show again after
+     12 hours without any activity on the site. Guides close with the x. The "?" button in the top
      bar shows the welcome or the guide of the current page again. "?guide=show" in the address (Admin > Settings preview links)
      shows them without remembering that they were seen. */
-  var WK='cassKM.welcomeSeen',GK='cassKM.guideSeen',AK='cassKM.lastActive',IDLE=12*3600e3,curKey='';
+  var GK='cassKM.guideSeen',AK='cassKM.lastActive',IDLE=12*3600e3,curKey='';
   function esc2(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function cfg(){return (window.KM&&window.KM.settings)||{}}
   function forced(){return /[?&]guide=show(&|$)/.test(location.search)}
@@ -109,8 +110,7 @@
     o.addEventListener('click',function(e){if(e.target===o||e.target===x||e.target===go)closeWelcome()});
     o.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeWelcome()}else if(e.key==='Tab'){var f=[x,go],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
   }
-  window.kmWelcome=function(force){var w=cfg().welcome;if(!w||w.on===false||!w.title)return false;
-    if(!force&&!forced()){try{if(L&&L.getItem(WK))return false;L.setItem(WK,String(Date.now()))}catch(e){return false}}
+  window.kmWelcome=function(){var w=cfg().welcome;if(!w||w.on===false||!w.title)return false;
     openWelcome(w);return true};
   /* page guides */
   function guideOf(key){var g=(cfg().guides||{})[key];return g&&g.on!==false&&String(g.text||'').trim()?g:null}

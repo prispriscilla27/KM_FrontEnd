@@ -38,7 +38,7 @@ run(async browser => {
   const ph = await p.evaluate(() => { const sc = document.querySelector('.tl-scroll'), n = document.querySelector('#timeline li.now'), r = n.getBoundingClientRect(), s = sc.getBoundingClientRect(); return { page: document.documentElement.scrollWidth, scrolls: sc.scrollWidth > sc.clientWidth, visible: r.left >= s.left - 1 && r.right <= s.right + 1, moved: sc.scrollLeft > 0 } });
   ok(ph.page <= 390 && ph.scrolls && ph.moved && ph.visible, 'phone: the page does not scroll sideways, the timeline does, and NOW (week 9) is in view');
   await ctx.close();
-  ctx = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1440, height: 900 } }); p = await ctx.newPage(); await p.addInitScript(() => { try { localStorage.setItem('cassKM.welcomeSeen', '1'); localStorage.setItem('cassKM.guideSeen', JSON.stringify({ academy: 1, path: 1 })) } catch (e) { } });
+  ctx = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1440, height: 900 } }); p = await ctx.newPage(); await p.addInitScript(() => { try { new MutationObserver(()=>{document.querySelectorAll('.kmw').forEach(n=>{n.remove();document.documentElement.style.overflow=''})}).observe(document,{childList:true,subtree:true}); localStorage.setItem('cassKM.guideSeen', JSON.stringify({ academy: 1, path: 1 })) } catch (e) { } });
   await open(); const dk = await p.evaluate(() => { const n = getComputedStyle(document.querySelector('#timeline li.now')), s = getComputedStyle(document.querySelector('#timeline')); return n.backgroundColor !== s.backgroundColor });
   ok(dk, 'dark mode: the NOW box stands out from the card');
   ok(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : '')); await ctx.close();
