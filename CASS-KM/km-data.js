@@ -3,6 +3,1264 @@
    It is valid JSON inside the assignment, so admin.html can import it safely. Do not edit by hand: use admin.html, then Download km-data.js and replace this file.
    Sample people, dates and content in this pilot are fictional. */
 window.KM_DATA = {
+  "kpiFiles": [
+    {
+      "id": "kpi-co-2026-06",
+      "kind": "mpr",
+      "series": "co-mpr",
+      "tower": "1",
+      "year": 2026,
+      "month": 6,
+      "period": "Jun 2026",
+      "name": "06. [CO] Monthly Performance Review - Jun 2026",
+      "updated": "2026-07-07",
+      "format": "PDF",
+      "file": "kpi/co-2026-06.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Customer Operations\nJune 2026\nBilling creation accuracy\n95.2%\nT arget: ≥ 97% Not met\nOrder-to-invoice lead time\n3.1 days\nT arget: ≤ 3.0 days Not met\nInvoices issued on time\n92.5%\nT arget: ≥ 95% Not met\nCredit notes processed\n29\nT arget: none (volume only)\nSummary\n• Billing creation accuracy stood at 95.2% in June, still short of the target (≥ 97%).\n• Order-to-invoice lead time stood at 3.1 days in June, still short of the target\n(≤ 3.0 days).\n• Invoices issued on time stood at 92.5% in June, still short of the target (≥ 95%),\nand credit notes processed stood at 29 in June.\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Customer Operations · June 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nCustomer Operations · Jun 2026\nBilling creation accuracy (line chart)\nOrder-to-invoice lead time (bar chart)\nMonthly Performance Review · Customer Operations · June 2026 Page 2 of 2\nJun\n95.0\n95.5\n96.0\n96.5\n97.0\n97.5%\nActual T arget ≥ 97%\n95.2\nJun\n0.0\n0.5\n1.0\n1.5\n2.0\n2.5\n3.0\n3.5days\n3.1\nT arget ≤ 3.0 days Actual"
+      ]
+    },
+    {
+      "id": "kpi-co-2026-07",
+      "kind": "mpr",
+      "series": "co-mpr",
+      "tower": "1",
+      "year": 2026,
+      "month": 7,
+      "period": "Jul 2026",
+      "name": "07. [CO] Monthly Performance Review - Jul 2026",
+      "updated": "2026-08-03",
+      "format": "PDF",
+      "file": "kpi/co-2026-07.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Customer Operations\nJuly 2026\nBilling creation accuracy\n95.8%\nT arget: ≥ 97% Not met\nOrder-to-invoice lead time\n3.0 days\nT arget: ≤ 3.0 days Met\nInvoices issued on time\n93.0%\nT arget: ≥ 95% Not met\nCredit notes processed\n31\nT arget: none (volume only)\nSummary\n• Billing creation accuracy improved from 95.2% to 95.8%, still short of the target\n(≥ 97%).\n• Order-to-invoice lead time improved from 3.1 days to 3.0 days, meeting the\ntarget (≤ 3.0 days).\n• Invoices issued on time improved from 92.5% to 93.0%, still short of the target\n(≥ 95%), and credit notes processed rose from 29 to 31.\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Customer Operations · July 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nCustomer Operations · Jun – Jul 2026\nBilling creation accuracy (line chart)\nOrder-to-invoice lead time (bar chart)\nMonthly Performance Review · Customer Operations · July 2026 Page 2 of 2\nJun Jul\n95.0\n95.5\n96.0\n96.5\n97.0\n97.5%\nActual T arget ≥ 97%\n95.2\n95.8\nJun Jul\n0.0\n0.5\n1.0\n1.5\n2.0\n2.5\n3.0\n3.5days\n3.1 3.0\nT arget ≤ 3.0 days Actual"
+      ]
+    },
+    {
+      "id": "kpi-co-2026-08",
+      "kind": "mpr",
+      "series": "co-mpr",
+      "tower": "1",
+      "year": 2026,
+      "month": 8,
+      "period": "Aug 2026",
+      "name": "08. [CO] Monthly Performance Review - Aug 2026",
+      "updated": "2026-09-02",
+      "format": "PDF",
+      "file": "kpi/co-2026-08.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Customer Operations\nAugust 2026\nBilling creation accuracy\n96.0%\nT arget: ≥ 97% Not met\nOrder-to-invoice lead time\n2.9 days\nT arget: ≤ 3.0 days Met\nInvoices issued on time\n93.8%\nT arget: ≥ 95% Not met\nCredit notes processed\n30\nT arget: none (volume only)\nSummary\n• Billing creation accuracy improved from 95.8% to 96.0%, still short of the target\n(≥ 97%).\n• Order-to-invoice lead time improved from 3.0 days to 2.9 days, meeting the\ntarget (≤ 3.0 days).\n• Invoices issued on time improved from 93.0% to 93.8%, still short of the target\n(≥ 95%), and credit notes processed fell from 31 to 30.\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Customer Operations · August 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nCustomer Operations · Jun – Aug 2026\nBilling creation accuracy (line chart)\nOrder-to-invoice lead time (bar chart)\nMonthly Performance Review · Customer Operations · August 2026 Page 2 of 2\nJun Jul Aug\n95.0\n95.5\n96.0\n96.5\n97.0\n97.5%\nActual T arget ≥ 97%\n95.2\n95.8\n96.0\nJun Jul Aug\n0.0\n0.5\n1.0\n1.5\n2.0\n2.5\n3.0\n3.5days\n3.1 3.0 2.9\nT arget ≤ 3.0 days Actual"
+      ]
+    },
+    {
+      "id": "kpi-co-2026-09",
+      "kind": "mpr",
+      "series": "co-mpr",
+      "tower": "1",
+      "year": 2026,
+      "month": 9,
+      "period": "Sep 2026",
+      "name": "09. [CO] Monthly Performance Review - Sep 2026",
+      "updated": "2026-10-05",
+      "format": "PDF",
+      "file": "kpi/co-2026-09.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Customer Operations\nSeptember 2026\nBilling creation accuracy\n96.5%\nT arget: ≥ 97% Not met\nOrder-to-invoice lead time\n2.8 days\nT arget: ≤ 3.0 days Met\nInvoices issued on time\n94.2%\nT arget: ≥ 95% Not met\nCredit notes processed\n33\nT arget: none (volume only)\nSummary\n• Billing creation accuracy improved from 96.0% to 96.5%, still short of the target\n(≥ 97%).\n• Order-to-invoice lead time improved from 2.9 days to 2.8 days, meeting the\ntarget (≤ 3.0 days).\n• Invoices issued on time improved from 93.8% to 94.2%, still short of the target\n(≥ 95%), and credit notes processed rose from 30 to 33.\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Customer Operations · September 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nCustomer Operations · Jun – Sep 2026\nBilling creation accuracy (line chart)\nOrder-to-invoice lead time (bar chart)\nMonthly Performance Review · Customer Operations · September 2026 Page 2 of 2\nJun Jul Aug Sep\n95.0\n95.5\n96.0\n96.5\n97.0\n97.5%\nActual T arget ≥ 97%\n95.2\n95.8\n96.0\n96.5\nJun Jul Aug Sep\n0.0\n0.5\n1.0\n1.5\n2.0\n2.5\n3.0\n3.5days\n3.1 3.0 2.9 2.8\nT arget ≤ 3.0 days Actual"
+      ]
+    },
+    {
+      "id": "kpi-co-2026-10",
+      "kind": "mpr",
+      "series": "co-mpr",
+      "tower": "1",
+      "year": 2026,
+      "month": 10,
+      "period": "Oct 2026",
+      "name": "10. [CO] Monthly Performance Review - Oct 2026",
+      "updated": "2026-11-03",
+      "format": "PDF",
+      "file": "kpi/co-2026-10.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Customer Operations\nOctober 2026\nBilling creation accuracy\n97.9%\nT arget: ≥ 97% Met\nOrder-to-invoice lead time\n2.6 days\nT arget: ≤ 3.0 days Met\nInvoices issued on time\n95.4%\nT arget: ≥ 95% Met\nCredit notes processed\n37\nT arget: none (volume only)\nSummary\n• Billing creation accuracy improved from 96.5% to 97.9%, meeting the target\n(≥ 97%).\n• Order-to-invoice lead time improved from 2.8 days to 2.6 days, meeting the\ntarget (≤ 3.0 days).\n• Invoices issued on time improved from 94.2% to 95.4%, meeting the target\n(≥ 95%), and credit notes processed rose from 33 to 37.\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Customer Operations · October 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nCustomer Operations · Jun – Oct 2026\nBilling creation accuracy (line chart)\nOrder-to-invoice lead time (bar chart)\nMonthly Performance Review · Customer Operations · October 2026 Page 2 of 2\nJun Jul Aug Sep Oct\n95\n96\n97\n98\n99%\nActual T arget ≥ 97%\n95.2\n95.8\n96.0\n96.5\n97.9\nJun Jul Aug Sep Oct\n0.0\n0.5\n1.0\n1.5\n2.0\n2.5\n3.0\n3.5days\n3.1 3.0 2.9 2.8 2.6\nT arget ≤ 3.0 days Actual"
+      ]
+    },
+    {
+      "id": "kpi-co-2026-11",
+      "kind": "mpr",
+      "series": "co-mpr",
+      "tower": "1",
+      "year": 2026,
+      "month": 11,
+      "period": "Nov 2026",
+      "name": "11. [CO] Monthly Performance Review - Nov 2026",
+      "updated": "2026-12-02",
+      "format": "PDF",
+      "file": "kpi/co-2026-11.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Customer Operations\nNovember 2026\nBilling creation accuracy\n98.7%\nT arget: ≥ 97% Met\nOrder-to-invoice lead time\n2.4 days\nT arget: ≤ 3.0 days Met\nInvoices issued on time\n96.1%\nT arget: ≥ 95% Met\nCredit notes processed\n41\nT arget: none (volume only)\nSummary\n• Billing creation accuracy improved from 97.9% to 98.7%, meeting the target\n(≥ 97%).\n• Order-to-invoice lead time improved from 2.6 days to 2.4 days, meeting the\ntarget (≤ 3.0 days).\n• Invoices issued on time improved from 95.4% to 96.1%, meeting the target\n(≥ 95%), and credit notes processed rose from 37 to 41.\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Customer Operations · November 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nCustomer Operations · Jun – Nov 2026\nBilling creation accuracy (line chart)\nOrder-to-invoice lead time (bar chart)\nMonthly Performance Review · Customer Operations · November 2026 Page 2 of 2\nJun Jul Aug Sep Oct Nov\n95\n96\n97\n98\n99\n100%\nActual T arget ≥ 97%\n95.2\n95.8 96.0\n96.5\n97.9\n98.7\nJun Jul Aug Sep Oct Nov\n0.0\n0.5\n1.0\n1.5\n2.0\n2.5\n3.0\n3.5days\n3.1 3.0 2.9 2.8 2.6 2.4\nT arget ≤ 3.0 days Actual"
+      ]
+    },
+    {
+      "id": "kpi-cp-2026-06",
+      "kind": "mpr",
+      "series": "cp-mpr",
+      "tower": "2",
+      "year": 2026,
+      "month": 6,
+      "period": "Jun 2026",
+      "name": "06. [C&P] Monthly Performance Review - Jun 2026",
+      "updated": "2026-07-02",
+      "format": "PDF",
+      "file": "kpi/cp-2026-06.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Contract & Procurement\nJune 2026\nPO cycle time\n6.8 days\nT arget: ≤ 6.0 days Not met\nSpend under contract\n71%\nT arget: ≥ 75% Not met\nSavings achieved\n1.2 bn IDR\nT arget: ≥ 1.5 bn IDR Not met\nSupplier on-time delivery\n88.0%\nT arget: ≥ 92% Not met\nSummary\n• PO cycle time stood at 6.8 days in June, still short of the target (≤ 6.0 days).\n• Spend under contract stood at 71% in June, still short of the target (≥ 75%).\n• Savings achieved stood at 1.2 bn IDR in June, still short of the target\n(≥ 1.5 bn IDR), and supplier on-time delivery stood at 88.0% in June, still short of\nthe target (≥ 92%).\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Contract & Procurement · June 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nContract & Procurement · Jun 2026\nPO cycle time (line chart)\nSpend under contract (bar chart)\nMonthly Performance Review · Contract & Procurement · June 2026 Page 2 of 2\nJun\n5.8\n6.0\n6.2\n6.4\n6.6\n6.8\n7.0days\nActual T arget ≤ 6.0 days\n6.8\nJun\n0\n20\n40\n60\n80%\n71\nT arget ≥ 75% Actual"
+      ]
+    },
+    {
+      "id": "kpi-cp-2026-07",
+      "kind": "mpr",
+      "series": "cp-mpr",
+      "tower": "2",
+      "year": 2026,
+      "month": 7,
+      "period": "Jul 2026",
+      "name": "07. [C&P] Monthly Performance Review - Jul 2026",
+      "updated": "2026-08-14",
+      "format": "PDF",
+      "file": "kpi/cp-2026-07.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Contract & Procurement\nJuly 2026\nPO cycle time\n6.5 days\nT arget: ≤ 6.0 days Not met\nSpend under contract\n73%\nT arget: ≥ 75% Not met\nSavings achieved\n0.9 bn IDR\nT arget: ≥ 1.5 bn IDR Not met\nSupplier on-time delivery\n89.5%\nT arget: ≥ 92% Not met\nSummary\n• PO cycle time improved from 6.8 days to 6.5 days, still short of the target\n(≤ 6.0 days).\n• Spend under contract improved from 71% to 73%, still short of the target\n(≥ 75%).\n• Savings achieved slipped from 1.2 bn IDR to 0.9 bn IDR, still short of the target\n(≥ 1.5 bn IDR), and supplier on-time delivery improved from 88.0% to 89.5%, still\nshort of the target (≥ 92%).\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Contract & Procurement · July 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nContract & Procurement · Jun – Jul 2026\nPO cycle time (line chart)\nSpend under contract (bar chart)\nMonthly Performance Review · Contract & Procurement · July 2026 Page 2 of 2\nJun Jul\n5.8\n6.0\n6.2\n6.4\n6.6\n6.8\n7.0days\nActual T arget ≤ 6.0 days\n6.8\n6.5\nJun Jul\n0\n20\n40\n60\n80%\n71 73\nT arget ≥ 75% Actual"
+      ]
+    },
+    {
+      "id": "kpi-cp-2026-08",
+      "kind": "mpr",
+      "series": "cp-mpr",
+      "tower": "2",
+      "year": 2026,
+      "month": 8,
+      "period": "Aug 2026",
+      "name": "08. [C&P] Monthly Performance Review - Aug 2026",
+      "updated": "2026-09-02",
+      "format": "PDF",
+      "file": "kpi/cp-2026-08.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Contract & Procurement\nAugust 2026\nPO cycle time\n6.1 days\nT arget: ≤ 6.0 days Not met\nSpend under contract\n74%\nT arget: ≥ 75% Not met\nSavings achieved\n1.5 bn IDR\nT arget: ≥ 1.5 bn IDR Met\nSupplier on-time delivery\n90.2%\nT arget: ≥ 92% Not met\nSummary\n• PO cycle time improved from 6.5 days to 6.1 days, still short of the target\n(≤ 6.0 days).\n• Spend under contract improved from 73% to 74%, still short of the target\n(≥ 75%).\n• Savings achieved improved from 0.9 bn IDR to 1.5 bn IDR, meeting the target\n(≥ 1.5 bn IDR), and supplier on-time delivery improved from 89.5% to 90.2%, still\nshort of the target (≥ 92%).\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Contract & Procurement · August 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nContract & Procurement · Jun – Aug 2026\nPO cycle time (line chart)\nSpend under contract (bar chart)\nMonthly Performance Review · Contract & Procurement · August 2026 Page 2 of 2\nJun Jul Aug\n5.8\n6.0\n6.2\n6.4\n6.6\n6.8\n7.0days\nActual T arget ≤ 6.0 days\n6.8\n6.5\n6.1\nJun Jul Aug\n0\n20\n40\n60\n80%\n71 73 74\nT arget ≥ 75% Actual"
+      ]
+    },
+    {
+      "id": "kpi-cp-2026-09",
+      "kind": "mpr",
+      "series": "cp-mpr",
+      "tower": "2",
+      "year": 2026,
+      "month": 9,
+      "period": "Sep 2026",
+      "name": "09. [C&P] Monthly Performance Review - Sep 2026",
+      "updated": "2026-10-13",
+      "format": "PDF",
+      "file": "kpi/cp-2026-09.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Contract & Procurement\nSeptember 2026\nPO cycle time\n5.9 days\nT arget: ≤ 6.0 days Met\nSpend under contract\n76%\nT arget: ≥ 75% Met\nSavings achieved\n1.1 bn IDR\nT arget: ≥ 1.5 bn IDR Not met\nSupplier on-time delivery\n91.0%\nT arget: ≥ 92% Not met\nSummary\n• PO cycle time improved from 6.1 days to 5.9 days, meeting the target\n(≤ 6.0 days).\n• Spend under contract improved from 74% to 76%, meeting the target (≥ 75%).\n• Savings achieved slipped from 1.5 bn IDR to 1.1 bn IDR, still short of the target\n(≥ 1.5 bn IDR), and supplier on-time delivery improved from 90.2% to 91.0%, still\nshort of the target (≥ 92%).\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Contract & Procurement · September 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nContract & Procurement · Jun – Sep 2026\nPO cycle time (line chart)\nSpend under contract (bar chart)\nMonthly Performance Review · Contract & Procurement · September 2026 Page 2 of 2\nJun Jul Aug Sep\n5.8\n6.0\n6.2\n6.4\n6.6\n6.8\n7.0\n7.2days\nActual T arget ≤ 6.0 days\n6.8\n6.5\n6.1\n5.9\nJun Jul Aug Sep\n0\n20\n40\n60\n80%\n71 73 74 76\nT arget ≥ 75% Actual"
+      ]
+    },
+    {
+      "id": "kpi-cp-2026-10",
+      "kind": "mpr",
+      "series": "cp-mpr",
+      "tower": "2",
+      "year": 2026,
+      "month": 10,
+      "period": "Oct 2026",
+      "name": "10. [C&P] Monthly Performance Review - Oct 2026",
+      "updated": "2026-11-09",
+      "format": "PDF",
+      "file": "kpi/cp-2026-10.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Contract & Procurement\nOctober 2026\nPO cycle time\n5.6 days\nT arget: ≤ 6.0 days Met\nSpend under contract\n78%\nT arget: ≥ 75% Met\nSavings achieved\n1.8 bn IDR\nT arget: ≥ 1.5 bn IDR Met\nSupplier on-time delivery\n92.4%\nT arget: ≥ 92% Met\nSummary\n• PO cycle time improved from 5.9 days to 5.6 days, meeting the target\n(≤ 6.0 days).\n• Spend under contract improved from 76% to 78%, meeting the target (≥ 75%).\n• Savings achieved improved from 1.1 bn IDR to 1.8 bn IDR, meeting the target\n(≥ 1.5 bn IDR), and supplier on-time delivery improved from 91.0% to 92.4%,\nmeeting the target (≥ 92%).\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Contract & Procurement · October 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nContract & Procurement · Jun – Oct 2026\nPO cycle time (line chart)\nSpend under contract (bar chart)\nMonthly Performance Review · Contract & Procurement · October 2026 Page 2 of 2\nJun Jul Aug Sep Oct\n5.25\n5.50\n5.75\n6.00\n6.25\n6.50\n6.75\n7.00\n7.25days\nActual T arget ≤ 6.0 days\n6.8\n6.5\n6.1\n5.9\n5.6\nJun Jul Aug Sep Oct\n0\n20\n40\n60\n80%\n71 73 74 76 78\nT arget ≥ 75% Actual"
+      ]
+    },
+    {
+      "id": "kpi-cp-2026-11",
+      "kind": "mpr",
+      "series": "cp-mpr",
+      "tower": "2",
+      "year": 2026,
+      "month": 11,
+      "period": "Nov 2026",
+      "name": "11. [C&P] Monthly Performance Review - Nov 2026",
+      "updated": "2026-12-04",
+      "format": "PDF",
+      "file": "kpi/cp-2026-11.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Contract & Procurement\nNovember 2026\nPO cycle time\n5.2 days\nT arget: ≤ 6.0 days Met\nSpend under contract\n80%\nT arget: ≥ 75% Met\nSavings achieved\n2.1 bn IDR\nT arget: ≥ 1.5 bn IDR Met\nSupplier on-time delivery\n93.1%\nT arget: ≥ 92% Met\nSummary\n• PO cycle time improved from 5.6 days to 5.2 days, meeting the target\n(≤ 6.0 days).\n• Spend under contract improved from 78% to 80%, meeting the target (≥ 75%).\n• Savings achieved improved from 1.8 bn IDR to 2.1 bn IDR, meeting the target\n(≥ 1.5 bn IDR), and supplier on-time delivery improved from 92.4% to 93.1%,\nmeeting the target (≥ 92%).\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Contract & Procurement · November 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nContract & Procurement · Jun – Nov 2026\nPO cycle time (line chart)\nSpend under contract (bar chart)\nMonthly Performance Review · Contract & Procurement · November 2026 Page 2 of 2\nJun Jul Aug Sep Oct Nov\n5.0\n5.5\n6.0\n6.5\n7.0\n7.5days\nActual T arget ≤ 6.0 days\n6.8\n6.5\n6.1\n5.9\n5.6\n5.2\nJun Jul Aug Sep Oct Nov\n0\n20\n40\n60\n80\n100%\n71 73 74 76 78 80\nT arget ≥ 75% Actual"
+      ]
+    },
+    {
+      "id": "kpi-fa-2026-06",
+      "kind": "mpr",
+      "series": "fa-mpr",
+      "tower": "3",
+      "year": 2026,
+      "month": 6,
+      "period": "Jun 2026",
+      "name": "06. [F&A] Monthly Performance Review - Jun 2026",
+      "updated": "2026-07-02",
+      "format": "PowerPoint",
+      "file": "kpi/fa-2026-06.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Finance & Accounting\nJune 2026\nInvoices processed\n11,240\nT arget: ≥ 12,000 Not met\nDays to close\n7.0 days\nT arget: ≤ 6.0 days Not met\nPayment accuracy\n98.1%\nT arget: ≥ 99.0% Not met\nSummary\n• Invoices processed stood at 11,240 in June, still short of the target (≥ 12,000).\n• Days to close stood at 7.0 days in June, still short of the target (≤ 6.0 days).\n• Payment accuracy stood at 98.1% in June, still short of the target (≥ 99.0%). 0 of 3 KPIs met their target in June.\nMonthly Performance Review · Finance & Accounting · June 2026 Page 1 of 3",
+        "SAMPLE – DUMMY DATA\nAccounts payable – aging\nJune 2026 · amounts in bn IDR\nKey numbers\n7.1 bn IDR\ntotal payables\n23%\nolder than 30 days\nMonthly Performance Review · Finance & Accounting · June 2026 Page 2 of 3\nNot yet due 1–30 days 31–60 days 61–90 days Over 90 days\n0.0\n0.5\n1.0\n1.5\n2.0\n2.5\n3.0\n3.5\n4.0bn IDR\n3.3\n2.2\n0.9\n0.4 0.3",
+        "SAMPLE – DUMMY DATA\nActions for July\nFinance & Accounting · owners and due dates are made up\nAction Owner Due\nReconcile vendor statements for the top 20 suppliers GL Accountant 05 Jul 2026\nT est the new bank file format Treasury Analyst 09 Jul 2026\nFollow up on overdue customer balances AR T eam 14 Jul 2026\nReview accrual entries above the threshold GL Accountant 17 Jul 2026\nUpdate the month-end close checklist Finance Controller 22 Jul 2026\nMonthly Performance Review · Finance & Accounting · June 2026 Page 3 of 3"
+      ]
+    },
+    {
+      "id": "kpi-fa-2026-07",
+      "kind": "mpr",
+      "series": "fa-mpr",
+      "tower": "3",
+      "year": 2026,
+      "month": 7,
+      "period": "Jul 2026",
+      "name": "07. [F&A] Monthly Performance Review - Jul 2026",
+      "updated": "2026-08-14",
+      "format": "PowerPoint",
+      "file": "kpi/fa-2026-07.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Finance & Accounting\nJuly 2026\nInvoices processed\n11,560\nT arget: ≥ 12,000 Not met\nDays to close\n7.0 days\nT arget: ≤ 6.0 days Not met\nPayment accuracy\n98.3%\nT arget: ≥ 99.0% Not met\nSummary\n• Invoices processed improved from 11,240 to 11,560, still short of the target (≥ 12,000).\n• Days to close stayed at 7.0 days, still short of the target (≤ 6.0 days).\n• Payment accuracy improved from 98.1% to 98.3%, still short of the target (≥ 99.0%). 0 of 3 KPIs met their target in July.\nMonthly Performance Review · Finance & Accounting · July 2026 Page 1 of 3",
+        "SAMPLE – DUMMY DATA\nAccounts payable – aging\nJuly 2026 · amounts in bn IDR\nKey numbers\n6.9 bn IDR\ntotal payables\n26%\nolder than 30 days\nMonthly Performance Review · Finance & Accounting · July 2026 Page 2 of 3\nNot yet due 1–30 days 31–60 days 61–90 days Over 90 days\n0.0\n0.5\n1.0\n1.5\n2.0\n2.5\n3.0\n3.5\n4.0bn IDR\n3.3\n1.8\n1.1\n0.4 0.3",
+        "SAMPLE – DUMMY DATA\nActions for August\nFinance & Accounting · owners and due dates are made up\nAction Owner Due\nReview accrual entries above the threshold GL Accountant 06 Aug 2026\nUpdate the month-end close checklist Finance Controller 09 Aug 2026\nClear invoices that are older than 60 days AP T eam Lead 13 Aug 2026\nFollow up on overdue customer balances AR T eam 17 Aug 2026\nReconcile vendor statements for the top 20 suppliers GL Accountant 20 Aug 2026\nMonthly Performance Review · Finance & Accounting · July 2026 Page 3 of 3"
+      ]
+    },
+    {
+      "id": "kpi-fa-2026-08",
+      "kind": "mpr",
+      "series": "fa-mpr",
+      "tower": "3",
+      "year": 2026,
+      "month": 8,
+      "period": "Aug 2026",
+      "name": "08. [F&A] Monthly Performance Review - Aug 2026",
+      "updated": "2026-09-11",
+      "format": "PowerPoint",
+      "file": "kpi/fa-2026-08.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Finance & Accounting\nAugust 2026\nInvoices processed\n11,870\nT arget: ≥ 12,000 Not met\nDays to close\n6.0 days\nT arget: ≤ 6.0 days Met\nPayment accuracy\n98.5%\nT arget: ≥ 99.0% Not met\nSummary\n• Invoices processed improved from 11,560 to 11,870, still short of the target (≥ 12,000).\n• Days to close improved from 7.0 days to 6.0 days, meeting the target (≤ 6.0 days).\n• Payment accuracy improved from 98.3% to 98.5%, still short of the target (≥ 99.0%). 1 of 3 KPIs met their target in\nAugust.\nMonthly Performance Review · Finance & Accounting · August 2026 Page 1 of 3",
+        "SAMPLE – DUMMY DATA\nAccounts payable – aging\nAugust 2026 · amounts in bn IDR\nKey numbers\n7.4 bn IDR\ntotal payables\n24%\nolder than 30 days\nMonthly Performance Review · Finance & Accounting · August 2026 Page 2 of 3\nNot yet due 1–30 days 31–60 days 61–90 days Over 90 days\n0\n1\n2\n3\n4bn IDR\n3.8\n1.8\n1.1\n0.4 0.3",
+        "SAMPLE – DUMMY DATA\nActions for September\nFinance & Accounting · owners and due dates are made up\nAction Owner Due\nAgree the payment run calendar with Treasury Treasury Analyst 05 Sep 2026\nT est the new bank file format Treasury Analyst 08 Sep 2026\nClear invoices that are older than 60 days AP T eam Lead 13 Sep 2026\nReview accrual entries above the threshold GL Accountant 16 Sep 2026\nFollow up on overdue customer balances AR T eam 21 Sep 2026\nMonthly Performance Review · Finance & Accounting · August 2026 Page 3 of 3"
+      ]
+    },
+    {
+      "id": "kpi-fa-2026-09",
+      "kind": "mpr",
+      "series": "fa-mpr",
+      "tower": "3",
+      "year": 2026,
+      "month": 9,
+      "period": "Sep 2026",
+      "name": "09. [F&A] Monthly Performance Review - Sep 2026",
+      "updated": "2026-10-01",
+      "format": "PowerPoint",
+      "file": "kpi/fa-2026-09.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Finance & Accounting\nSeptember 2026\nInvoices processed\n12,050\nT arget: ≥ 12,000 Met\nDays to close\n6.0 days\nT arget: ≤ 6.0 days Met\nPayment accuracy\n98.6%\nT arget: ≥ 99.0% Not met\nSummary\n• Invoices processed improved from 11,870 to 12,050, meeting the target (≥ 12,000).\n• Days to close stayed at 6.0 days, meeting the target (≤ 6.0 days).\n• Payment accuracy improved from 98.5% to 98.6%, still short of the target (≥ 99.0%). 2 of 3 KPIs met their target in\nSeptember.\nMonthly Performance Review · Finance & Accounting · September 2026 Page 1 of 3",
+        "SAMPLE – DUMMY DATA\nAccounts payable – aging\nSeptember 2026 · amounts in bn IDR\nKey numbers\n7.6 bn IDR\ntotal payables\n21%\nolder than 30 days\nMonthly Performance Review · Finance & Accounting · September 2026 Page 2 of 3\nNot yet due 1–30 days 31–60 days 61–90 days Over 90 days\n0\n1\n2\n3\n4\n5bn IDR\n4.2\n1.8\n0.8\n0.5\n0.3",
+        "SAMPLE – DUMMY DATA\nActions for October\nFinance & Accounting · owners and due dates are made up\nAction Owner Due\nReview exceptions from the three-way match AP T eam 06 Oct 2026\nClear invoices that are older than 60 days AP T eam Lead 10 Oct 2026\nFollow up on overdue customer balances AR T eam 13 Oct 2026\nT est the new bank file format Treasury Analyst 18 Oct 2026\nReconcile vendor statements for the top 20 suppliers GL Accountant 20 Oct 2026\nMonthly Performance Review · Finance & Accounting · September 2026 Page 3 of 3"
+      ]
+    },
+    {
+      "id": "kpi-fa-2026-10",
+      "kind": "mpr",
+      "series": "fa-mpr",
+      "tower": "3",
+      "year": 2026,
+      "month": 10,
+      "period": "Oct 2026",
+      "name": "10. [F&A] Monthly Performance Review - Oct 2026",
+      "updated": "2026-11-05",
+      "format": "PowerPoint",
+      "file": "kpi/fa-2026-10.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Finance & Accounting\nOctober 2026\nInvoices processed\n11,905\nT arget: ≥ 12,000 Not met\nDays to close\n6.0 days\nT arget: ≤ 6.0 days Met\nPayment accuracy\n98.9%\nT arget: ≥ 99.0% Not met\nSummary\n• Invoices processed slipped from 12,050 to 11,905, still short of the target (≥ 12,000).\n• Days to close stayed at 6.0 days, meeting the target (≤ 6.0 days).\n• Payment accuracy improved from 98.6% to 98.9%, still short of the target (≥ 99.0%). 1 of 3 KPIs met their target in\nOctober.\nMonthly Performance Review · Finance & Accounting · October 2026 Page 1 of 3",
+        "SAMPLE – DUMMY DATA\nAccounts payable – aging\nOctober 2026 · amounts in bn IDR\nKey numbers\n7.6 bn IDR\ntotal payables\n17%\nolder than 30 days\nMonthly Performance Review · Finance & Accounting · October 2026 Page 2 of 3\nNot yet due 1–30 days 31–60 days 61–90 days Over 90 days\n0\n1\n2\n3\n4\n5bn IDR\n4.3\n2.0\n0.8\n0.3 0.2",
+        "SAMPLE – DUMMY DATA\nActions for November\nFinance & Accounting · owners and due dates are made up\nAction Owner Due\nReview exceptions from the three-way match AP T eam 05 Nov 2026\nReview accrual entries above the threshold GL Accountant 09 Nov 2026\nFollow up on overdue customer balances AR T eam 14 Nov 2026\nClear invoices that are older than 60 days AP T eam Lead 17 Nov 2026\nAgree the payment run calendar with Treasury Treasury Analyst 20 Nov 2026\nMonthly Performance Review · Finance & Accounting · October 2026 Page 3 of 3"
+      ]
+    },
+    {
+      "id": "kpi-fa-2026-11",
+      "kind": "mpr",
+      "series": "fa-mpr",
+      "tower": "3",
+      "year": 2026,
+      "month": 11,
+      "period": "Nov 2026",
+      "name": "11. [F&A] Monthly Performance Review - Nov 2026",
+      "updated": "2026-12-14",
+      "format": "PowerPoint",
+      "file": "kpi/fa-2026-11.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Finance & Accounting\nNovember 2026\nInvoices processed\n12,480\nT arget: ≥ 12,000 Met\nDays to close\n5.0 days\nT arget: ≤ 6.0 days Met\nPayment accuracy\n99.2%\nT arget: ≥ 99.0% Met\nSummary\n• Invoices processed improved from 11,905 to 12,480, meeting the target (≥ 12,000).\n• Days to close improved from 6.0 days to 5.0 days, meeting the target (≤ 6.0 days).\n• Payment accuracy improved from 98.9% to 99.2%, meeting the target (≥ 99.0%). 3 of 3 KPIs met their target in\nNovember.\nMonthly Performance Review · Finance & Accounting · November 2026 Page 1 of 3",
+        "SAMPLE – DUMMY DATA\nAccounts payable – aging\nNovember 2026 · amounts in bn IDR\nKey numbers\n8.0 bn IDR\ntotal payables\n20%\nolder than 30 days\nMonthly Performance Review · Finance & Accounting · November 2026 Page 2 of 3\nNot yet due 1–30 days 31–60 days 61–90 days Over 90 days\n0\n1\n2\n3\n4\n5bn IDR\n4.6\n1.8\n1.1\n0.3 0.2",
+        "SAMPLE – DUMMY DATA\nActions for December\nFinance & Accounting · owners and due dates are made up\nAction Owner Due\nAgree the payment run calendar with Treasury Treasury Analyst 06 Dec 2026\nReview accrual entries above the threshold GL Accountant 09 Dec 2026\nReview exceptions from the three-way match AP T eam 14 Dec 2026\nReconcile vendor statements for the top 20 suppliers GL Accountant 18 Dec 2026\nT est the new bank file format Treasury Analyst 21 Dec 2026\nMonthly Performance Review · Finance & Accounting · November 2026 Page 3 of 3"
+      ]
+    },
+    {
+      "id": "kpi-hr-2026-06",
+      "kind": "mpr",
+      "series": "hr-mpr",
+      "tower": "4",
+      "year": 2026,
+      "month": 6,
+      "period": "Jun 2026",
+      "name": "06. [HR] Monthly Performance Review - Jun 2026",
+      "updated": "2026-07-03",
+      "format": "PDF",
+      "restricted": true,
+      "pages": []
+    },
+    {
+      "id": "kpi-hr-2026-07",
+      "kind": "mpr",
+      "series": "hr-mpr",
+      "tower": "4",
+      "year": 2026,
+      "month": 7,
+      "period": "Jul 2026",
+      "name": "07. [HR] Monthly Performance Review - Jul 2026",
+      "updated": "2026-08-03",
+      "format": "PDF",
+      "restricted": true,
+      "pages": []
+    },
+    {
+      "id": "kpi-hr-2026-08",
+      "kind": "mpr",
+      "series": "hr-mpr",
+      "tower": "4",
+      "year": 2026,
+      "month": 8,
+      "period": "Aug 2026",
+      "name": "08. [HR] Monthly Performance Review - Aug 2026",
+      "updated": "2026-09-10",
+      "format": "PDF",
+      "file": "kpi/hr-2026-08.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Human Resources\nAugust 2026\nTime to hire\n42 days\nT arget: ≤ 40 days Not met\nOffer acceptance rate\n84.0%\nT arget: ≥ 85% Not met\nMonthly attrition\n1.4%\nT arget: ≤ 1.5% Met\nTraining hours per employee\n4.1 hours\nT arget: ≥ 5.0 hours Not met\nSummary\n• Time to hire improved from 44 days to 42 days, still short of the target\n(≤ 40 days).\n• Offer acceptance rate improved from 83.1% to 84.0%, still short of the target\n(≥ 85%).\n• Monthly attrition improved from 1.5% to 1.4%, meeting the target (≤ 1.5%), and\ntraining hours per employee slipped from 4.5 hours to 4.1 hours, still short of the\ntarget (≥ 5.0 hours).\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Human Resources · August 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nHuman Resources · Jun – Aug 2026\nTime to hire (line chart)\nOffer acceptance rate (bar chart)\nMonthly Performance Review · Human Resources · August 2026 Page 2 of 2\nJun Jul Aug\n39\n40\n41\n42\n43\n44\n45\n46\n47days\nActual T arget ≤ 40 days\n45\n44\n42\nJun Jul Aug\n0\n20\n40\n60\n80\n100%\n82.4 83.1 84.0\nT arget ≥ 85% Actual"
+      ]
+    },
+    {
+      "id": "kpi-hr-2026-09",
+      "kind": "mpr",
+      "series": "hr-mpr",
+      "tower": "4",
+      "year": 2026,
+      "month": 9,
+      "period": "Sep 2026",
+      "name": "09. [HR] Monthly Performance Review - Sep 2026",
+      "updated": "2026-10-12",
+      "format": "PDF",
+      "file": "kpi/hr-2026-09.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Human Resources\nSeptember 2026\nTime to hire\n41 days\nT arget: ≤ 40 days Not met\nOffer acceptance rate\n85.2%\nT arget: ≥ 85% Met\nMonthly attrition\n1.6%\nT arget: ≤ 1.5% Not met\nTraining hours per employee\n4.8 hours\nT arget: ≥ 5.0 hours Not met\nSummary\n• Time to hire improved from 42 days to 41 days, still short of the target\n(≤ 40 days).\n• Offer acceptance rate improved from 84.0% to 85.2%, meeting the target\n(≥ 85%).\n• Monthly attrition slipped from 1.4% to 1.6%, still short of the target (≤ 1.5%),\nand training hours per employee improved from 4.1 hours to 4.8 hours, still short\nof the target (≥ 5.0 hours).\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Human Resources · September 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nHuman Resources · Jun – Sep 2026\nTime to hire (line chart)\nOffer acceptance rate (bar chart)\nMonthly Performance Review · Human Resources · September 2026 Page 2 of 2\nJun Jul Aug Sep\n39\n40\n41\n42\n43\n44\n45\n46\n47days\nActual T arget ≤ 40 days\n45\n44\n42\n41\nJun Jul Aug Sep\n0\n20\n40\n60\n80\n100%\n82.4 83.1 84.0 85.2\nT arget ≥ 85% Actual"
+      ]
+    },
+    {
+      "id": "kpi-hr-2026-10",
+      "kind": "mpr",
+      "series": "hr-mpr",
+      "tower": "4",
+      "year": 2026,
+      "month": 10,
+      "period": "Oct 2026",
+      "name": "10. [HR] Monthly Performance Review - Oct 2026",
+      "updated": "2026-11-09",
+      "format": "PDF",
+      "file": "kpi/hr-2026-10.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Human Resources\nOctober 2026\nTime to hire\n39 days\nT arget: ≤ 40 days Met\nOffer acceptance rate\n86.0%\nT arget: ≥ 85% Met\nMonthly attrition\n1.3%\nT arget: ≤ 1.5% Met\nTraining hours per employee\n5.0 hours\nT arget: ≥ 5.0 hours Met\nSummary\n• Time to hire improved from 41 days to 39 days, meeting the target (≤ 40 days).\n• Offer acceptance rate improved from 85.2% to 86.0%, meeting the target\n(≥ 85%).\n• Monthly attrition improved from 1.6% to 1.3%, meeting the target (≤ 1.5%), and\ntraining hours per employee improved from 4.8 hours to 5.0 hours, meeting the\ntarget (≥ 5.0 hours).\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Human Resources · October 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nHuman Resources · Jun – Oct 2026\nTime to hire (line chart)\nOffer acceptance rate (bar chart)\nMonthly Performance Review · Human Resources · October 2026 Page 2 of 2\nJun Jul Aug Sep Oct\n38\n40\n42\n44\n46days\nActual T arget ≤ 40 days\n45\n44\n42\n41\n39\nJun Jul Aug Sep Oct\n0\n20\n40\n60\n80\n100%\n82.4 83.1 84.0 85.2 86.0\nT arget ≥ 85% Actual"
+      ]
+    },
+    {
+      "id": "kpi-hr-2026-11",
+      "kind": "mpr",
+      "series": "hr-mpr",
+      "tower": "4",
+      "year": 2026,
+      "month": 11,
+      "period": "Nov 2026",
+      "name": "11. [HR] Monthly Performance Review - Nov 2026",
+      "updated": "2026-12-10",
+      "format": "PDF",
+      "file": "kpi/hr-2026-11.pdf",
+      "pages": [
+        "SAMPLE – DUMMY DATA\nMonthly Performance Review – Human Resources\nNovember 2026\nTime to hire\n38 days\nT arget: ≤ 40 days Met\nOffer acceptance rate\n87.5%\nT arget: ≥ 85% Met\nMonthly attrition\n1.2%\nT arget: ≤ 1.5% Met\nTraining hours per employee\n5.3 hours\nT arget: ≥ 5.0 hours Met\nSummary\n• Time to hire improved from 39 days to 38 days, meeting the target (≤ 40 days).\n• Offer acceptance rate improved from 86.0% to 87.5%, meeting the target\n(≥ 85%).\n• Monthly attrition improved from 1.3% to 1.2%, meeting the target (≤ 1.5%), and\ntraining hours per employee improved from 5.0 hours to 5.3 hours, meeting the\ntarget (≥ 5.0 hours).\nAbout this document\nA sample made to test the KPI & Dashboard page. All figures, targets and sentences are made\nup and do not describe CASS.\nMonthly Performance Review · Human Resources · November 2026 Page 1 of 2",
+        "SAMPLE – DUMMY DATA\nTrend – last six months\nHuman Resources · Jun – Nov 2026\nTime to hire (line chart)\nOffer acceptance rate (bar chart)\nMonthly Performance Review · Human Resources · November 2026 Page 2 of 2\nJun Jul Aug Sep Oct Nov\n36\n38\n40\n42\n44\n46\n48days\nActual T arget ≤ 40 days\n45\n44\n42\n41\n39\n38\nJun Jul Aug Sep Oct Nov\n0\n20\n40\n60\n80\n100%\n82.4 83.1 84.0 85.2 86.0 87.5\nT arget ≥ 85% Actual"
+      ]
+    },
+    {
+      "id": "dash-co-order-to-invoice-tracker",
+      "kind": "dashboard",
+      "tower": "1",
+      "name": "[CO] Order to Invoice Tracker",
+      "format": "Excel",
+      "updated": "2026-12-11",
+      "file": "dash/co-order-to-invoice-tracker.xlsx",
+      "pageLabels": [
+        "Summary",
+        "Orders"
+      ],
+      "pages": [
+        "SAMPLE – DUMMY DATA · [CO] Order to Invoice Tracker\nMonth | Orders | Invoiced | Avg lead time (days) | Invoiced within 3 days | Billing creation accuracy\nJun 2026 | 118 | 112 | 3.1 | 69 | 95.2%\nJul 2026 | 124 | 119 | 3.0 | 76 | 95.8%\nAug 2026 | 131 | 127 | 2.9 | 86 | 96.0%\nSep 2026 | 129 | 126 | 2.8 | 90 | 96.5%\nOct 2026 | 138 | 136 | 2.6 | 104 | 97.9%\nNov 2026 | 142 | 141 | 2.4 | 116 | 98.7%",
+        "Order no. | Customer | Company | Incoterm | Order date | Goods issue | Invoice date | Lead time (days) | Status\nSO-2610446 | Customer C | ACE | DDP | 01 Jun 2026 | 03 Jun 2026 | 03 Jun 2026 | 2 | Invoiced\nSO-2610489 | Customer A | ACE | FCA | 02 Jun 2026 | 03 Jun 2026 | 05 Jun 2026 | 3 | Invoiced\nSO-2610529 | Customer B | ACE | FOB | 02 Jun 2026 | 03 Jun 2026 | 04 Jun 2026 | 2 | Invoiced\nSO-2610554 | Customer E | AMS | DDP | 05 Jun 2026 | 05 Jun 2026 | 09 Jun 2026 | 4 | Invoiced late\nSO-2610565 | Customer A | APS | CIF | 05 Jun 2026 | 05 Jun 2026 | 05 Jun 2026 | 0 | Invoiced\nSO-2610643 | Customer C | APS | FOB | 23 Jun 2026 | 24 Jun 2026 | 25 Jun 2026 | 2 | Invoiced\nSO-2610740 | Customer A | ACE | CIF | 24 Jun 2026 | 24 Jun 2026 | 26 Jun 2026 | 2 | Invoiced\nSO-2610810 | Customer B | AMS | FCA | 24 Jun 2026 | 26 Jun 2026 | 29 Jun 2026 | 5 | Invoiced late\nSO-2610846 | Customer C | APS | DAP | 30 Jun 2026 | 02 Jul 2026 | 06 Jul 2026 | 6 | Invoiced late\nSO-2610910 | Customer D | ACE | CIF | 07 Jul 2026 | 08 Jul 2026 | 08 Jul 2026 | 1 | Invoiced\nSO-2610964 | Customer A | ACE | DAP | 08 Jul 2026 | 09 Jul 2026 | 09 Jul 2026 | 1 | Invoiced\nSO-2611010 | Customer B | APS | CIF | 10 Jul 2026 | 13 Jul 2026 | 15 Jul 2026 | 5 | Invoiced late\nSO-2611070 | Customer B | APS | CIF | 20 Jul 2026 | 21 Jul 2026 | 23 Jul 2026 | 3 | Invoiced\nSO-2611110 | Customer D | APS | FCA | 20 Jul 2026 | 21 Jul 2026 | 22 Jul 2026 | 2 | Invoiced\nSO-2611156 | Customer C | APS | CIF | 21 Jul 2026 | 22 Jul 2026 | 22 Jul 2026 | 1 | Invoiced\nSO-2611179 | Customer E | APS | CIF | 21 Jul 2026 | 21 Jul 2026 | 22 Jul 2026 | 1 | Invoiced\nSO-2611218 | Customer B | APS | DAP | 22 Jul 2026 | 24 Jul 2026 | 24 Jul 2026 | 2 | Invoiced\nSO-2611278 | Customer A | AMS | FCA | 24 Jul 2026 | 28 Jul 2026 | 28 Jul 2026 | 4 | Invoiced late\nSO-2611372 | Customer C | APS | CIF | 29 Jul 2026 | 31 Jul 2026 | 04 Aug 2026 | 6 | Invoiced late\nSO-2611459 | Customer D | APS | FCA | 29 Jul 2026 | 30 Jul 2026 | 31 Jul 2026 | 2 | Invoiced\nSO-2611481 | Customer A | ACE | DAP | 03 Aug 2026 | 05 Aug 2026 | 06 Aug 2026 | 3 | Invoiced\nSO-2611517 | Customer C | APS | DDP | 13 Aug 2026 | 17 Aug 2026 | 18 Aug 2026 | 5 | Invoiced late\nSO-2611594 | Customer D | ACE | CIF | 18 Aug 2026 | 19 Aug 2026 | 21 Aug 2026 | 3 | Invoiced\nSO-2611633 | Customer D | APS | EXW | 31 Aug 2026 | 02 Sep 2026 | 02 Sep 2026 | 2 | Invoiced\nSO-2611711 | Customer D | ACE | FCA | 01 Sep 2026 | 01 Sep 2026 | 02 Sep 2026 | 1 | Invoiced\nSO-2611781 | Customer D | APS | FOB | 04 Sep 2026 | 08 Sep 2026 | 09 Sep 2026 | 5 | Invoiced late\nSO-2611847 | Customer A | AMS | EXW | 04 Sep 2026 | 08 Sep 2026 | 08 Sep 2026 | 4 | Invoiced late\nSO-2611942 | Customer C | APS | DAP | 10 Sep 2026 | 11 Sep 2026 | 15 Sep 2026 | 5 | Invoiced late\nSO-2611988 | Customer C | AMS | DDP | 10 Sep 2026 | 11 Sep 2026 | 14 Sep 2026 | 4 | Invoiced late\nSO-2612041 | Customer C | APS | CIF | 05 Oct 2026 | 05 Oct 2026 | 05 Oct 2026 | 0 | Invoiced\nSO-2612088 | Customer E | ACE | FCA | 20 Oct 2026 | 21 Oct 2026 | 22 Oct 2026 | 2 | Invoiced\nSO-2612124 | Customer A | APS | DDP | 02 Nov 2026 | 02 Nov 2026 | 02 Nov 2026 | 0 | Invoiced\nSO-2612168 | Customer E | APS | FCA | 05 Nov 2026 | 06 Nov 2026 | 09 Nov 2026 | 4 | Invoiced late\nSO-2612248 | Customer D | APS | EXW | 06 Nov 2026 | 06 Nov 2026 | 09 Nov 2026 | 3 | Invoiced\nSO-2612275 | Customer E | AMS | FOB | 09 Nov 2026 | 10 Nov 2026 | 11 Nov 2026 | 2 | Invoiced\nSO-2612317 | Customer E | AMS | EXW | 16 Nov 2026 | 17 Nov 2026 | 18 Nov 2026 | 2 | Invoiced\nSO-2612371 | Customer A | ACE | DAP | 17 Nov 2026 | 19 Nov 2026 | Open\nSO-2612403 | Customer C | ACE | CIF | 20 Nov 2026 | 24 Nov 2026 | Open\nSO-2612445 | Customer B | ACE | FOB | 25 Nov 2026 | 26 Nov 2026 | Open\nSO-2612523 | Customer C | AMS | DDP | 26 Nov 2026 | On hold"
+      ]
+    },
+    {
+      "id": "dash-cp-supplier-performance-tracker",
+      "kind": "dashboard",
+      "tower": "2",
+      "name": "[C&P] Supplier Performance Tracker",
+      "format": "Excel",
+      "updated": "2026-12-15",
+      "file": "dash/cp-supplier-performance-tracker.xlsx",
+      "pageLabels": [
+        "Scorecard",
+        "Deliveries"
+      ],
+      "pages": [
+        "SAMPLE – DUMMY DATA · [C&P] Supplier Performance Tracker\nSupplier | Category | On-time delivery | Quality pass rate | Price variance | Score | Rating\nSupplier 01 | Raw materials | 98.5% | 99.2% | -0.8% | 98.4 | A\nSupplier 02 | Packaging | 96.0% | 98.0% | +0.5% | 97.0 | A\nSupplier 03 | Chemicals | 94.2% | 97.1% | +1.2% | 95.3 | A\nSupplier 04 | Logistics | 92.8% | 96.4% | +2.1% | 93.6 | B\nSupplier 05 | MRO | 91.0% | 95.0% | +1.8% | 92.6 | B\nSupplier 06 | IT services | 95.5% | 93.8% | +3.0% | 93.5 | B\nSupplier 07 | Raw materials | 89.4% | 94.9% | -1.5% | 92.0 | B\nSupplier 08 | Packaging | 93.1% | 98.6% | 0.0% | 96.1 | A\nSupplier 09 | Chemicals | 85.7% | 92.1% | +3.8% | 87.4 | C\nSupplier 10 | Logistics | 88.0% | 90.5% | +4.0% | 88.0 | C\nSupplier 11 | MRO | 82.3% | 94.0% | +2.6% | 87.3 | C\nSupplier 12 | IT services | 90.2% | 96.8% | -2.2% | 92.4 | B",
+        "PO number | Supplier | Promised date | Delivered date | Days late | Quantity | Accepted\nPO-2610352 | Supplier 10 | 07 Oct 2026 | 07 Oct 2026 | 0 | 30 | 30\nPO-2610367 | Supplier 11 | 08 Oct 2026 | 13 Oct 2026 | 5 | 221 | 213\nPO-2610440 | Supplier 10 | 08 Oct 2026 | 06 Oct 2026 | 0 | 10 | 10\nPO-2610529 | Supplier 03 | 08 Oct 2026 | 08 Oct 2026 | 0 | 2,313 | 2,313\nPO-2610546 | Supplier 02 | 08 Oct 2026 | 08 Oct 2026 | 0 | 9,123 | 8,759\nPO-2610587 | Supplier 12 | 14 Oct 2026 | 14 Oct 2026 | 0 | 5 | 5\nPO-2610617 | Supplier 06 | 15 Oct 2026 | 24 Oct 2026 | 9 | 11 | 11\nPO-2610632 | Supplier 10 | 16 Oct 2026 | 15 Oct 2026 | 0 | 14 | 14\nPO-2610689 | Supplier 02 | 16 Oct 2026 | 16 Oct 2026 | 0 | 15,192 | 14,585\nPO-2610755 | Supplier 04 | 16 Oct 2026 | 23 Oct 2026 | 7 | 34 | 34\nPO-2610775 | Supplier 05 | 16 Oct 2026 | 16 Oct 2026 | 0 | 201 | 201\nPO-2610825 | Supplier 02 | 21 Oct 2026 | 21 Oct 2026 | 0 | 5,158 | 5,158\nPO-2610891 | Supplier 04 | 21 Oct 2026 | 20 Oct 2026 | 0 | 36 | 35\nPO-2610929 | Supplier 06 | 22 Oct 2026 | 22 Oct 2026 | 0 | 1 | 1\nPO-2610971 | Supplier 01 | 22 Oct 2026 | 21 Oct 2026 | 0 | 5,904 | 5,904\nPO-2611042 | Supplier 09 | 22 Oct 2026 | 21 Oct 2026 | 0 | 1,461 | 1,461\nPO-2611101 | Supplier 11 | 29 Oct 2026 | 28 Oct 2026 | 0 | 294 | 283\nPO-2611125 | Supplier 08 | 29 Oct 2026 | 29 Oct 2026 | 0 | 17,105 | 17,105\nPO-2611165 | Supplier 01 | 04 Nov 2026 | 03 Nov 2026 | 0 | 7,767 | 7,767\nPO-2611210 | Supplier 12 | 06 Nov 2026 | 06 Nov 2026 | 0 | 11 | 11\nPO-2611248 | Supplier 05 | 06 Nov 2026 | 06 Nov 2026 | 0 | 49 | 49\nPO-2611281 | Supplier 01 | 06 Nov 2026 | 06 Nov 2026 | 0 | 2,152 | 2,152\nPO-2611351 | Supplier 09 | 09 Nov 2026 | 09 Nov 2026 | 0 | 1,114 | 1,092\nPO-2611365 | Supplier 07 | 10 Nov 2026 | 08 Nov 2026 | 0 | 4,503 | 4,458\nPO-2611395 | Supplier 11 | 10 Nov 2026 | 18 Nov 2026 | 8 | 124 | 124\nPO-2611473 | Supplier 03 | 11 Nov 2026 | 09 Nov 2026 | 0 | 1,743 | 1,743\nPO-2611493 | Supplier 07 | 13 Nov 2026 | 21 Nov 2026 | 8 | 5,750 | 5,750\nPO-2611576 | Supplier 05 | 16 Nov 2026 | 16 Nov 2026 | 0 | 260 | 255\nPO-2611645 | Supplier 09 | 17 Nov 2026 | 17 Nov 2026 | 0 | 612 | 600\nPO-2611666 | Supplier 07 | 18 Nov 2026 | 18 Nov 2026 | 0 | 4,011 | 4,011\nPO-2611682 | Supplier 03 | 18 Nov 2026 | 18 Nov 2026 | 0 | 1,934 | 1,857\nPO-2611742 | Supplier 12 | 19 Nov 2026 | 26 Nov 2026 | 7 | 3 | 3\nPO-2611824 | Supplier 08 | 20 Nov 2026 | 20 Nov 2026 | 0 | 12,578 | 12,453\nPO-2611855 | Supplier 04 | 20 Nov 2026 | 19 Nov 2026 | 0 | 7 | 7\nPO-2611868 | Supplier 08 | 23 Nov 2026 | 22 Nov 2026 | 0 | 12,640 | 12,388\nPO-2611925 | Supplier 06 | 24 Nov 2026 | 24 Nov 2026 | 0 | 12 | 12"
+      ]
+    },
+    {
+      "id": "dash-co-invoice-submission-dashboard",
+      "kind": "dashboard",
+      "tower": "1",
+      "name": "[CO] Invoice Submission Dashboard",
+      "format": "Power BI",
+      "refreshed": "2026-12-18",
+      "pbi": {
+        "slicer": {
+          "name": "Company",
+          "options": [
+            "All",
+            "APS",
+            "ACE",
+            "AMS"
+          ],
+          "scale": {
+            "APS": 0.48,
+            "ACE": 0.32,
+            "AMS": 0.2
+          },
+          "percentShift": {
+            "APS": 0.5,
+            "ACE": -0.6,
+            "AMS": -0.2
+          },
+          "averageShift": {
+            "APS": -0.1,
+            "ACE": 0.1,
+            "AMS": 0.0
+          }
+        },
+        "pages": [
+          {
+            "name": "Overview",
+            "visuals": [
+              {
+                "type": "card",
+                "title": "Invoices submitted",
+                "format": "int",
+                "values": {
+                  "All": 1284,
+                  "APS": 616,
+                  "ACE": 411,
+                  "AMS": 257
+                }
+              },
+              {
+                "type": "card",
+                "title": "Submitted on time",
+                "format": "pct1",
+                "values": {
+                  "All": 94.6,
+                  "APS": 95.1,
+                  "ACE": 94.0,
+                  "AMS": 94.4
+                }
+              },
+              {
+                "type": "card",
+                "title": "Rejected by portal",
+                "format": "int",
+                "values": {
+                  "All": 23,
+                  "APS": 11,
+                  "ACE": 7,
+                  "AMS": 5
+                }
+              },
+              {
+                "type": "card",
+                "title": "Avg days to submit",
+                "format": "days1",
+                "values": {
+                  "All": 1.8,
+                  "APS": 1.7,
+                  "ACE": 1.9,
+                  "AMS": 1.8
+                }
+              },
+              {
+                "type": "bar",
+                "title": "Invoices submitted by month",
+                "format": "int",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "values": {
+                  "All": [
+                    1102,
+                    1150,
+                    1188,
+                    1203,
+                    1240,
+                    1284
+                  ],
+                  "APS": [
+                    529,
+                    552,
+                    570,
+                    577,
+                    595,
+                    616
+                  ],
+                  "ACE": [
+                    353,
+                    368,
+                    380,
+                    385,
+                    397,
+                    411
+                  ],
+                  "AMS": [
+                    220,
+                    230,
+                    238,
+                    241,
+                    248,
+                    257
+                  ]
+                }
+              },
+              {
+                "type": "line",
+                "title": "Submitted on time (%)",
+                "format": "pct1",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "values": {
+                  "All": [
+                    89.5,
+                    90.8,
+                    91.6,
+                    92.9,
+                    93.8,
+                    94.6
+                  ],
+                  "APS": [
+                    90.0,
+                    91.3,
+                    92.1,
+                    93.4,
+                    94.3,
+                    95.1
+                  ],
+                  "ACE": [
+                    88.9,
+                    90.2,
+                    91.0,
+                    92.3,
+                    93.2,
+                    94.0
+                  ],
+                  "AMS": [
+                    89.3,
+                    90.6,
+                    91.4,
+                    92.7,
+                    93.6,
+                    94.4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "By customer",
+            "visuals": [
+              {
+                "type": "table",
+                "title": "Invoice submission by customer",
+                "columns": [
+                  {
+                    "name": "Customer"
+                  },
+                  {
+                    "name": "Portal"
+                  },
+                  {
+                    "name": "Invoices",
+                    "format": "int"
+                  },
+                  {
+                    "name": "On time",
+                    "format": "int"
+                  },
+                  {
+                    "name": "Rejected",
+                    "format": "int"
+                  }
+                ],
+                "rows": [
+                  {
+                    "label": [
+                      "Customer A",
+                      "Coupa"
+                    ],
+                    "values": {
+                      "All": [
+                        412,
+                        392,
+                        8
+                      ],
+                      "APS": [
+                        197,
+                        189,
+                        4
+                      ],
+                      "ACE": [
+                        132,
+                        124,
+                        2
+                      ],
+                      "AMS": [
+                        83,
+                        79,
+                        2
+                      ]
+                    }
+                  },
+                  {
+                    "label": [
+                      "Customer B",
+                      "Ariba"
+                    ],
+                    "values": {
+                      "All": [
+                        318,
+                        301,
+                        6
+                      ],
+                      "APS": [
+                        152,
+                        145,
+                        3
+                      ],
+                      "ACE": [
+                        102,
+                        96,
+                        2
+                      ],
+                      "AMS": [
+                        64,
+                        60,
+                        1
+                      ]
+                    }
+                  },
+                  {
+                    "label": [
+                      "Customer C",
+                      "Email"
+                    ],
+                    "values": {
+                      "All": [
+                        241,
+                        226,
+                        4
+                      ],
+                      "APS": [
+                        116,
+                        109,
+                        2
+                      ],
+                      "ACE": [
+                        77,
+                        72,
+                        1
+                      ],
+                      "AMS": [
+                        48,
+                        45,
+                        1
+                      ]
+                    }
+                  },
+                  {
+                    "label": [
+                      "Customer D",
+                      "Tungsten"
+                    ],
+                    "values": {
+                      "All": [
+                        187,
+                        177,
+                        3
+                      ],
+                      "APS": [
+                        90,
+                        86,
+                        1
+                      ],
+                      "ACE": [
+                        60,
+                        56,
+                        1
+                      ],
+                      "AMS": [
+                        37,
+                        35,
+                        1
+                      ]
+                    }
+                  },
+                  {
+                    "label": [
+                      "Customer E",
+                      "Customer portal"
+                    ],
+                    "values": {
+                      "All": [
+                        126,
+                        119,
+                        2
+                      ],
+                      "APS": [
+                        61,
+                        57,
+                        1
+                      ],
+                      "ACE": [
+                        40,
+                        38,
+                        1
+                      ],
+                      "AMS": [
+                        25,
+                        24,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "hbar",
+                "title": "Rejections by reason",
+                "format": "int",
+                "categories": [
+                  "Wrong PO number",
+                  "Missing documents",
+                  "Price mismatch",
+                  "Duplicate invoice"
+                ],
+                "values": {
+                  "All": [
+                    9,
+                    6,
+                    5,
+                    3
+                  ],
+                  "APS": [
+                    4,
+                    3,
+                    3,
+                    1
+                  ],
+                  "ACE": [
+                    3,
+                    2,
+                    1,
+                    1
+                  ],
+                  "AMS": [
+                    2,
+                    1,
+                    1,
+                    1
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "pageLabels": [
+        "Overview",
+        "By customer"
+      ],
+      "pages": [
+        "[CO] Invoice Submission Dashboard\nPage: Overview\nLast refreshed 18 Dec 2026\nCompany slicer: All, APS, ACE, AMS\nInvoices submitted: 1,284\nSubmitted on time: 94.6%\nRejected by portal: 23\nAvg days to submit: 1.8 days\nInvoices submitted by month: Jun 1,102, Jul 1,150, Aug 1,188, Sep 1,203, Oct 1,240, Nov 1,284\nSubmitted on time (%): Jun 89.5%, Jul 90.8%, Aug 91.6%, Sep 92.9%, Oct 93.8%, Nov 94.6%",
+        "[CO] Invoice Submission Dashboard\nPage: By customer\nLast refreshed 18 Dec 2026\nCompany slicer: All, APS, ACE, AMS\nInvoice submission by customer\nCustomer | Portal | Invoices | On time | Rejected\nCustomer A | Coupa | 412 | 392 | 8\nCustomer B | Ariba | 318 | 301 | 6\nCustomer C | Email | 241 | 226 | 4\nCustomer D | Tungsten | 187 | 177 | 3\nCustomer E | Customer portal | 126 | 119 | 2\nRejections by reason: Wrong PO number 9, Missing documents 6, Price mismatch 5, Duplicate invoice 3"
+      ]
+    },
+    {
+      "id": "dash-cp-po-process-monitoring",
+      "kind": "dashboard",
+      "tower": "2",
+      "name": "[C&P] PO Process Monitoring",
+      "format": "Power BI",
+      "refreshed": "2026-12-18",
+      "pbi": {
+        "slicer": {
+          "name": "Company",
+          "options": [
+            "All",
+            "APS",
+            "ACE",
+            "AMS"
+          ],
+          "scale": {
+            "APS": 0.48,
+            "ACE": 0.32,
+            "AMS": 0.2
+          },
+          "percentShift": {
+            "APS": 0.5,
+            "ACE": -0.6,
+            "AMS": -0.2
+          },
+          "averageShift": {
+            "APS": -0.1,
+            "ACE": 0.1,
+            "AMS": 0.0
+          }
+        },
+        "pages": [
+          {
+            "name": "Overview",
+            "visuals": [
+              {
+                "type": "card",
+                "title": "Open POs",
+                "format": "int",
+                "values": {
+                  "All": 312,
+                  "APS": 150,
+                  "ACE": 100,
+                  "AMS": 62
+                }
+              },
+              {
+                "type": "card",
+                "title": "Avg PO cycle time",
+                "format": "days1",
+                "values": {
+                  "All": 5.2,
+                  "APS": 5.1,
+                  "ACE": 5.3,
+                  "AMS": 5.2
+                }
+              },
+              {
+                "type": "card",
+                "title": "POs past due",
+                "format": "int",
+                "values": {
+                  "All": 18,
+                  "APS": 9,
+                  "ACE": 6,
+                  "AMS": 3
+                }
+              },
+              {
+                "type": "card",
+                "title": "Spend this month",
+                "format": "idr_bn1",
+                "values": {
+                  "All": 48.6,
+                  "APS": 23.3,
+                  "ACE": 15.6,
+                  "AMS": 9.7
+                }
+              },
+              {
+                "type": "bar",
+                "title": "POs created by month",
+                "format": "int",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "values": {
+                  "All": [
+                    620,
+                    644,
+                    661,
+                    672,
+                    690,
+                    705
+                  ],
+                  "APS": [
+                    298,
+                    309,
+                    317,
+                    323,
+                    331,
+                    338
+                  ],
+                  "ACE": [
+                    198,
+                    206,
+                    212,
+                    215,
+                    221,
+                    226
+                  ],
+                  "AMS": [
+                    124,
+                    129,
+                    132,
+                    134,
+                    138,
+                    141
+                  ]
+                }
+              },
+              {
+                "type": "line",
+                "title": "PO cycle time (days)",
+                "format": "days1",
+                "categories": [
+                  "Jun",
+                  "Jul",
+                  "Aug",
+                  "Sep",
+                  "Oct",
+                  "Nov"
+                ],
+                "values": {
+                  "All": [
+                    6.8,
+                    6.5,
+                    6.1,
+                    5.9,
+                    5.6,
+                    5.2
+                  ],
+                  "APS": [
+                    6.7,
+                    6.4,
+                    6.0,
+                    5.8,
+                    5.5,
+                    5.1
+                  ],
+                  "ACE": [
+                    6.9,
+                    6.6,
+                    6.2,
+                    6.0,
+                    5.7,
+                    5.3
+                  ],
+                  "AMS": [
+                    6.8,
+                    6.5,
+                    6.1,
+                    5.9,
+                    5.6,
+                    5.2
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "By buyer",
+            "visuals": [
+              {
+                "type": "table",
+                "title": "PO process by buyer",
+                "columns": [
+                  {
+                    "name": "Buyer"
+                  },
+                  {
+                    "name": "Open POs",
+                    "format": "int"
+                  },
+                  {
+                    "name": "Avg cycle time",
+                    "format": "days1"
+                  },
+                  {
+                    "name": "Past due",
+                    "format": "int"
+                  }
+                ],
+                "rows": [
+                  {
+                    "label": [
+                      "Buyer 1"
+                    ],
+                    "values": {
+                      "All": [
+                        58,
+                        4.6,
+                        4
+                      ],
+                      "APS": [
+                        27,
+                        4.5,
+                        2
+                      ],
+                      "ACE": [
+                        19,
+                        4.7,
+                        1
+                      ],
+                      "AMS": [
+                        12,
+                        4.6,
+                        1
+                      ]
+                    }
+                  },
+                  {
+                    "label": [
+                      "Buyer 2"
+                    ],
+                    "values": {
+                      "All": [
+                        64,
+                        5.8,
+                        5
+                      ],
+                      "APS": [
+                        31,
+                        5.7,
+                        2
+                      ],
+                      "ACE": [
+                        20,
+                        5.9,
+                        2
+                      ],
+                      "AMS": [
+                        13,
+                        5.8,
+                        1
+                      ]
+                    }
+                  },
+                  {
+                    "label": [
+                      "Buyer 3"
+                    ],
+                    "values": {
+                      "All": [
+                        47,
+                        5.1,
+                        2
+                      ],
+                      "APS": [
+                        23,
+                        5.0,
+                        1
+                      ],
+                      "ACE": [
+                        15,
+                        5.2,
+                        1
+                      ],
+                      "AMS": [
+                        9,
+                        5.1,
+                        0
+                      ]
+                    }
+                  },
+                  {
+                    "label": [
+                      "Buyer 4"
+                    ],
+                    "values": {
+                      "All": [
+                        52,
+                        5.9,
+                        3
+                      ],
+                      "APS": [
+                        25,
+                        5.8,
+                        1
+                      ],
+                      "ACE": [
+                        17,
+                        6.0,
+                        1
+                      ],
+                      "AMS": [
+                        10,
+                        5.9,
+                        1
+                      ]
+                    }
+                  },
+                  {
+                    "label": [
+                      "Buyer 5"
+                    ],
+                    "values": {
+                      "All": [
+                        49,
+                        4.9,
+                        2
+                      ],
+                      "APS": [
+                        23,
+                        4.8,
+                        1
+                      ],
+                      "ACE": [
+                        16,
+                        5.0,
+                        1
+                      ],
+                      "AMS": [
+                        10,
+                        4.9,
+                        0
+                      ]
+                    }
+                  },
+                  {
+                    "label": [
+                      "Buyer 6"
+                    ],
+                    "values": {
+                      "All": [
+                        42,
+                        5.0,
+                        2
+                      ],
+                      "APS": [
+                        21,
+                        4.9,
+                        2
+                      ],
+                      "ACE": [
+                        13,
+                        5.1,
+                        0
+                      ],
+                      "AMS": [
+                        8,
+                        5.0,
+                        0
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "hbar",
+                "title": "Past due POs by category",
+                "format": "int",
+                "categories": [
+                  "Raw materials",
+                  "Packaging",
+                  "Chemicals",
+                  "MRO",
+                  "Logistics"
+                ],
+                "values": {
+                  "All": [
+                    6,
+                    4,
+                    3,
+                    3,
+                    2
+                  ],
+                  "APS": [
+                    3,
+                    2,
+                    1,
+                    2,
+                    1
+                  ],
+                  "ACE": [
+                    2,
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  "AMS": [
+                    1,
+                    1,
+                    1,
+                    0,
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "pageLabels": [
+        "Overview",
+        "By buyer"
+      ],
+      "pages": [
+        "[C&P] PO Process Monitoring\nPage: Overview\nLast refreshed 18 Dec 2026\nCompany slicer: All, APS, ACE, AMS\nOpen POs: 312\nAvg PO cycle time: 5.2 days\nPOs past due: 18\nSpend this month: IDR 48.6 bn\nPOs created by month: Jun 620, Jul 644, Aug 661, Sep 672, Oct 690, Nov 705\nPO cycle time (days): Jun 6.8 days, Jul 6.5 days, Aug 6.1 days, Sep 5.9 days, Oct 5.6 days, Nov 5.2 days",
+        "[C&P] PO Process Monitoring\nPage: By buyer\nLast refreshed 18 Dec 2026\nCompany slicer: All, APS, ACE, AMS\nPO process by buyer\nBuyer | Open POs | Avg cycle time | Past due\nBuyer 1 | 58 | 4.6 days | 4\nBuyer 2 | 64 | 5.8 days | 5\nBuyer 3 | 47 | 5.1 days | 2\nBuyer 4 | 52 | 5.9 days | 3\nBuyer 5 | 49 | 4.9 days | 2\nBuyer 6 | 42 | 5.0 days | 2\nPast due POs by category: Raw materials 6, Packaging 4, Chemicals 3, MRO 3, Logistics 2"
+      ]
+    }
+  ],
   "settings": {
     "siteName": "CASS Knowledge Centre",
     "version": 1,
