@@ -23,6 +23,10 @@ The CASS Knowledge Centre is an internal website for CASS (Chandra Asri Sentral 
 | `km-accounts.js` | The admin accounts (names, usernames, account type, towers, roles and password hashes). **Only `admin.html` loads it**; reader pages never do. |
 | `documents/` | Uploaded documents, written here when an admin publishes. Created automatically on the first publish with a document. |
 | `people.html` | The People directory: a card per person (tower filter and search), and a profile with the person's email, the services they own or are the expert for, and the areas whose content requests go to them. |
+| `kpi.html` | The KPI & Dashboard page: browse dashboards and monthly KPI reports by tower, open them on the page (PDF, Excel or a Power BI mock-up), and search inside them. See “KPI & Dashboard” below. |
+| `kpi/` | The monthly KPI report PDFs (`kpi/co-2026-11.pdf` and so on). **Sample files with made-up numbers.** Replace them with the real reports. |
+| `dash/workbooks.js` | The sample Excel dashboards, one base64 string each (`window.KM_XLSX`), so the page works on hosts that cannot serve `.xlsx` files. Made by `tools/make_dashboard_samples.py`. |
+| `lib/pdfjs/` | pdf.js 3.11.174 (legacy build, Apache-2.0): `pdf.min.js`, `pdf.worker.min.js` and its `LICENSE`. Draws the PDF reports on the KPI & Dashboard page. Keep the folder next to `kpi.html`. |
 | `cass-logo.png` | The CASS logo (white, on a transparent background). It is shown on a dark badge in the welcome pop-up and the page guides. |
 | `km-boot.js` | A small shared loader that every reader page loads right after `km-data.js`. It hands the content to the page. Every page always shows the published `km-data.js`: a draft left in someone's browser is never shown by itself. The only exception is **Preview on site** inside `admin.html`, which opens one tab that shows the admin's working draft with an orange bar and an **Exit preview** button. |
 | `reference/co-playbook-process-maps.json` | The checked source of the 7 Customer Operations process maps, copied from the CO playbook. `km-data.js` was loaded from it. Keep it as the source record, like the taxonomy file. |
@@ -406,9 +410,57 @@ These come from reading the playbook Excel and are for Customer Operations to an
 - **Step order** was taken from rows and arrows where the Excel has no connector lines.
 - **All RACI is a draft** from the step wording (see `raciRule`), to be confirmed by CO.
 
+## KPI & Dashboard
+
+`kpi.html` is the fifth tab. It lists two kinds of file and opens them on the page, so nobody leaves the Knowledge Centre to read a report.
+
+**All the files here are samples with made-up numbers** (every page says “SAMPLE – DUMMY DATA”). Replace them with the real files before launch. Real KPI reports are confidential.
+
+### What the reader sees
+
+- **Browse (left, above the viewer on a phone).** Level 1 chooses **Dashboards** or **KPI reports**, level 2 the tower (CO, C&P, F&A, HR), level 3 the files. **‹ Back** goes up one level. A search, Month or Year replaces Browse with the results, and **✕ Clear search** brings it back.
+- **Dashboards.** *Excel*: a grid with the sheet tabs, sticky header row, **Download** (saves the `.xlsx`). *Power BI*: a mock-up drawn on the page (cards, bar, line and table visuals) with a **Company** slicer (All, APS, ACE, AMS) and page tabs. It is not a live Power BI report.
+- **KPI reports.** The monthly performance review as a PDF, one series per tower. A **Period** drop-down picks the month (the newest says “(latest)”); an older month shows a yellow “earlier month” note. The PDF has zoom, **Fit width**, “Page x of y” and **Download**.
+- **Restricted reports** (HR June and July in the samples) show a lock panel with a **Request access** button. The button is a placeholder for now: it only shows a message (“in CASS Connect this sends an access request to the file owner”) and sends nothing. They are found by name only, never by their text.
+- **Links.** `kpi.html?report=<id>` opens one file, for example `kpi.html?report=kpi-co-2026-11` or `kpi.html?report=dash-co-order-to-invoice-tracker`.
+
+### Search
+
+One box above Browse, plus **Month** and **Year** filters (they apply to KPI reports; a dashboard drops out of a month or year search unless the search says dashboard, Excel or Power BI). Words it understands: a tower (`co`, `c&p`, `cp`, `f&a`, `fa`, `hr`, or its name), a month (`november`, `nov`, `sept`), a year (`2026`), `dashboard`, `excel`, `power bi`, `pbi`, `mpr`, and any other word found inside the files' text. Rules:
+
+- Every word must be found. If no file has them all, files with some of them are shown, with a note saying so.
+- Words match inside longer words; one- and two-letter words must be whole words. Numbers match whole numbers only (`41` does not find `1241`; `12480` finds `12,480`).
+- A result shows where it was found (the page, sheet or visual) and a highlighted snippet; opening it jumps there.
+
+### Where the data is
+
+A new top-level key **`kpiFiles`** in `km-data.js` (28 sample entries). It is a list; every entry has `id`, `kind`, `tower` (`"1"` to `"4"`), `name`, `format`, plus:
+
+| Kind | Fields |
+|---|---|
+| `"mpr"` (a KPI report) | `series` (`co-mpr`, `cp-mpr`, `fa-mpr`, `hr-mpr`), `year`, `month`, `period` (“Nov 2026”), `updated`, `file` (`kpi/co-2026-11.pdf`), `pages` (the text of each page, used only for search), and `restricted: true` for a locked report (no `file`, `pages` is empty). |
+| `"dashboard"`, `format: "Excel"` | `file` (`dash/<name>.xlsx`, read from `dash/workbooks.js`), `updated`, `pageLabels` (sheet names) and `pages` (the text of each sheet, for search). |
+| `"dashboard"`, `format: "Power BI"` | `refreshed`, `pbi` (the slicer, and the pages with their visuals and the numbers per company), `pageLabels`, `pages`. |
+
+Report names read “11. [CO] Monthly Performance Review - Nov 2026” (two-digit month, tower in brackets), so the Period list sorts by month.
+
+**Admin publishes `kpiFiles` with the rest of `km-data.js` and keeps it unchanged.** There is no Admin screen for it yet: the entries are made by the scripts below, and a draft saved before this page existed picks them up from the published file.
+
+### Adding real files
+
+1. Put the PDF in `kpi/` (use the name pattern `co-2026-12.pdf`) and add its entry to `kpiFiles`, with the page text in `pages`. For an Excel dashboard, add the `.xlsx` to `dash/workbooks.js` and an entry the same way.
+2. `tools/add_kpifiles.py` builds and inserts `kpiFiles` for the sample set (it can be run again safely, and it joins words that the PDF text extraction split, such as “T arget”). `tools/make_kpi_samples.py` and `tools/make_dashboard_samples.py` make the sample PDFs and workbooks (they need Python 3 with matplotlib and openpyxl). Use them as a pattern, not for real data.
+3. Remove the sample PDFs and entries you do not need, run `bash tests/run-all.sh` (the `kpi.test.js` checks name the sample files and counts, so update those too), and publish.
+
+### Things to know
+
+- Reading a PDF or Excel file needs nothing but the folder: pdf.js and SheetJS (`lib/xlsx.full.min.js`) are in `lib/`. No server and no internet are needed.
+- The HR June and July sample PDFs are still in `kpi/` although both reports are marked restricted. Delete them if the real ones should not sit in the folder.
+- A restricted report is only hidden by the page, like “Require access” items elsewhere (see “Be honest about what this protects”): keep real restricted files out of the shared folder.
+
 ## Tests
 
-`tests/` (next to this folder, not inside it) holds the browser tests. Run them with `bash tests/run-all.sh` (needs Node, Python 3 and the `playwright` npm package). `maps-show-only.test.js` covers the denser map columns, the focused view, the “R/A” chip, the collapsible section, the View chips, status line and links, the Map dropdown, the Expanded view, and a New map that is only kept once something is typed. `maps-create.test.js` covers the New map setup, upload import, the Excel template, export and “Upload a newer version” (small input files are in `tests/fixtures/`). `maps-data.test.js` covers the process map data, the `km-maps.js` helpers and the console checks. `popups.test.js` covers the welcome pop-up, page guides, common questions and card styling; `smoke.test.js` checks the reader pages, search, service pages, Academy, the main Admin flows and publishing. They start their own small web server and do not change any file of the site.
+`tests/` (next to this folder, not inside it) holds the browser tests. Run them with `bash tests/run-all.sh` (needs Node, Python 3 and the `playwright` npm package). `maps-show-only.test.js` covers the denser map columns, the focused view, the “R/A” chip, the collapsible section, the View chips, status line and links, the Map dropdown, the Expanded view, and a New map that is only kept once something is typed. `maps-create.test.js` covers the New map setup, upload import, the Excel template, export and “Upload a newer version” (small input files are in `tests/fixtures/`). `maps-data.test.js` covers the process map data, the `km-maps.js` helpers and the console checks. `kpi.test.js` covers the KPI & Dashboard page (Browse, the PDF, Excel and Power BI viewers, restricted reports, search, light and dark mode, the phone layout) and that Admin Publish keeps `kpiFiles`. `popups.test.js` covers the welcome pop-up, page guides, common questions and card styling; `smoke.test.js` checks the reader pages, search, service pages, Academy, the main Admin flows and publishing. They start their own small web server and do not change any file of the site.
 
 ## Notes
 
@@ -421,7 +473,7 @@ Every page starts the same way: a small blue label, then the big title. Home say
 
 ### Top tab bar
 
-Under the dark logo bar, every reader page has a white tab bar: **Knowledge Centre, Glossary, New Joiner Academy, People directory**. The tab of the page you are on is underlined. **Admin login** stays at the right end of the same bar, with the “?” help button next to it. On a phone the tabs scroll sideways and Admin login stays in view. The bar's styles are in `km-nav.css`, so keep that file next to the pages.
+Under the dark logo bar, every reader page has a white tab bar: **Knowledge Centre, Glossary, New Joiner Academy, People directory, KPI & Dashboard**. The tab of the page you are on is underlined. **Admin login** stays at the right end of the same bar, with the “?” help button next to it. On a phone the tabs scroll sideways and Admin login stays in view. The bar's styles are in `km-nav.css`, so keep that file next to the pages.
 
 ### Service Taxonomy (drill-down list)
 
