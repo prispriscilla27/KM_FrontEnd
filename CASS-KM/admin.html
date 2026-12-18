@@ -874,8 +874,8 @@ async function docFilesToWrite(data,onlyItems){
 const filesToDelete=data=>{const keep=keepSet(data);return [...refSet(PUB)].filter(p=>!keep.has(p)).sort()};
 
 /* ---- Building the published files ---- */
-const KEYS=['settings','taxonomy','l3','people','itemTypes','l2Pages','items','towerNames','glossary','synonyms','popularSearches','academy','processMaps','processMapSettings','changeLog'];
-const OPTIONAL_KEYS=['processMaps','processMapSettings'];   /* files and drafts from before process maps existed do not have them */
+const KEYS=['kpiFiles','settings','taxonomy','l3','people','itemTypes','l2Pages','items','towerNames','glossary','synonyms','popularSearches','academy','processMaps','processMapSettings','changeLog'];
+const OPTIONAL_KEYS=['processMaps','processMapSettings','kpiFiles'];   /* files and drafts from before process maps or the KPI & Dashboard page existed do not have them */
 const DATA_HEADER=`/* CASS Knowledge Centre: all site content in one file.
    The Knowledge Centre, the New Joiner Academy and the admin page read this file (window.KM_DATA).
    It is valid JSON inside the assignment, so admin.html can import it safely. Do not edit by hand: use admin.html, then Download km-data.js and replace this file.

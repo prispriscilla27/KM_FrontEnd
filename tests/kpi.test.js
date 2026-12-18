@@ -1,6 +1,6 @@
 /* KPI & Dashboard page (kpi.html): the tab and heading, Browse (dashboards and KPI reports), the PDF, Excel and Power BI viewers, restricted files, and search.
    All the files are samples with made-up numbers (kpiFiles in km-data.js, CASS-KM/kpi/*.pdf, CASS-KM/dash/workbooks.js). */
-const { BASE, ok, sleep, newContext, run } = require('./helpers');
+const { BASE, ok, sleep, newContext, adminLogin, run } = require('./helpers');
 run(async browser => {
   const errors = []; const ctx = await newContext(browser, { errors }); const p = await ctx.newPage();
   const go = async url => { await p.goto('about:blank'); await p.goto(BASE + url); await p.waitForSelector('#browse .dr-row, #browse .rs, #browse .empty'); await sleep(150) };
@@ -160,7 +160,32 @@ run(async browser => {
   }
   await ph.close();
 
-  console.log('6. Errors');
+  console.log('6. Admin Publish keeps the KPI & Dashboard data');
+  {
+    const ac = await newContext(browser, { errors }); const ap = await ac.newPage();
+    ap.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('admin console ' + m.text()) });
+    await adminLogin(ap);
+    const r = await ap.evaluate(() => {
+      const pub = PUB.kpiFiles.length, dr = (DR.kpiFiles || []).length;
+      const P = preparePublish(), pubd = (P.data.kpiFiles || []).length;
+      const file = buildFile(P.data), body = JSON.parse(file.slice(file.indexOf('window.KM_DATA =') + 16, file.lastIndexOf('}') + 1));
+      /* an older draft saved before kpiFiles existed */
+      delete DR.kpiFiles; const old = JSON.parse(JSON.stringify(DR));
+      const out = buildFile(old), body2 = JSON.parse(out.slice(out.indexOf('window.KM_DATA =') + 16, out.lastIndexOf('}') + 1));
+      return { pub, dr, pubd, inFile: (body.kpiFiles || []).length, same: JSON.stringify(body.kpiFiles) === JSON.stringify(PUB.kpiFiles), keys: Object.keys(body).length, listed: KEYS.includes('kpiFiles') && OPTIONAL_KEYS.includes('kpiFiles'), oldHas: 'kpiFiles' in body2 };
+    });
+    ok(r.pub === 28 && r.dr === 28, 'the admin draft starts with all 28 KPI & Dashboard entries from the published file');
+    ok(r.pubd === 28 && r.inFile === 28 && r.same, 'Publish writes all 28 entries into the new km-data.js, unchanged');
+    ok(r.listed, 'kpiFiles is a known key, and optional so that older files and drafts still load');
+    /* a draft saved before the KPI page existed picks the entries up from the published file when the admin loads */
+    await ap.evaluate(() => { const d = JSON.parse(localStorage.getItem('cassKM.draft')); delete d.kpiFiles; localStorage.setItem('cassKM.draft', JSON.stringify(d)); localStorage.setItem('cassKM.draftMeta', JSON.stringify({ n: 1 })) });
+    await ap.reload(); await sleep(600);
+    if (await ap.locator('#lu').count()) await adminLogin(ap);
+    ok(await ap.evaluate(() => (DR.kpiFiles || []).length) === 28, 'an older draft without kpiFiles picks them up from the published file');
+    await ac.close();
+  }
+
+  console.log('7. Errors');
   await ctx.close();
   ok(errors.length === 0, 'no browser errors on any of these pages' + (errors.length ? ' — ' + errors.slice(0, 3).join(' | ') : ''));
 });
