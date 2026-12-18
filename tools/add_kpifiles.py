@@ -44,6 +44,10 @@ def upload_date(key, month):
         if d.weekday() < 5:
             return d.isoformat()
 
+def clean(text):
+    """pypdf reads the kerned pair "Ta" as "T a" (so "Target" becomes "T arget"): join a lone capital T to the lowercase letters after it."""
+    return re.sub(r"\bT (?=[a-z]{2,})", "T", (text or "").strip())
+
 def reports():
     out = []
     for key, tower, label, fmt in SERIES:
@@ -56,7 +60,7 @@ def reports():
                 e["pages"] = []                      # restricted: the text must not be searchable either
             else:
                 e["file"] = f"kpi/{key}-{YEAR}-{m:02d}.pdf"
-                e["pages"] = [(p.extract_text() or "").strip() for p in PdfReader(str(KPI / f"{key}-{YEAR}-{m:02d}.pdf")).pages]
+                e["pages"] = [clean(p.extract_text()) for p in PdfReader(str(KPI / f"{key}-{YEAR}-{m:02d}.pdf")).pages]
             out.append(e)
     return out
 
@@ -120,6 +124,8 @@ def check():
             n = len(PdfReader(str(f)).pages)
             if "restricted" in e or e["file"] != f"kpi/{key}-{YEAR}-{m:02d}.pdf" or len(e["pages"]) != n or not all("SAMPLE – DUMMY DATA" in p for p in e["pages"]):
                 bad.append(f"{e['id']}: file / pages")
+    if any(re.search(r"\bT [a-z]{2,}", p) for e in K for p in e["pages"]):
+        bad.append("a page still has a split word such as 'T arget'")
     if sorted(e["series"] for e in mpr if True).count("hr-mpr") != 6:
         bad.append("series counts")
     names = [e["name"] for e in das]
