@@ -6,11 +6,11 @@ run(async browser => {
   const txt = sel => p.locator(sel).first().innerText();
 
   console.log('1. Top tab bar');
-  const pages = { 'index.html': 'Knowledge Centre', 'glossary.html': 'Glossary', 'new-joiner-academy.html': 'New Joiner Academy', 'academy-week.html?week=1&tower=human-resources': 'New Joiner Academy', 'academy-test.html?test=cp1&tower=human-resources': 'New Joiner Academy', 'document.html?item=lc-flow': 'Knowledge Centre', 'people.html': 'People directory' };
+  const pages = { 'index.html': 'Knowledge Centre', 'glossary.html': 'Glossary', 'new-joiner-academy.html': 'New Joiner Academy', 'academy-week.html?week=1&tower=human-resources': 'New Joiner Academy', 'academy-test.html?test=cp1&tower=human-resources': 'New Joiner Academy', 'document.html?item=lc-flow': 'Knowledge Centre', 'people.html': 'People directory', 'kpi.html': 'KPI & Dashboard' };
   for (const [u, on] of Object.entries(pages)) {
     await go(u);
     const r = await p.evaluate(() => ({ tabs: [...document.querySelectorAll('.tabbar .nav a')].map(a => a.textContent), on: [...document.querySelectorAll('.tabbar .nav a.on')].map(a => a.textContent), adm: (document.querySelector('.tabbar .adm') || {}).textContent, href: (document.querySelector('.tabbar .adm') || {}).getAttribute && document.querySelector('.tabbar .adm').getAttribute('href'), oldNav: document.querySelectorAll('header .nav').length, bg: getComputedStyle(document.querySelector('.tabbar')).backgroundColor, logo: !!document.querySelector('header.top .brand img') }));
-    ok(r.tabs.join('|') === 'Knowledge Centre|Glossary|New Joiner Academy|People directory' && r.on.join() === on, u.split('?')[0] + ': four tabs, “' + on + '” underlined');
+    ok(r.tabs.join('|') === 'Knowledge Centre|Glossary|New Joiner Academy|People directory|KPI & Dashboard' && r.on.join() === on, u.split('?')[0] + ': five tabs, the last one “KPI & Dashboard”, “' + on + '” underlined');
     ok(r.adm === 'Admin login' && r.href === 'admin.html' && r.oldNav === 0 && r.bg === 'rgb(255, 255, 255)' && r.logo, u.split('?')[0] + ': Admin login on the same white bar, logo bar above');
   }
   await go('index.html'); ok(await p.locator('.tabbar .kmhelp').count() === 1, 'the “?” help button sits in the tab bar');

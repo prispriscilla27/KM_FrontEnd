@@ -340,14 +340,14 @@ function searching(){return !!(S.q.trim()||S.month||S.year)}
 function runSearch(){
   const P=parse(S.q);
   const months=P.months.size?P.months:(S.month?new Set([+S.month]):new Set()),years=P.years.size?P.years:(S.year?new Set([+S.year]):new Set());
-  const my=months.size||years.size,crit=P.words.length||P.kinds.size||P.fmts.size||P.towers.size;
+  const my=months.size||years.size;
   const pool=FILES.filter(f=>{
     if(P.towers.size&&!P.towers.has(f.tower))return false;
     const kind=f.kind==='mpr'?'mpr':'dashboard';
     if(P.kinds.size&&!P.kinds.has(kind))return false;
     if(P.fmts.size&&!P.fmts.has(f.format))return false;
     if(kind==='mpr'){if(months.size&&!months.has(f.month))return false;if(years.size&&!years.has(f.year))return false}
-    else if(my&&!crit)return false;       /* a month or year alone is about KPI reports */
+    else if(my&&!P.kinds.size&&!P.fmts.size)return false;       /* a month or year is about KPI reports: dashboards drop out unless the search asks for them (dashboard, excel, power bi) */
     return true});
   let res=pool.map(f=>scoreFile(f,P.words)),partial=false;
   if(P.words.length){const all=res.filter(r=>r.n===P.words.length);if(all.length)res=all;else{res=res.filter(r=>r.n>0);partial=true}}

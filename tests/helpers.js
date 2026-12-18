@@ -13,7 +13,7 @@ function startServer() { const p = cp.spawn('python3', ['-m', 'http.server', Str
 /* A browser context. By default the welcome pop-up (which shows on every open of the home page) is removed as soon as it appears (except on ?guide=show preview links),
    and the page guides are marked as already seen, so they do not cover the pages under test. Pass { popups: true } to test them. */
 const INIT = `(()=>{try{if(!/[?&]guide=show/.test(location.search))new MutationObserver(()=>{document.querySelectorAll('.kmw').forEach(n=>{n.remove();document.documentElement.style.overflow=''})}).observe(document,{childList:true,subtree:true})}catch(e){}try{const l=window.localStorage;
- if(!l.getItem('cassKM.guideSeen')){const m={};['service','search','glossary','academy','path','week','test','document'].forEach(k=>m[k]=Date.now());l.setItem('cassKM.guideSeen',JSON.stringify(m))}
+ if(!l.getItem('cassKM.guideSeen')){const m={};['service','search','glossary','academy','path','week','test','document','kpi'].forEach(k=>m[k]=Date.now());l.setItem('cassKM.guideSeen',JSON.stringify(m))}
  l.setItem('cassKM.lastActive',String(Date.now()))}catch(e){}})()`;
 async function newContext(browser, { popups = false, width = 1440, height = 900, errors = null, data = null } = {}) {
   const c = await browser.newContext({ viewport: { width, height }, acceptDownloads: true });
